@@ -320,8 +320,15 @@ function isAdmin(){return !!AU.prof&&AU.prof.perfil=="admin"&&AU.prof.ativo!==fa
 function usrNome(){return AU.prof?(AU.prof.nome||AU.prof.login||AU.prof.email||""):""}
 /* ===== Assinatura do usuário logado: quem fez cada registro/liberação ===== */
 function usrPerfilTxt(p){return p=="admin"?"Administrador":p=="porteiro"?"Porteiro":""}
-function assina(){return{nome:usrNome(),perfil:AU.prof?AU.prof.perfil:"",t:Date.now()}}
-function assTxt(a){if(!a||!a.nome)return "";return "por "+a.nome+(a.perfil?" ("+usrPerfilTxt(a.perfil)+")":"")+(a.t?" · "+fmt(a.t):"")}
+function nomeGenerico(no){var n=String(no||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim();return /^(porteiro|portaria|admin|administrador|usuario|operador)(\s+(diurno|noturno|dia|noite|manha|tarde))?$/.test(n)||/(porteiro|portaria)\s+(diurno|noturno)/.test(n)}
+function turnoDeNome(no){var n=String(no||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");return /noturno|noite/.test(n)?"Noturno":/diurno|dia|manha/.test(n)?"Diurno":""}
+function usrTurno(u){u=u||AU.prof;if(!u)return "";return String(u.turno||"").trim()||turnoDeNome(u.nome)}
+function nomeDoLogin(lg){lg=String(lg||"").split("@")[0];return lg.split(/[._-]+/).filter(Boolean).map(function(w){return w.charAt(0).toUpperCase()+w.slice(1)}).join(" ")}
+function usrNomeReal(u){u=u||AU.prof;if(!u)return "";if(u.nome&&!nomeGenerico(u.nome))return u.nome;var lg=(typeof lgLoginDoUser=="function")?lgLoginDoUser(u):(u.login||"");return nomeDoLogin(lg)}
+function usrRotulo(u){u=u||AU.prof;if(!u)return "";var t=usrTurno(u),pf=usrPerfilTxt(u.perfil);return t?(pf?pf+" "+t:t):pf}
+function porTxt(nome,perfil,turno){var r=turno?(usrPerfilTxt(perfil)?usrPerfilTxt(perfil)+" "+turno:turno):usrPerfilTxt(perfil);return nome+(r?" — "+r:"")}
+function assina(){return{nome:usrNomeReal()||usrNome(),turno:usrTurno(),login:AU.prof?(AU.prof.login||""):"",perfil:AU.prof?AU.prof.perfil:"",t:Date.now()}}
+function assTxt(a){if(!a||!a.nome)return "";if(nomeGenerico(a.nome)&&a.login)a=Object.assign({},a,{nome:nomeDoLogin(a.login)});var lg=(a.login&&String(a.login).toLowerCase()!=String(a.nome).toLowerCase())?"login: "+a.login:"";var rot=a.turno?porTxt(a.nome,a.perfil,a.turno):a.nome;var det=a.turno?lg:(a.perfil?usrPerfilTxt(a.perfil)+(lg?" · "+lg:""):lg);return "por "+rot+(det?" ("+det+")":"")+(a.t?" · "+fmt(a.t):"")}
 function assHtml(a,rot){var t=assTxt(a);return t?'<small class="ass">✍️ '+(rot?esc(rot)+" ":"")+esc(t)+'</small>':""}
 function assDe(x,campo,rot){return x?assHtml(x[campo||"ass"],rot):""}
 function assUlt(x){return x?(x.assEd||x.ass):null}
@@ -355,7 +362,7 @@ onOk:function(){var n=$("xn").value.trim(),u=$("xu").value;if(!n||!u){toast("Inf
 function edUn(id){var u=db.un.filter(function(x){return x.id==id})[0];if(!u)return;var E=est(),g=!!u.g;
 mbox({t:"ed",title:"Editar "+L().u.toLowerCase(),html:(g?fld("xg",(E.g||"Grupo")+"*",u.g)+fld("xn1",(E.n||"Número")+"*",u.n):fld("xn1","Identificação*",u.nome))+(isAdmin()?'<label>Segmento</label><select id="xseg"><option value="condominio"'+(segDe(u)=="condominio"?" selected":"")+'>Condomínio (unidade)</option><option value="empresa"'+(segDe(u)=="empresa"?" selected":"")+'>Empresa (setor/departamento)</option></select><small class="lg">Só aparece nas telas do segmento escolhido; trocar não apaga nada.</small>':''),ok:"Salvar alterações",
 onOk:function(){var n=$("xn1").value.trim(),gp=g?$("xg").value.trim():"";if(!n||(g&&!gp)){toast("Preencha todos os campos");return false}var nm=gp?gp+" - "+n:n;
-var sg=$("xseg")?$("xseg").value:segDe(u);if(db.un.some(function(y){return y.id!=u.id&&y.nome==nm&&segDe(y)==sg})){toast("Já cadastrado neste segmento");return false}u.g=gp;u.n=n;u.nome=nm;u.seg=sg;u.assEd=assina();log("Edição",L().u+": "+nm);toast("Cadastro atualizado");rfr()}})}
+var sg=$("xseg")?$("xseg").value:segDe(u);if(db.un.some(function(y){return y.id!=u.id&&y.nome==nm&&segDe(y)==sg})){toast("Já cadastrado neste segmento");return false}u.g=gp;u.n=n;u.nome=nm;if($("xseg"))u.seg=sg;u.assEd=assina();log("Edição",L().u+": "+nm);toast("Cadastro atualizado");rfr()}})}
 function edVi(id){var x=db.vi.filter(function(y){return y.id==id})[0];if(!x)return;var od=x.doc;
 mbox({t:"ed",title:"Editar registro de acesso",html:fld("xn","Nome completo*",x.nome)+fld("xd","Documento (RG/CPF)*",x.doc)+"<label>Tipo*</label><select id=\"xp\">"+["Visitante","Prestador","Entregador"].map(function(t){return"<option"+(t==x.tipo?" selected":"")+">"+t+"</option>"}).join("")+"</select>"+'<div class="g g2">'+vform("x")+'</div>'+fld("xl","Placa (obrigatória se informar veículo)",x.placa||"")+"<label>"+L().u+" de destino*</label>"+selU("xu","opMr('xm',this.value)")+"<label>"+L().m+" responsável*</label><select id=\"xm\">"+opM(x.un,x.mo)+'</select><label class="ck"><input type="checkbox" id="xa" checked> Aplicar nome, documento, tipo, placa e veículo a todos os registros desta pessoa</label>'+fotoFld("x"),ok:"Salvar alterações",
 init:function(){fotoInit("x",x.foto||fotoDe(x.nome,x.doc),x.nome);setU("xu",x.un);$("xm").value=x.mo||"";vset("x",x.marca,x.modelo)},
@@ -374,7 +381,7 @@ onOk:function(){var u=$("xu").value,f=eget("y");if(!u){toast("Preencha todos os 
 function edOc(id){var o=db.oc.filter(function(y){return y.id==id})[0];if(!o)return;
 mbox({t:"ed",title:"Editar ocorrência",html:'<label>Tipo</label><select id="xtp">'+eopt("oc",o.tp)+'</select><label>Gravidade</label><select id="xg">'+["Baixa","Média","Alta"].map(function(t){return"<option"+(t==o.g?" selected":"")+">"+t+"</option>"}).join("")+"</select><label>"+L().u+" (opcional)</label>"+selU("xu")+'<label>Descrição*</label><textarea id="xd">'+esc(o.d)+"</textarea>",ok:"Salvar alterações",init:function(){setU("xu",o.un)},
 onOk:function(){var d=$("xd").value.trim();if(!d){toast("Descreva a ocorrência");return false}o.tp=$("xtp").value;o.g=$("xg").value;o.un=$("xu").value;o.d=d;o.assEd=assina();log("Edição","Ocorrência: "+d.slice(0,60));toast("Cadastro atualizado");rfr()}})}
-function log(a,d,e){db.lg.unshift({id:uid(),t:Date.now(),a:a,d:d,e:e,seg:segAtual(),por:usrNome(),perfil:AU.prof?AU.prof.perfil:""});save()}
+function log(a,d,e){db.lg.unshift({id:uid(),t:Date.now(),a:a,d:d,e:e,seg:segAtual(),por:usrNomeReal()||usrNome(),perfil:AU.prof?AU.prof.perfil:"",turno:usrTurno()});save()}
 function effEst(c){c=c||db.cfg;return c.est||(c.modo=="empresa"?"livre":"torre")}
 function effEmp(c){return effEst(c)=="livre"}
 /* Segmento: unidade/setor pertence ao segmento em que foi criado; o outro fica oculto, sem apagar */
@@ -491,8 +498,8 @@ return{list:out}}
 function mveiSync(m){/* reflete na vaga sem duplicar: vaga guarda placa/marca/modelo/cor/responsável */
 var placas={};moVei(m).forEach(function(v){placas[placaNorm(v.placa)]=v;
 if(v.vag){var x=(db.vag||[]).filter(function(y){return y.id==v.vag})[0];
-if(x){x.placa=v.placa;x.marca=v.marca;x.modelo=v.modelo;x.cor=v.cor;x.mo=m.id;x.un=m.un;x.assEd=assina()}}});
-(db.vag||[]).forEach(function(x){if(x.mo==m.id&&x.placa){var _v=placas[placaNorm(x.placa)];if(!_v||_v.vag!=x.id){x.placa="";x.marca="";x.modelo="";x.cor=""}}})}
+if(x){x.placa=v.placa;x.marca=v.marca;x.modelo=v.modelo;x.cor=v.cor;x.mo=m.id;x.assEd=assina()}}});
+(db.vag||[]).forEach(function(x){if(x.mo==m.id&&x.placa){var _v=placas[placaNorm(x.placa)];if(!_v||_v.vag!=x.id){x.placa="";x.marca="";x.modelo="";x.cor="";x.mo="";x.assEd=assina()}}})}
 function veiDesvinculaVaga(vagId){db.mo.forEach(function(m){moVei(m).forEach(function(v){if(v.vag==vagId)v.vag=""})})}
 
 var PLQ="";
@@ -532,7 +539,7 @@ $("nv").innerHTML=h;drwRender(l)}
 function drwRender(l){var b=$("drwb");if(!b)return;l=l||L();
 var ocultas=isAdmin()?[]:["vag","dsp","hist","usr"];
 b.innerHTML=DRWG.map(function(g){var ids=g[1].filter(function(id){return ocultas.indexOf(id)<0});if(!ids.length)return "";return "<h4>"+g[0]+"</h4>"+ids.map(function(id){var on=tabOn(id),bd=tabBadge(id);return '<button type="button" class="'+(on?"on":"")+'"'+(on?' aria-current="page"':"")+' onclick="go(\''+id+'\')"><i aria-hidden="true">'+(TICO[id]||"•")+"</i><span>"+tabNome(id,l)+"</span>"+(bd?'<span class="dbdg">'+((id=="rcr"||id=="dsp")?"⚠️ ":"")+bd+"</span>":"")+"</button>"}).join("")}).join("")
-+(AU.prof?'<div class="drwp"><b>'+esc(AU.prof.nome||AU.prof.login||AU.prof.email)+'</b><small>'+(AU.prof.login?"Usuário: "+esc(AU.prof.login)+" · ":"")+(isAdmin()?"🛡️ Administrador":"🚪 Porteiro")+(AU.offline?" · sessão salva (offline)":"")+'</small><button type="button" class="b s r" onclick="lgSair()">Sair</button></div>':"");
++(AU.prof?'<div class="drwp"><b>'+esc(usrNomeReal()?porTxt(usrNomeReal(),AU.prof.perfil,usrTurno()):(AU.prof.nome||AU.prof.login||AU.prof.email))+'</b><small>'+(AU.prof.login?"Usuário: "+esc(AU.prof.login)+" · ":"")+(isAdmin()?"🛡️ ":"🚪 ")+esc(usrRotulo())+(AU.offline?" · sessão salva (offline)":"")+'</small><button type="button" class="b s r" onclick="lgSair()">Sair</button></div>':"");
 var tot=0;DRWG.forEach(function(g){g[1].forEach(function(id){if(ocultas.indexOf(id)>-1)return;if(id=="rec"||id=="rcr"||id=="dsp"||id=="pre"||id=="res"||id=="chv")tot+=tabBadge(id)})});
 var hm=$("hm");if(hm)hm.innerHTML="☰"+(tot?'<span class="hbdg" aria-label="'+tot+' aviso(s) no menu">'+tot+"</span>":"")}
 function drwOn(){var d=$("drw");return !!d&&d.classList.contains("on")}
@@ -594,8 +601,8 @@ if(c)c.textContent=r.length+" "+(r.length==1?l.u.toLowerCase():l.us.toLowerCase(
 function tbl(h,rows,empty){return rows.length?'<div class="w"><table><tr>'+h.map(function(x){return "<th>"+x+"</th>"}).join("")+"</tr>"+rows.join("")+"</table></div>":'<div class="em">'+empty+"</div>"}
 function render(){nav();var l=L(),h="",hoje=new Date().setHours(0,0,0,0);
 if(v=="painel"){var no=db.vi.filter(function(x){return !x.sai&&segUnId(x.un)}),nl=no.filter(late).length,pe=db.en.filter(function(x){return !x.ret&&segUnId(x.un)});
-h='<div class="pquick"><button type="button" class="b g" onclick="go(\'portaria\',\'pedestre\')"><span class="bic" aria-hidden="true">🚶</span><span>Entrada pedestre</span></button><button type="button" class="b" onclick="go(\'portaria\',\'veiculo\')"><span class="bic" aria-hidden="true">🚗</span><span>Entrada com veículo</span></button></div>'+'<div class="c"><h3>🔎 Busca rápida por placa ou '+l.u.toLowerCase()+'</h3><input id="plq" placeholder="Placa (ex.: ABC1D23) ou '+(l.emp?"setor":effEst()=="quadra"?"quadra e lote (ex.: 5-12)":"torre e apartamento (ex.: 1-102)")+'" maxlength="40" autocomplete="off" oninput="placaBusca()"><div id="plr"></div></div>'+'<div class="g g4"><div class="c st" role="button" tabindex="0" onclick="go(\'mon\')"><i>🚪</i><b>'+no.length+'</b><span>No local agora</span></div><div class="c st" role="button" tabindex="0" onclick="go(\'hist\')"><i>📥</i><b>'+db.vi.filter(function(x){return x.ent>=hoje&&segUnId(x.un)}).length+'</b><span>Entradas hoje</span></div><div class="c st" role="button" tabindex="0" onclick="go(\'enc\')"><i>📦</i><b>'+pe.length+'</b><span>Encomendas pendentes</span></div><div class="c st cat-morador" role="button" tabindex="0" onclick="go(\'mo\')"><i>'+(l.emp?"💼":"🏠")+'</i><b>'+segMos().length+'</b><span>'+l.ms+'</span></div></div>';
-h+=painelRecRes();h+='<div class="c"><h3>Últimos eventos</h3>'+tbl(["Quando","Evento","Nome","Tipo",l.u],db.lg.filter(function(x){return (!x.seg||x.seg==segAtual())&&!/^Encomenda/.test(x.a)&&!/^Encomenda:/.test(x.d||"")}).slice(0,8).map(function(x){var e=evp(x);return "<tr><td class='m'>"+fmt(x.t)+"</td><td>"+esc(x.a)+(x.por?"<br><small>✍️ por "+esc(x.por)+(x.perfil?" ("+usrPerfilTxt(x.perfil)+")":"")+"</small>":"")+"</td>"+(e?"<td>"+esc(e.n)+"</td><td>"+catTag(e.t)+"</td><td>"+esc(e.u)+"</td>":"<td colspan='3'>"+esc(x.d)+(x.por?"<br><small>✍️ por "+esc(x.por)+(x.perfil?" ("+usrPerfilTxt(x.perfil)+")":"")+" · "+fmt(x.t)+"</small>":"")+"</td>")+"</tr>"}),"Sem eventos.")+"</div>"}
+h='<div class="pquick"><button type="button" class="b g" onclick="go(\'portaria\',\'pedestre\')"><span class="bic" aria-hidden="true">🚶</span><span>Entrada pedestre</span></button><button type="button" class="b" onclick="go(\'portaria\',\'veiculo\')"><span class="bic" aria-hidden="true">🚗</span><span>Entrada com veículo</span></button></div><div class="pquick"><button type="button" class="b g" onclick="meGo(\'ent\')"><span class="bic" aria-hidden="true">'+(l.emp?"💼":"🏠")+'</span><span>Entrada de '+l.m.toLowerCase()+'</span></button><button type="button" class="b r" onclick="meGo(\'sai\')"><span class="bic" aria-hidden="true">'+(l.emp?"💼":"🏠")+'</span><span>Saída de '+l.m.toLowerCase()+'</span></button></div>'+'<div class="c"><h3>🔎 Busca rápida por placa ou '+l.u.toLowerCase()+'</h3><input id="plq" placeholder="Placa (ex.: ABC1D23) ou '+(l.emp?"setor":effEst()=="quadra"?"quadra e lote (ex.: 5-12)":"torre e apartamento (ex.: 1-102)")+'" maxlength="40" autocomplete="off" oninput="placaBusca()"><div id="plr"></div></div>'+'<div class="g g4"><div class="c st" role="button" tabindex="0" onclick="go(\'mon\')"><i>🚪</i><b>'+no.length+'</b><span>No local agora</span></div><div class="c st" role="button" tabindex="0" onclick="go(\'hist\')"><i>📥</i><b>'+db.vi.filter(function(x){return x.ent>=hoje&&segUnId(x.un)}).length+'</b><span>Entradas hoje</span></div><div class="c st" role="button" tabindex="0" onclick="go(\'enc\')"><i>📦</i><b>'+pe.length+'</b><span>Encomendas pendentes</span></div><div class="c st cat-morador" role="button" tabindex="0" onclick="go(\'mo\')"><i>'+(l.emp?"💼":"🏠")+'</i><b>'+segMos().length+'</b><span>'+l.ms+'</span></div></div>';
+h+=painelRecRes();h+='<div class="c"><h3>Últimos eventos</h3>'+tbl(["Quando","Evento","Nome","Tipo",l.u],db.lg.filter(function(x){return (!x.seg||x.seg==segAtual())&&!/^Encomenda/.test(x.a)&&!/^Encomenda:/.test(x.d||"")}).slice(0,8).map(function(x){var e=evp(x);return "<tr><td class='m'>"+fmt(x.t)+"</td><td>"+esc(x.a)+(x.por?"<br><small>✍️ por "+esc(porTxt(x.por,x.perfil,x.turno))+"</small>":"")+"</td>"+(e?"<td>"+esc(e.n)+"</td><td>"+catTag(e.t)+"</td><td>"+esc(e.u)+"</td>":"<td colspan='3'>"+esc(x.d)+(x.por?"<br><small>✍️ por "+esc(porTxt(x.por,x.perfil,x.turno))+" · "+fmt(x.t)+"</small>":"")+"</td>")+"</tr>"}),"Sem eventos.")+"</div>"}
 if(v=="mo"){moNormSel();var E2=est(),uns=segUns().slice().sort(function(a,b){return String(a.nome).localeCompare(String(b.nome),"pt-BR",{numeric:true})});
 h=dupCard()+'<button type="button" class="b" style="display:block;width:100%;margin:0 0 14px;padding:16px;font-size:17px" onclick="fmo()">＋ Novo '+l.m.toLowerCase()+'</button><div class="c"><div class="g" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr))"><div><label>Nome</label><input id="mon" type="search" placeholder="Nome, CPF ou telefone" value="'+esc(MON)+'" oninput="MON=this.value;moList()" autocomplete="off"></div>'+(E2.g?'<div><label>'+E2.g+'</label><select id="mog" onchange="moSetG(this.value)">'+moSelOpts(moParts("g"),MOG,"Todas as "+E2.g.toLowerCase()+"s")+'</select></div><div><label>'+E2.n+'</label><select id="moa" onchange="moSetA(this.value)">'+moSelOpts(moParts("n",MOG),MOA,"Todos os "+E2.n.toLowerCase()+"s")+'</select></div>':'<div><label>'+l.u+'</label><select id="mou" onchange="MOU=this.value;moList()"><option value="">'+(l.emp?"Todos os ":"Todas as ")+l.us.toLowerCase()+'</option>'+uns.map(function(u){return '<option value="'+u.id+'"'+(u.id==MOU?" selected":"")+'>'+esc(u.nome)+'</option>'}).join("")+'</select></div>')+'</div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0"><b id="moc"></b><button type="button" class="b s o" onclick="moClear()">✕ Limpar filtro</button></div><div id="mol"></div></div>'}
 if(v=="un"){var E3=est();h='<button class="b" style="margin:0 0 14px" onclick="fun()">➕ '+l.nov+' '+l.u.toLowerCase()+'</button><div class="c"><div class="g" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr))"><div><label>Buscar</label><input id="unq" type="search" placeholder="'+(E3.g?"Ex.: "+E3.g.toLowerCase()+" e "+E3.n.toLowerCase():"Nome do setor/departamento")+'" value="'+esc(UNQ)+'" oninput="UNQ=this.value;unList()" autocomplete="off"></div>'+(E3.g?'<div><label>'+E3.g+'</label><select id="ung" onchange="unSetG(this.value)">'+moSelOpts(moParts("g"),UNG,"Todas as "+E3.g.toLowerCase()+"s")+'</select></div><div><label>'+E3.n+'</label><select id="una" onchange="unSetA(this.value)">'+moSelOpts(moParts("n",UNG),UNA,"Todos os "+E3.n.toLowerCase()+"s")+'</select></div>':"")+'</div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0"><b id="unc"></b><button type="button" class="b s o" onclick="unClear()">✕ Limpar filtro</button></div><div id="unl"></div><p class="lg">Toque numa linha para ver os '+l.ms.toLowerCase()+' d'+l.ua+' '+l.u.toLowerCase()+'. '+(l.emp?"Unidades do condomínio ficam ocultas aqui e voltam ao trocar o segmento na Configuração.":"Setores da empresa (Financeiro, Fiscal…) ficam ocultos aqui e voltam ao trocar o segmento na Configuração.")+'</p></div>'}
@@ -643,7 +650,7 @@ function parOn(){return !effEmp()}
 function pars(){if(!db.cfg.par)db.cfg.par=PARD.slice();return db.cfg.par}
 function tit(u,ex){return db.mo.filter(function(m){return m.un==u&&m.par=="Titular"&&m.id!=ex})[0]}
 function mig(){if(!isAdmin()||!parOn())return;var s={},ch=0;db.mo.forEach(function(m){if(m.par=="Titular")s[m.un]=1});db.mo.forEach(function(m){if(m.un&&!s[m.un]){m.par="Titular";s[m.un]=1;ch=1}});if(ch)save()}
-function promTit(u){if(!parOn()||!u||tit(u))return;var m=db.mo.filter(function(x){return x.un==u})[0];if(m)m.par="Titular"}
+function promTit(u){if(!parOn()||!u||tit(u))return;var m=db.mo.filter(function(x){return x.un==u})[0];if(m){m.par="Titular";m.assEd=assina()}}
 function parFld(u){if(!parOn())return"";return'<label>Grau de parentesco*</label><div class="prw"><select id="'+u+'pr" disabled><option value="">Escolha a unidade primeiro</option></select><button type="button" class="b g pl" aria-label="Adicionar nova categoria de parentesco" title="Nova categoria" onclick="parTg(\''+u+'\')">+</button></div><div id="'+u+'pn" class="prn" style="display:none"><input id="'+u+'pni" placeholder="Nova categoria (ex.: Madrasta)" maxlength="40" autocomplete="off"><button type="button" class="b s o" onclick="parAdd(\''+u+'\')">Adicionar</button></div><small id="'+u+'ph" class="lg"></small>'}
 function parU(u,ex,cur){if(!parOn())return;var s=$(u+"pr"),h=$(u+"ph"),k=$(u).value;if(!s)return;var keep=cur||s.value;s.setAttribute("data-ex",ex||"");
 if(!k){s.innerHTML='<option value="">Escolha a unidade primeiro</option>';s.disabled=true;h.textContent="";return}
@@ -670,7 +677,7 @@ h+='<div><label>'+(E.g?E.n:l.u)+'</label><select id="ha" onchange="hist()">'+hao
 function hgc(){$("ha").innerHTML=hao($("hg").value);hist()}
 function hlp(b){["hn","hg","ha","hf"].forEach(function(i){var e=$(i);if(e)e.value=""});if($("hg"))$("ha").innerHTML=hao("");hist();if(b&&b.blur)b.blur()}
 function hfl(){var g=function(i){var e=$(i);return e?e.value:""},f=g("hf").toLowerCase(),nm=bn(g("hn")),tg=g("hg"),ua=g("ha");return db.vi.filter(function(x){var u=db.un.filter(function(y){return y.id==x.un})[0]||{};return segUnId(x.un)&&(x.nome+un(x.un)+x.tipo).toLowerCase().indexOf(f)>-1&&(!nm||bn(x.nome)==nm||bn(mo(x.mo))==nm)&&(!tg||u.g==tg)&&(!ua||x.un==ua)})}
-function hist(){var r=hfl();$("hl").innerHTML=tbl(["Nome","Doc.","Tipo",L().u,L().m+" responsável","Entrada","Saída","Registrado por",""],r.map(function(x){return "<tr><td><span class='nmav'>"+avatar(x.nome,x.foto||fotoDe(x.nome,x.doc),28)+"<span>"+esc(x.nome)+(x.placa?"<small>🚗 "+esc(x.placa)+([x.marca,x.modelo].filter(Boolean).join(" ")?" · "+esc([x.marca,x.modelo].filter(Boolean).join(" ")):"")+"</small>":"")+"</span></span></td><td class='m'>"+mask(x.doc)+"</td><td>"+catTag(x.tipo)+"</td><td>"+esc(un(x.un))+"</td><td>"+esc(mo(x.mo))+"</td><td class='m'>"+fmt(x.ent)+"</td><td class='m'>"+fmt(x.sai)+"</td><td>"+esc(assTxt(x.ass)||(x.por?"por "+x.por:"—"))+(x.assSai||x.porSai?"<br><small>saída: "+esc(assTxt(x.assSai)||("por "+x.porSai))+"</small>":"")+(x.assEd?"<br><small>editado "+esc(assTxt(x.assEd))+"</small>":"")+"</td><td>"+(x.tipo=="Morador"?"":"<button class='b s' onclick=\"edVi('"+x.id+"')\">Editar</button>")+"</td></tr>"}),"Sem registros.")}
+function hist(){var r=hfl();$("hl").innerHTML=tbl(["Nome","Doc.","Tipo",L().u,L().m+" responsável","Entrada","Saída","Registrado por",""],r.map(function(x){return "<tr><td><span class='nmav'>"+avatar(x.nome,x.foto||fotoDe(x.nome,x.doc),28)+"<span>"+esc(x.nome)+(x.placa?"<small>🚗 "+esc(x.placa)+([x.marca,x.modelo].filter(Boolean).join(" ")?" · "+esc([x.marca,x.modelo].filter(Boolean).join(" ")):"")+"</small>":"")+(x.placaSai&&placaNorm(x.placaSai)!=placaNorm(x.placa)?"<small>🚗 saída: "+esc(x.placaSai)+"</small>":"")+"</span></span></td><td class='m'>"+mask(x.doc)+"</td><td>"+catTag(x.tipo)+"</td><td>"+esc(un(x.un))+"</td><td>"+esc(mo(x.mo))+"</td><td class='m'>"+fmt(x.ent)+"</td><td class='m'>"+fmt(x.sai)+"</td><td>"+esc(assTxt(x.ass)||(x.por?"por "+x.por:"—"))+(x.assSai||x.porSai?"<br><small>saída: "+esc(assTxt(x.assSai)||("por "+x.porSai))+"</small>":"")+(x.assEd?"<br><small>editado "+esc(assTxt(x.assEd))+"</small>":"")+"</td><td>"+(x.tipo=="Morador"?"":"<button class='b s' onclick=\"edVi('"+x.id+"')\">Editar</button>")+"</td></tr>"}),"Sem registros.")}
 function perr(msg,fid){var o=$("perr");if(o){o.style.display="block";o.innerHTML="⚠️ "+esc(msg);try{o.scrollIntoView({block:"nearest"})}catch(x){}}toast(msg,"wa");if(fid&&$(fid))$(fid).focus();return false}
 function entra(){var n=$("pn").value.trim(),d=$("pd").value.trim(),u=$("pu").value,m=$("pm").value;var _b=bloqHit(n,d);if(_b){bloqCheck();log("Bloqueio","Tentativa bloqueada: "+n);return toast("⚠️ Pessoa bloqueada — entrada proibida"+(_b.motivo?": "+_b.motivo:""),"er")}
 if(!n)return perr("Informe o nome completo.","pn");
@@ -686,8 +693,8 @@ var dn=d.replace(/\D/g,"");if(dn.length==11&&!cpf(dn))return perr("CPF inválido
 if(db.vi.some(function(y){return !y.sai&&dupSame(n,d,y.nome,y.doc)}))return perr("Esta pessoa já está no local (entrada sem baixa de saída).","pd");
 var ped=PMOD!="veiculo",pl=ped?"":$("pp").value.replace(/[^A-Za-z0-9]/g,"");if(pl&&!/^[A-Za-z]{3}\d[A-Za-z0-9]\d{2}$/.test(pl))return perr("Placa inválida — confira a placa do veículo.","pp");var v0=ped?{marca:"",modelo:""}:vget("p");if((v0.marca||v0.modelo)&&!pl)return perr("Informe a placa do veículo.","pp");
 if(pl){var _dn=veiDono(pl,"");if(_dn)return perr(segDe(unRec(_dn.un))==segAtual()?"A placa "+placaNorm(pl)+" é do veículo de "+_dn.nome+" ("+un(_dn.un)+", "+L().m.toLowerCase()+") — registre a entrada dele ou confira a placa.":"A placa "+placaNorm(pl)+" já está cadastrada no outro segmento (Condomínio/Empresa) — confira a placa.","pp");if(db.vi.some(function(y){return !y.sai&&y.placa&&placaNorm(y.placa)==placaNorm(pl)}))return perr("O veículo "+placaNorm(pl)+" já está no local (entrada sem baixa de saída).","pp")}
-var vv=v0;veiAprende(vv.marca,vv.modelo);var x={id:uid(),nome:n,doc:d,tipo:$("pt").value,emp:$("pe")?$("pe").value:"",placa:ped?"":placaNorm(pl),marca:vv.marca,modelo:vv.modelo,un:u,mo:m,ent:Date.now(),por:usrNome(),ass:assina(),foto:FOTOS.p||fotoDe(n,d)||""};if(_rc)x.rcr=_rc.id;db.vi.unshift(x);if(window._preaId){var _p=db.prea.filter(function(y){return y.id==window._preaId})[0];if(_p&&!_p.usada){_p.usada=Date.now();_p.assUsada=assina();log("Pré-autorização","Utilizada: "+_p.nome)}window._preaId=null;window._preaMo=null}log("Entrada",x.nome+" → "+un(u)+" ("+x.tipo+(_rc?", recorrente":"")+")",{n:x.nome,t:x.tipo,u:un(u)});toast("Entrada registrada");go("painel");aut(x)}
-function sai(id){var x=db.vi.filter(function(y){return y.id==id})[0];if(!x)return;x.sai=Date.now();x.porSai=usrNome();x.assSai=assina();log("Baixa",x.nome+" → "+un(x.un)+" ("+x.tipo+")",{n:x.nome,t:x.tipo,u:un(x.un)});toast("Saída registrada: "+x.nome);render()}
+var vv=v0;veiAprende(vv.marca,vv.modelo);var x={id:uid(),nome:n,doc:d,tipo:$("pt").value,emp:$("pe")?$("pe").value:"",placa:ped?"":placaNorm(pl),marca:vv.marca,modelo:vv.modelo,un:u,mo:m,ent:Date.now(),por:usrNomeReal()||usrNome(),ass:assina(),foto:FOTOS.p||fotoDe(n,d)||""};if(_rc)x.rcr=_rc.id;db.vi.unshift(x);if(window._preaId){var _p=db.prea.filter(function(y){return y.id==window._preaId})[0];if(_p&&!_p.usada){_p.usada=Date.now();_p.assUsada=assina();log("Pré-autorização","Utilizada: "+_p.nome)}window._preaId=null;window._preaMo=null}log("Entrada",x.nome+" → "+un(u)+" ("+x.tipo+(_rc?", recorrente":"")+")",{n:x.nome,t:x.tipo,u:un(u)});toast("Entrada registrada");go("painel");aut(x)}
+function sai(id,placaSai,modo){var x=db.vi.filter(function(y){return y.id==id})[0];if(!x||x.sai)return;x.sai=Date.now();x.porSai=usrNomeReal()||usrNome();x.assSai=assina();if(modo){x.saiModo=modo;x.placaSai=modo=="veiculo"?placaNorm(placaSai):""}log("Baixa",x.nome+" → "+un(x.un)+" ("+tl(x.tipo)+(modo?(modo=="veiculo"?" · 🚗 "+placaNorm(placaSai):" · pedestre"):"")+")",{n:x.nome,t:x.tipo,u:un(x.un)});toast("Saída registrada: "+x.nome);render()}
 
 /* ===== Balão de cadastro ===== */
 var FG=null;
@@ -853,7 +860,7 @@ function ret(id){var e=db.en.filter(function(x){return x.id==id})[0];if(!e)retur
 var corpo=f.length?'<label>Quem está retirando?*</label><select id="rm"><option value=""'+(e.dest&&f.some(function(m){return m.id==e.dest})?'':' selected')+'>Selecione o '+l.m.toLowerCase()+'…</option>'+f.map(function(m){return '<option value="'+esc(m.id)+'"'+(e.dest&&m.id==e.dest?' selected':'')+'>'+esc(m.nome)+'</option>'}).join("")+'</select><p class="lg">Só aparecem '+l.ms.toLowerCase()+' '+l.ud+' '+l.u.toLowerCase()+' que autorizam visitantes e entregas.</p>'
 :'<div class="blqa" role="alert">⚠️ '+(temMo?'Nenhum '+l.m.toLowerCase()+' '+l.ud+' '+l.u.toLowerCase()+' autoriza visitantes e entregas, então ninguém pode retirar esta encomenda ainda.':'Nenhum '+l.m.toLowerCase()+' cadastrado '+l.up+' '+l.u.toLowerCase()+', então ninguém pode retirar esta encomenda ainda.')+'<small>'+(temMo?'Marque “Autoriza visitantes e entregas” no cadastro de um '+l.m.toLowerCase()+' d'+l.ua+' '+l.u.toLowerCase()+' '+esc(un(e.un))+' e tente de novo.':'Cadastre um '+l.m.toLowerCase()+' d'+l.ua+' '+l.u.toLowerCase()+' '+esc(un(e.un))+' marcando “Autoriza visitantes e entregas” e tente de novo.')+'</small></div>';
 mbox({t:"in",title:"Entrega de encomenda",html:'<p class="rh" style="margin:0 0 8px">'+esc(esum(e))+" → "+esc(un(e.un))+(enDestNome(e)?" · para "+esc(enDestNome(e)):"")+'</p>'+corpo,ok:f.length?"Confirmar entrega":"Entendi",onOk:function(){if(!f.length)return;var m=db.mo.filter(function(y){return y.id==$("rm").value})[0];if(!m||m.un!=e.un||!autz(m)){toast("Selecione um "+l.m.toLowerCase()+" desta "+l.u.toLowerCase()+" que autoriza visitantes e entregas","wa");return false}e.ret=Date.now();e.assRet=assina();e.por=m.nome;e.pm=m.id;e.pui=m.un;e.pu=un(m.un);log("Encomenda retirada",esum(e)+" → "+un(e.un)+" | Retirada por "+m.nome+" ("+un(m.un)+")",{n:m.nome,t:"Encomenda",u:un(m.un)});toast("Encomenda entregue");rfr()}})}
-function del(k,id){if(!soAdmin())return;if(k=="un"){var _vinc=db.mo.some(function(m){return m.un==id})||(db.vag||[]).some(function(x){return x.un==id})||(db.res||[]).some(function(x){return x.un==id&&!x.canc&&x.data>=hojeISO()})||(db.rcr||[]).some(function(x){return x.un==id})||(db.dsp||[]).some(function(x){return x.un==id})||(db.rec||[]).some(function(x){return x.dest==id&&!x.arq})||(db.prea||[]).some(function(x){return x.un==id&&!x.usada&&!x.cancelada})||db.en.some(function(x){return x.un==id&&!x.ret})||db.vi.some(function(x){return x.un==id&&!x.sai})||(db.chv||[]).some(function(x){return x.dep==id});if(_vinc)return toast("Remova ou transfira os cadastros vinculados (moradores/colaboradores, vagas, reservas, recorrentes, dispositivos, recados, encomendas pendentes…) antes de excluir","wa")}if(k=="mo"&&mdn({id:id}))return toast("Dê baixa no "+L().m.toLowerCase()+" antes de excluir","wa");var _rec=db[k].filter(function(x){return x.id==id})[0];ask("Excluir este cadastro? Essa ação não pode ser desfeita.",function(){db[k]=db[k].filter(function(x){return x.id!=id});if(k=="mo"&&_rec){promTit(_rec.un);var _pls={};moVei(_rec).forEach(function(v){_pls[placaNorm(v.placa)]=1});(db.vag||[]).forEach(function(x){if(x.mo==id||(!x.mo&&x.placa&&_pls[placaNorm(x.placa)])){x.placa="";x.marca="";x.modelo="";x.cor="";x.mo=""}})}log("Exclusão",k);toast("Cadastro excluído");rfr()},"Excluir","Excluir cadastro")}
+function del(k,id){if(!soAdmin())return;if(k=="un"){var _vinc=db.mo.some(function(m){return m.un==id})||(db.vag||[]).some(function(x){return x.un==id})||(db.res||[]).some(function(x){return x.un==id&&!x.canc&&x.data>=hojeISO()})||(db.rcr||[]).some(function(x){return x.un==id})||(db.dsp||[]).some(function(x){return x.un==id})||(db.rec||[]).some(function(x){return x.dest==id&&!x.arq})||(db.prea||[]).some(function(x){return x.un==id&&!x.usada&&!x.cancelada})||db.en.some(function(x){return x.un==id&&!x.ret})||db.vi.some(function(x){return x.un==id&&!x.sai})||(db.chv||[]).some(function(x){return x.dep==id});if(_vinc)return toast("Remova ou transfira os cadastros vinculados (moradores/colaboradores, vagas, reservas, recorrentes, dispositivos, recados, encomendas pendentes…) antes de excluir","wa")}if(k=="mo"&&mdn({id:id}))return toast("Dê baixa no "+L().m.toLowerCase()+" antes de excluir","wa");var _rec=db[k].filter(function(x){return x.id==id})[0];ask("Excluir este cadastro? Essa ação não pode ser desfeita.",function(){db[k]=db[k].filter(function(x){return x.id!=id});if(k=="mo"&&_rec){promTit(_rec.un);var _pls={};moVei(_rec).forEach(function(v){_pls[placaNorm(v.placa)]=1});(db.vag||[]).forEach(function(x){if(x.mo==id||(!x.mo&&x.placa&&_pls[placaNorm(x.placa)])){x.placa="";x.marca="";x.modelo="";x.cor="";x.mo="";x.assEd=assina()}})}log("Exclusão",k);toast("Cadastro excluído");rfr()},"Excluir","Excluir cadastro")}
 function cfgSync(w){var m=$("cm"),e=$("ce");if(!m||!e)return;if(w=="m"){e.value=m.value=="empresa"?"livre":(e.value=="livre"?"torre":e.value)}else{m.value=e.value=="livre"?"empresa":"condominio"}}
 function cfg(){if(!soAdmin())return;var est=$("ce").value;UNQ="";UNG="";UNA="";MOU="";MOG="";MOA="";db.cfg=Object.assign({},db.cfg,{nome:$("cn").value.trim(),modo:est=="livre"?"empresa":"condominio",ret:Math.max(0,+$("cr").value||0),perm:Math.max(10,+$("cp").value||240),est:est});db.cfg.assCfg=assina();log("Configuração","Configuração geral salva");save();var l=L();toast("Salvo — agora: "+l.ms+" e "+l.us,"ok");render()}
 function cp(t){try{navigator.clipboard.writeText(t).then(function(){toast("Copiado")},function(){toast("Não foi possível copiar")})}catch(e){toast("Não foi possível copiar")}}
@@ -945,15 +952,69 @@ document.addEventListener("keydown",function(e){if(e.key=="Escape"&&bfo()){bfc()
 /* ===== Saída (pelo Monitoramento) ===== */
 function mdn(m){return db.vi.filter(function(y){return !y.sai&&y.tipo=="Morador"&&y.mo==m.id})[0]}
 function mst(m){return mdn(m)?"<span class='tag p'>No local</span>":"<button class='b s' onclick=\"event.stopPropagation();entMo('"+m.id+"')\">Registrar entrada</button>"}
-function entMo(id,placa){var m=db.mo.filter(function(y){return y.id==id})[0];if(!m||mdn(m))return;
+function entMo(id,placa){var m=db.mo.filter(function(y){return y.id==id})[0];if(!m)return;if(mdn(m))return toast(m.nome+" já está no local (entrada sem baixa de saída)","wa");
 var vs=moVei(m);
 if(placa===undefined&&vs.length){mbox({t:"in",title:"Entrada de "+m.nome,msg:"Como o "+L().m.toLowerCase()+" está entrando?",html:'<div class="rw" style="flex-wrap:wrap"><button type="button" class="b g" onclick="dgx();entMo(\''+m.id+'\',\'\')">🚶 Pedestre</button>'+vs.map(function(v){return '<button type="button" class="b" onclick="dgx();entMo(\''+m.id+'\',\''+placaNorm(v.placa)+'\')">🚗 '+esc(veiTxt(v))+'</button>'}).join("")+'</div>',ok:"Cancelar",cancel:false});return}
 var _b=bloqHit(m.nome,m.cpf);if(_b){log("Bloqueio","Tentativa bloqueada: "+m.nome);return toast("⚠️ Pessoa bloqueada — entrada proibida"+(_b.motivo?": "+_b.motivo:""),"er")}
 if(db.vi.some(function(y){return !y.sai&&y.tipo!="Morador"&&dupSame(m.nome,m.cpf,y.nome,y.doc)}))return toast(m.nome+" já está no local (entrada sem baixa de saída)","wa");
-var v=placa?vs.filter(function(x){return placaNorm(x.placa)==placaNorm(placa)})[0]:null;
-if(v&&db.vi.some(function(y){return !y.sai&&y.placa&&placaNorm(y.placa)==placaNorm(v.placa)}))return toast("O veículo "+placaNorm(v.placa)+" já está no local (entrada sem baixa de saída)","wa");
-db.vi.unshift({id:uid(),nome:m.nome,doc:"",tipo:"Morador",placa:v?v.placa:"",marca:v?v.marca:"",modelo:v?v.modelo:"",cor:v?v.cor:"",un:m.un,mo:m.id,ent:Date.now(),por:usrNome(),ass:assina(),foto:m.foto||""});
-log("Entrada",m.nome+" → "+un(m.un)+" ("+L().m+(v?" · 🚗 "+veiTxt(v):" · pedestre")+")",{n:m.nome,t:"Morador",u:un(m.un)});toast("Entrada registrada");render()}
+var pl=placa?placaNorm(placa):"",v=pl?vs.filter(function(x){return placaNorm(x.placa)==pl})[0]:null;
+if(pl&&!v){var _dn=veiDono(pl,m.id);if(_dn)return toast("A placa "+pl+" é do veículo de "+_dn.nome+" ("+un(_dn.un)+") — confira a placa","wa")}
+if(pl&&db.vi.some(function(y){return !y.sai&&y.placa&&placaNorm(y.placa)==pl}))return toast("O veículo "+pl+" já está no local (entrada sem baixa de saída)","wa");
+db.vi.unshift({id:uid(),nome:m.nome,doc:"",tipo:"Morador",placa:pl,marca:v?v.marca:"",modelo:v?v.modelo:"",cor:v?v.cor:"",un:m.un,mo:m.id,ent:Date.now(),por:usrNomeReal()||usrNome(),ass:assina(),foto:m.foto||""});
+log("Entrada",m.nome+" → "+un(m.un)+" ("+L().m+(pl?" · 🚗 "+(v?veiTxt(v):pl):" · pedestre")+")",{n:m.nome,t:"Morador",u:un(m.un)});toast("Entrada registrada");render()}
+/* ===== Entrada/Saída de morador/colaborador (botões do Painel) ===== */
+var ME={dir:"ent",mod:"pedestre"};
+function meMos(){return segMos().filter(function(m){return ME.dir=="sai"?!!mdn(m):!mdn(m)}).sort(function(a,b){return a.nome.localeCompare(b.nome,"pt-BR")})}
+function meGo(dir){var l=L();ME={dir:dir,mod:"pedestre"};
+fgo((dir=="ent"?"Entrada":"Saída")+" de "+l.m.toLowerCase(),
+'<label>Buscar '+l.m.toLowerCase()+'</label><input id="meq" type="search" placeholder="Digite o nome…" autocomplete="off" oninput="meList()">'
++'<label>'+l.m+'*</label><select id="mem" onchange="meSel()"></select>'
++'<div id="meinfo" class="lg" style="margin:8px 0"></div>'
++'<div class="pmod" role="group" aria-label="Pedestre ou veículo"><button type="button" id="mep" class="b g on" aria-pressed="true" onclick="meMod(\'pedestre\')"><span class="bic" aria-hidden="true">🚶</span><span>Pedestre</span></button><button type="button" id="mev" class="b" aria-pressed="false" onclick="meMod(\'veiculo\')"><span class="bic" aria-hidden="true">🚗</span><span>Com veículo</span></button></div>'
++'<div id="mevei" style="display:none;margin-top:10px"><label>Veículo*</label><select id="mevsel" onchange="meVeiSel()"></select><div id="meplw" style="display:none"><label>Placa*</label><input id="mepl" maxlength="8" autocomplete="off" placeholder="Ex.: ABC1D23" style="text-transform:uppercase"></div></div>'
++'<p class="lg">'+(dir=="ent"?"A lista mostra quem está <b>fora</b>.":"A lista mostra só quem está <b>no local</b>.")+' A '+(dir=="ent"?"entrada":"saída")+' sai assinada por você ('+esc(usrNomeReal()||usrNome())+').</p>',
+dir=="ent"?"Registrar entrada":"Registrar saída",meConf);meList()}
+function meList(){var sel=$("mem");if(!sel)return;var q=bn(($("meq")||{}).value||""),cur=sel.value,l=L();
+var xs=meMos().filter(function(m){return !q||bn(m.nome).indexOf(q)>-1});
+sel.innerHTML=xs.length?xs.map(function(m){return '<option value="'+m.id+'">'+esc(m.nome)+'</option>'}).join("")
+:'<option value="">'+(ME.dir=="sai"?"Nenhum "+l.m.toLowerCase()+" no local":"Nenhum "+l.m.toLowerCase()+" fora do local")+(q?" com esse nome":"")+'</option>';
+if(cur&&xs.some(function(m){return m.id==cur}))sel.value=cur;
+meSel();
+if(q&&!xs.length){var fora=segMos().filter(function(m){return bn(m.nome).indexOf(q)>-1&&(ME.dir=="sai"?!mdn(m):!!mdn(m))})[0];
+if(fora)$("meinfo").innerHTML="⚠️ <b>"+esc(fora.nome)+"</b> "+(ME.dir=="sai"?"não está no local (já saiu ou não entrou) — saída não pode ser registrada.":"já está no local — entrada não pode ser registrada de novo.")}}
+function meAtual(){var sel=$("mem");return sel&&sel.value?db.mo.filter(function(y){return y.id==sel.value})[0]:null}
+function meSel(){var m=meAtual(),info=$("meinfo");if(!info)return;var l=L();
+if(!m){info.innerHTML="Selecione "+l.um+" "+l.m.toLowerCase()+" na lista.";meVeiFill(null);return}
+var rec=mdn(m);
+info.innerHTML="<b>"+esc(m.nome)+"</b> · "+esc(un(m.un))+" · "+(rec?"<span class='tag p'>No local</span> desde "+fmt(rec.ent)+(rec.placa?" · 🚗 "+esc(rec.placa):" · 🚶 pedestre"):"<span class='tag'>Fora do local</span>");
+if(ME.dir=="sai"&&rec&&rec.placa)meMod("veiculo");meVeiFill(m)}
+function meVeiFill(m){var sel=$("mevsel");if(!sel)return;var vs=m?moVei(m):[],rec=m?mdn(m):null,cur=sel.value;
+var opts=vs.map(function(v){return '<option value="'+placaNorm(v.placa)+'">🚗 '+esc(veiTxt(v))+'</option>'});
+if(rec&&rec.placa&&!vs.some(function(v){return placaNorm(v.placa)==placaNorm(rec.placa)}))opts.unshift('<option value="'+placaNorm(rec.placa)+'">🚗 '+esc(rec.placa)+' (entrou com este)</option>');
+opts.push('<option value="outra">Outra placa (digitar)…</option>');
+sel.innerHTML=opts.join("");
+if(rec&&rec.placa&&ME.dir=="sai")sel.value=placaNorm(rec.placa);else if(cur&&opts.join("").indexOf('value="'+cur+'"')>-1)sel.value=cur;
+meVeiSel()}
+function meVeiSel(){var sel=$("mevsel"),w=$("meplw");if(!sel||!w)return;var outra=sel.value=="outra";w.style.display=outra?"":"none";if(outra&&ME.mod=="veiculo")setTimeout(function(){var e=$("mepl");if(e)e.focus()},60)}
+function meMod(mod){ME.mod=mod;var p=$("mep"),v=$("mev"),w=$("mevei");if(!p)return;
+p.classList.toggle("on",mod=="pedestre");v.classList.toggle("on",mod=="veiculo");
+p.setAttribute("aria-pressed",mod=="pedestre");v.setAttribute("aria-pressed",mod=="veiculo");
+w.style.display=mod=="veiculo"?"":"none";if(mod=="veiculo"){meVeiFill(meAtual())}}
+function mePlaca(){if(ME.mod!="veiculo")return"";var sel=$("mevsel");if(!sel)return"";
+return sel.value=="outra"?placaNorm(($("mepl")||{}).value||""):placaNorm(sel.value)}
+function meConf(){var m=meAtual(),l=L();if(!m)return toast("Selecione "+l.um+" "+l.m.toLowerCase()+" na lista","wa");
+var pl=mePlaca();
+if(ME.mod=="veiculo"&&!placaOk(pl))return toast("Informe uma placa válida (formato ABC1234 ou ABC1D23)","wa");
+if(pl){var dono=veiDono(pl,m.id);if(dono)return toast("A placa "+pl+" é do veículo de "+dono.nome+" ("+un(dono.un)+") — confira a placa","wa")}
+if(ME.dir=="ent"){
+if(mdn(m))return toast(m.nome+" já está no local (entrada sem baixa de saída)","wa");
+var b=bloqHit(m.nome,m.cpf);if(b){log("Bloqueio","Tentativa bloqueada: "+m.nome);return toast("⚠️ Pessoa bloqueada — entrada proibida"+(b.motivo?": "+b.motivo:""),"er")}
+if(db.vi.some(function(y){return !y.sai&&y.tipo!="Morador"&&dupSame(m.nome,m.cpf,y.nome,y.doc)}))return toast(m.nome+" já está no local (entrada sem baixa de saída)","wa");
+if(pl&&db.vi.some(function(y){return !y.sai&&y.placa&&placaNorm(y.placa)==pl}))return toast("O veículo "+pl+" já está no local (entrada sem baixa de saída)","wa");
+fgc();entMo(m.id,pl);return}
+var rec=mdn(m);if(!rec)return toast(m.nome+" não está no local — saída não pode ser registrada","wa");
+if(pl&&db.vi.some(function(y){return y.id!=rec.id&&!y.sai&&y.placa&&placaNorm(y.placa)==pl}))return toast("O veículo "+pl+" está no local com outra pessoa — confira a placa","wa");
+fgc();sai(rec.id,pl,ME.mod)}
 function tl(t){return t=="Morador"?L().m:t}
 function catCls(t){return t=="Morador"||t=="Colaborador"?"morador":t=="Prestador"?"prestador":t=="Entregador"?"entregador":"visitante"}
 function catTag(t){if(!t)return "";var c=catCls(t),ic=c=="morador"?(L().emp?"💼":"🏠"):c=="prestador"?"🛠️":c=="entregador"?"🛵":"🧍";return "<span class='tag cat cat-"+c+"'>"+ic+" "+esc(tl(t))+"</span>"}
@@ -1022,7 +1083,7 @@ if(x.usada)ev.push({t:x.usada,cat:"pre",tp:x.tipo||"Visitante",un:x.un,ic:"✔�
 if(x.cancelada)ev.push({t:x.cancelada,cat:"pre",tp:x.tipo||"Visitante",un:x.un,ic:"✖️",ti:"Pré-autorização cancelada · "+x.nome,de:un(x.un)+sigTxt(x.assCanc)})});
 db.oc.forEach(function(o){ev.push({t:o.t,cat:"oc",un:o.un,ic:"⚠️",ti:"Ocorrência"+(o.tp?" · "+o.tp:"")+" · "+o.g,de:(o.un?un(o.un)+" · ":"")+o.d+sigTxt(assUlt(o))})});
 (db.bloq||[]).forEach(function(b){if(b.t)ev.push({t:b.t,cat:"bloq",ic:"⛔",ti:"Pessoa bloqueada · "+b.nome,de:(b.motivo||"")+sigTxt(b.ass)})});
-db.lg.forEach(function(x){if(x.a=="Bloqueio"&&/^Tentativa bloqueada/.test(x.d||""))ev.push({t:x.t,cat:"bloq",ic:"⛔",ti:x.d,de:"Entrada impedida na portaria"+(x.por?" · ✍️ por "+x.por+(x.perfil?" ("+usrPerfilTxt(x.perfil)+")":""):"")})});
+db.lg.forEach(function(x){if(x.a=="Bloqueio"&&/^Tentativa bloqueada/.test(x.d||""))ev.push({t:x.t,cat:"bloq",ic:"⛔",ti:x.d,de:"Entrada impedida na portaria"+(x.por?" · ✍️ por "+porTxt(x.por,x.perfil,x.turno):"")})});
 (db.chh||[]).forEach(function(x){ev.push({t:x.t,cat:"chave",ic:"🔑",ti:"Chave "+x.acao+" · "+x.chNome,de:(x.moNome||"")+sigTxt(x.ass)})});
 (db.res||[]).forEach(function(x){if(x.t)ev.push({t:x.t,cat:"res",un:x.un,ic:"📅",ti:"Reserva · "+x.area,de:un(x.un)+" · "+x.data.split("-").reverse().join("/")+" "+x.ini+"–"+x.fim+" · "+mo(x.mo)+sigTxt(assUlt(x))});if(x.canc)ev.push({t:x.canc,cat:"res",un:x.un,ic:"✖️",ti:"Reserva cancelada · "+x.area,de:un(x.un)+" · "+x.data.split("-").reverse().join("/")+" "+x.ini+"–"+x.fim+sigTxt(x.assCanc)})});(db.rec||[]).forEach(function(x){if(x.t&&recSegOk(x))ev.push({t:x.t,cat:"rec",un:x.dest&&x.dest!="todos"?x.dest:"",ic:"📌",ti:"Recado · "+x.tit,de:(x.dest=="todos"?"Para todos":un(x.dest))+(x.val?" · válido até "+x.val.split("-").reverse().join("/"):"")+sigTxt(assUlt(x))})});return ev.filter(function(e){return e.t&&(!e.un||segUnId(e.un))}).sort(function(a,b){return b.t-a.t})}
 function monCounters(){var no=db.vi.filter(function(x){return !x.sai&&segUnId(x.un)}),c=function(t){return no.filter(function(x){return x.tipo==t}).length};
@@ -1125,7 +1186,7 @@ CL.cols.forEach(function(c){var S=CL.SYN[c];if(S===null||S===undefined)return;va
 var hc=chs(db.cfg);if(CL.cfgS!==null&&CL.cfgS!==hc){ops.push(["c",null,null,null,"cfg",CL.cfgS!==""]);CL.cfgS=hc;CL.cfgP=hc}
 if(!ops.length){cstat();return}
 var grupos={op:[],cfg:[],adm:[],del:[]};ops.forEach(function(o){grupos[o[4]].push(o)});
-var pr=[];["op","cfg","adm","del"].forEach(function(g){var lista=grupos[g];for(var i=0;i<lista.length;i+=400){(function(g2,parte){var b=F.writeBatch(CL.fs);parte.forEach(function(o){if(o[0]=="s"){if(o[1]=="un"&&o[5]&&!isAdmin())b.update(F.doc(CL.fs,SP+o[1]+"/"+o[2]),{nome:o[3].nome||"",g:o[3].g||"",n:o[3].n||""});else b.set(F.doc(CL.fs,SP+o[1]+"/"+o[2]),cclone(o[3]))}else if(o[0]=="d")b.delete(F.doc(CL.fs,SP+o[1]+"/"+o[2]));else if(o[5]&&!isAdmin()){var _lc={};["etp","eor","etr","oct","emp","par","areas","dspt","cores","marcas","modelos"].forEach(function(k){if(db.cfg[k]!==undefined)_lc[k]=cclone(db.cfg[k])});if(Object.keys(_lc).length)b.update(F.doc(CL.fs,SP+"cfg/main"),_lc)}else b.set(F.doc(CL.fs,SP+"cfg/main"),cclone(db.cfg))});pr.push(b.commit().then(function(){return null},function(e){return{g:g2,e:e}}))})(g,lista.slice(i,i+400))}});
+var pr=[];["op","cfg","adm","del"].forEach(function(g){var lista=grupos[g];for(var i=0;i<lista.length;i+=400){(function(g2,parte){var b=F.writeBatch(CL.fs);parte.forEach(function(o){if(o[0]=="s"){if(o[1]=="un"&&o[5]&&!isAdmin())b.update(F.doc(CL.fs,SP+o[1]+"/"+o[2]),{nome:o[3].nome||"",g:o[3].g||"",n:o[3].n||"",assEd:cclone(o[3].assEd||null)});else if(o[1]=="vag"&&o[5]&&!isAdmin())b.update(F.doc(CL.fs,SP+o[1]+"/"+o[2]),{placa:o[3].placa||"",marca:o[3].marca||"",modelo:o[3].modelo||"",cor:o[3].cor||"",mo:o[3].mo||"",assEd:cclone(o[3].assEd||null)});else b.set(F.doc(CL.fs,SP+o[1]+"/"+o[2]),cclone(o[3]))}else if(o[0]=="d")b.delete(F.doc(CL.fs,SP+o[1]+"/"+o[2]));else if(o[5]&&!isAdmin()){var _lc={};["etp","eor","etr","oct","emp","par","areas","dspt","cores","marcas","modelos","lstAss"].forEach(function(k){if(db.cfg[k]!==undefined)_lc[k]=cclone(db.cfg[k])});if(Object.keys(_lc).length)b.update(F.doc(CL.fs,SP+"cfg/main"),_lc)}else b.set(F.doc(CL.fs,SP+"cfg/main"),cclone(db.cfg))});pr.push(b.commit().then(function(){return null},function(e){return{g:g2,e:e}}))})(g,lista.slice(i,i+400))}});
 CL.dirty=1;cpers();cst("pend");Promise.all(pr).then(function(rs){CL.dirty=0;var falhas=rs.filter(Boolean);if(falhas.length){var grave=falhas.filter(function(f){return f.g=="op"||f.g=="cfg"||isAdmin()})[0];if(grave)cfail(grave.e);else if(!CL.errd){CL.errd=1;toast("Alguns registros que só o administrador altera ou exclui não foram enviados. O restante sincronizou.","wa")}}cstat()})}
 function cloudInit(){if(CL.fs||CL.busy)return;CL.busy=1;var u="https://www.gstatic.com/firebasejs/"+FBV+"/";
 Promise.all([import(u+"firebase-app.js"),import(u+"firebase-firestore.js"),import(u+"firebase-auth.js")]).then(function(m){
@@ -1375,7 +1436,7 @@ if(_dono){var _vx=moVei(_dono).filter(function(v){return placaNorm(v.placa)==pla
 else if(window._vagId)veiDesvinculaVaga(window._vagId);
 window._vagId=null;save();fgc();render()}
 function vagLiberar(id){if(!soAdmin())return;var x=(db.vag||[]).filter(function(y){return y.id==id})[0];if(!x)return;
-ask("Liberar a vaga "+x.num+" ("+un(x.un)+")? O veículo "+(x.placa||"")+" sai do cadastro da vaga (continua no cadastro do "+L().m.toLowerCase()+").",function(){veiDesvinculaVaga(x.id);x.placa="";x.marca="";x.modelo="";x.cor="";x.assEd=assina();log("Vaga","Liberada: vaga "+x.num+" → "+un(x.un));save();toast("Vaga "+x.num+" livre");render()},"Liberar vaga","Liberar vaga")}
+ask("Liberar a vaga "+x.num+" ("+un(x.un)+")? O veículo "+(x.placa||"")+" sai do cadastro da vaga (continua no cadastro do "+L().m.toLowerCase()+").",function(){veiDesvinculaVaga(x.id);x.placa="";x.marca="";x.modelo="";x.cor="";x.mo="";x.assEd=assina();log("Vaga","Liberada: vaga "+x.num+" → "+un(x.un));save();toast("Vaga "+x.num+" livre");render()},"Liberar vaga","Liberar vaga")}
 function delVag(id){if(!soAdmin())return;var x=(db.vag||[]).filter(function(y){return y.id==id})[0];if(!x)return;
 ask("Excluir a vaga "+x.num+" ("+un(x.un)+")"+(x.placa?" com o veículo "+x.placa:"")+"?",function(){veiDesvinculaVaga(id);db.vag=db.vag.filter(function(y){return y.id!=id});log("Vaga","Excluída: vaga "+x.num+" → "+un(x.un));save();toast("Vaga excluída");render()},"Excluir","Excluir vaga")}
 function vagGo(q){VAGQ=q||"";VAGF="";bfc();go("vag")}
@@ -1440,10 +1501,10 @@ return F.setDoc(F.doc(CL.fs,SP+"usuarios/"+user.uid),prof).then(function(){
 return F.setDoc(F.doc(CL.fs,SP+"cfg/bootstrap"),{adminCriado:true,em:Date.now()})
 }).then(function(){AU.boot=true;lgAplicar(user,prof)})}
 function lgAplicar(user,prof){AU.user=user;AU.prof=prof;AU.offline=false;CL.user=user;
-prof.login=lgLoginDoUser(prof);try{localStorage.setItem(KEY+"_usr",JSON.stringify({uid:user.uid,nome:prof.nome,login:prof.login,email:prof.email,emailAuth:prof.emailAuth||user.email,perfil:prof.perfil,ativo:true}))}catch(e){}
+prof.login=lgLoginDoUser(prof);try{localStorage.setItem(KEY+"_usr",JSON.stringify({uid:user.uid,nome:prof.nome,turno:prof.turno||"",login:prof.login,email:prof.email,emailAuth:prof.emailAuth||user.email,perfil:prof.perfil,ativo:true}))}catch(e){}
 aplicarPerfil();if(isAdmin()){mig();purge();var _F=CL.F;_F.getDoc(_F.doc(CL.fs,SP+"cfg/bootstrap")).then(function(b){if(!b.exists())return _F.setDoc(_F.doc(CL.fs,SP+"cfg/bootstrap"),{adminCriado:true,em:Date.now()})}).catch(function(){})}
 cloudStart();render();
-lgLimpar();toast("Bem-vindo(a), "+(prof.nome||prof.login||prof.email)+" ("+(prof.perfil=="admin"?"Administrador":"Porteiro")+")","ok")}
+lgLimpar();toast("Bem-vindo(a), "+(usrNomeReal(prof)||prof.nome||prof.login||prof.email)+" ("+(prof.perfil=="admin"?"Administrador":"Porteiro")+")","ok")}
 function lgAuthMudou(user){
 if(!user){CL.user=null;cloudStop();
 if(AU.prof&&AU.offline&&!navigator.onLine)return; /* sessão salva offline: mantém aberto */
@@ -1475,13 +1536,16 @@ function usrLoad(){if(!isAdmin()||!CL.fs)return;var F=CL.F;
 F.getDocs(F.collection(CL.fs,SP+"usuarios")).then(function(s){USERS=[];s.forEach(function(d){var o=d.data();o.uid=d.id;o.login=lgLoginDoUser(o);USERS.push(o)});
 USERS.sort(function(a,b){return String(a.nome||a.login||a.email).localeCompare(String(b.nome||b.login||b.email),"pt-BR")});usrLista()})
 .catch(function(e){var o=$("usrl");if(o)o.innerHTML='<div class="em">'+esc(lgMsgErro(e))+'</div>'})}
+function usrTurnoFld(id,atual){var pad=["","Diurno","Noturno"],outro=atual&&pad.indexOf(atual)<0;return '<label>Turno / rótulo (opcional)</label><div class="er"><select id="'+id+'" onchange="usrTurnoOutro(\''+id+'\')"><option value=""'+(!atual?" selected":"")+'>Sem turno</option><option'+(atual=="Diurno"?" selected":"")+'>Diurno</option><option'+(atual=="Noturno"?" selected":"")+'>Noturno</option><option value="__outro"'+(outro?" selected":"")+'>Outro…</option></select><button type="button" class="b s" aria-label="Outro turno" title="Outro turno" onclick="usrTurnoOutro(\''+id+'\',1)">+</button></div><div class="er en" id="'+id+'n"'+(outro?' style="display:flex"':"")+'><input id="'+id+'i" autocomplete="off" placeholder="Ex.: Fim de semana" value="'+esc(outro?atual:"")+'"></div>'}
+function usrTurnoOutro(id,forca){var sel=$(id),box=$(id+"n");if(!sel||!box)return;if(forca)sel.value="__outro";box.style.display=sel.value=="__outro"?"flex":"none";if(sel.value=="__outro")setTimeout(function(){var i=$(id+"i");if(i)i.focus()},50)}
+function usrTurnoVal(id){var sel=$(id);if(!sel)return "";return sel.value=="__outro"?String(($(id+"i")||{}).value||"").trim():sel.value}
 function usrLista(){var o=$("usrl");if(!o||!USERS)return;
 o.innerHTML=USERS.length?USERS.map(function(u){var eu=AU.user&&u.uid==AU.user.uid,lg=lgLoginDoUser(u);
-return '<div class="pac"><div><b>'+esc(u.nome||lg||u.email)+'</b> <span class="tag '+(u.perfil=="admin"?"p":"ok")+'">'+(u.perfil=="admin"?"🛡️ Administrador":"🚪 Porteiro")+'</span>'+(u.ativo===false?' <span class="tag na">Desativado</span>':"")+(eu?' <span class="tag">você</span>':"")+(lg?"":' <span class="tag na">sem login simples</span>')
+return '<div class="pac"><div><b>'+esc(usrNomeReal(u)||u.nome||lg||u.email)+'</b> <span class="tag '+(u.perfil=="admin"?"p":"ok")+'">'+(u.perfil=="admin"?"🛡️ ":"🚪 ")+esc(usrRotulo(u))+'</span>'+(u.ativo===false?' <span class="tag na">Desativado</span>':"")+(eu?' <span class="tag">você</span>':"")+(lg?"":' <span class="tag na">sem login simples</span>')+(!usrNomeReal(u)?' <span class="tag na">falta o nome real</span>':"")
 +(lg?'<small>Usuário (login): <b style="font-size:15px">'+esc(lg)+'</b></small>':'<small>Entra só com e-mail. Toque em “Definir login” para ele entrar com usuário simples.</small>')
 +(u.email&&lgLoginDeEmail(u.email)!=lg?'<small>'+esc(u.email)+'</small>':"")+'</div><span>'
 +'<select aria-label="Perfil" onchange="usrPerfil(\''+u.uid+'\',this.value)"'+(eu?" disabled":"")+'><option value="porteiro"'+(u.perfil!="admin"?" selected":"")+'>Porteiro</option><option value="admin"'+(u.perfil=="admin"?" selected":"")+'>Administrador</option></select> '
-+(eu?"":'<button type="button" class="b s" onclick="usrLogin(\''+u.uid+'\')">'+(lg?"Trocar login":"Definir login")+'</button> <button type="button" class="b s o" onclick="usrToggle(\''+u.uid+'\')">'+(u.ativo===false?"Ativar":"Desativar")+'</button> <button type="button" class="b s r" onclick="usrDel(\''+u.uid+'\')">Excluir</button>')
++'<button type="button" class="b s" onclick="usrNomeEditar(\''+u.uid+'\')">✏️ Editar nome/turno</button> '+(eu?"":'<button type="button" class="b s" onclick="usrLogin(\''+u.uid+'\')">'+(lg?"Trocar login":"Definir login")+'</button> <button type="button" class="b s o" onclick="usrToggle(\''+u.uid+'\')">'+(u.ativo===false?"Ativar":"Desativar")+'</button> <button type="button" class="b s r" onclick="usrDel(\''+u.uid+'\')">Excluir</button>')
 +'</span></div>'}).join(""):'<div class="em">Nenhum usuário encontrado.</div>'}
 function usrValidaLogin(bruto,excetoUid){var lg=lgNormLogin(bruto);
 if(!lg)return{erro:"Informe o usuário (login), ex.: pedro"};
@@ -1491,14 +1555,15 @@ if(LG_RESERVADOS.indexOf(lg)>=0)return{erro:"Este usuário é reservado. Escolha
 if(lgLoginEmUso(lg,USERS,excetoUid))return{erro:"Este usuário já existe. Escolha outro login."};
 return{login:lg}}
 function usrNovo(){if(!soAdmin())return;
-fgo("Novo usuário",'<div class="g g2"><div><label>Nome*</label><input id="usn" autocomplete="off" placeholder="Ex.: Carlos (portaria noite)"></div>'
+fgo("Novo usuário",'<div class="g g2"><div><label>Nome do usuário (nome real)*</label><input id="usn" autocomplete="off" placeholder="Ex.: Carlos Silva"></div><div>'+usrTurnoFld("ust","")+'</div>'
 +'<div><label>Usuário (login)*</label><input id="usl" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Ex.: carlos"></div>'
 +'<div><label>Senha inicial* (mín. 6)</label><input id="uss" type="text" autocomplete="off" placeholder="Senha que ele vai usar"></div>'
 +'<div><label>Perfil*</label><select id="usp"><option value="porteiro">🚪 Porteiro</option><option value="admin">🛡️ Administrador</option></select></div>'
 +'<div><label>E-mail (opcional)</label><input id="use" type="email" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Só se a pessoa tiver"></div></div>'
-+'<p class="lg">Passe para a pessoa só o <b>usuário</b> e a senha inicial — ela digita isso na tela de entrar, sem e-mail. Você continua logado como administrador.</p>',"Criar usuário",usrCriar)}
-function usrCriar(){if(!soAdmin())return false;var no=$("usn").value.trim(),se=$("uss").value,pf=$("usp").value,em=$("use").value.trim().toLowerCase();
-if(!no)return toast("Informe o nome do usuário","wa");
++'<p class="lg">A <b>assinatura</b> mostra o <b>nome real</b> junto do turno: “por Carlos Silva — Porteiro Diurno”. O <b>usuário (login)</b> é só para entrar. Passe para a pessoa o usuário e a senha inicial, sem e-mail. Você continua logado como administrador.</p>',"Criar usuário",usrCriar)}
+function usrCriar(){if(!soAdmin())return false;var no=$("usn").value.trim(),tu=usrTurnoVal("ust"),se=$("uss").value,pf=$("usp").value,em=$("use").value.trim().toLowerCase();
+if(!no)return toast("Informe o nome do usuário (nome real)","wa");
+if(nomeGenerico(no))return toast("“"+no+"” é o turno, não o nome: informe o nome real da pessoa e escolha o turno no campo ao lado","wa");
 var vl=usrValidaLogin($("usl").value);if(vl.erro)return toast(vl.erro,"wa");
 if(se.length<6)return toast("A senha inicial precisa de pelo menos 6 caracteres","wa");
 if(em&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em))return toast("E-mail opcional inválido — corrija ou deixe em branco","wa");
@@ -1509,7 +1574,7 @@ var sa=AU.A.getAuth(sec);
 AU.A.createUserWithEmailAndPassword(sa,emAuth,se).then(function(cred){
 novoUser=cred.user;var uid2=cred.user.uid;
 return AU.A.updateProfile(cred.user,{displayName:no}).catch(function(){}).then(function(){
-return F.setDoc(F.doc(CL.fs,SP+"usuarios/"+uid2),{nome:no,login:vl.login,email:em,emailAuth:emAuth,perfil:pf,ativo:true,criadoEm:Date.now()})})
+return F.setDoc(F.doc(CL.fs,SP+"usuarios/"+uid2),{nome:no,turno:tu,login:vl.login,email:em,emailAuth:emAuth,perfil:pf,ativo:true,criadoEm:Date.now()})})
 }).then(function(){concluido=true;return AU.A.signOut(sa).catch(function(){})})
 .then(function(){try{AU.mApp.deleteApp(sec)}catch(e){}
 log("Usuário","Criado: "+no+" ("+(pf=="admin"?"Administrador":"Porteiro")+")");
@@ -1534,7 +1599,7 @@ var sa=AU.A.getAuth(sec);
 AU.A.createUserWithEmailAndPassword(sa,emAuth,se).then(function(cred){
 novoUid=cred.user.uid;novoUser=cred.user;
 return AU.A.updateProfile(cred.user,{displayName:u.nome||vl.login}).catch(function(){}).then(function(){
-var prof={nome:u.nome||vl.login,login:vl.login,email:(u.email&&!lgLoginDeEmail(u.email))?u.email:"",emailAuth:emAuth,perfil:u.perfil=="admin"?"admin":"porteiro",ativo:u.ativo!==false,criadoEm:u.criadoEm||Date.now(),migradoEm:Date.now()};
+var prof={nome:u.nome||vl.login,turno:usrTurno(u),login:vl.login,email:(u.email&&!lgLoginDeEmail(u.email))?u.email:"",emailAuth:emAuth,perfil:u.perfil=="admin"?"admin":"porteiro",ativo:u.ativo!==false,criadoEm:u.criadoEm||Date.now(),migradoEm:Date.now()};
 return F.setDoc(F.doc(CL.fs,SP+"usuarios/"+novoUid),prof)})}).then(function(){
 return F.deleteDoc(F.doc(CL.fs,SP+"usuarios/"+uid2))}).then(function(){concluido=true;
 return AU.A.signOut(sa).catch(function(){})}).then(function(){
@@ -1549,6 +1614,24 @@ return false}
 function usrGrava(uid2,campos,msg){if(!soAdmin())return;var F=CL.F;
 F.updateDoc(F.doc(CL.fs,SP+"usuarios/"+uid2),campos).then(function(){log("Usuário",msg);toast(msg,"ok");usrLoad()})
 .catch(function(e){toast(lgMsgErro(e),"er");usrLoad()})}
+function usrNomeEditar(uid2){if(!soAdmin())return;var u=usrAcha(uid2);if(!u)return;var lg=lgLoginDoUser(u),real=usrNomeReal(u),tu=usrTurno(u);
+fgo("Editar nome e turno",'<p class="lg" style="margin-top:0">A <b>assinatura</b> mostra o <b>nome real</b> junto do turno'+(tu?' (ex.: “por Nome — '+esc(usrRotulo(u))+'”)':"")+'. O login continua o mesmo'+(lg?' (<b>'+esc(lg)+'</b>)':"")+'.</p>'
++'<label>Nome do usuário (nome real)*</label><input id="une" autocomplete="off" placeholder="Ex.: Carlos Silva" value="'+esc(real)+'">'
++usrTurnoFld("unt",tu)
++(!real?'<p class="lg">Informe o nome da pessoa — o turno fica mantido.</p>':(lg&&nomeGenerico(u.nome)?'<p class="lg">O nome já consta pelo login (<b>'+esc(lg)+'</b>): a assinatura sai como “por '+esc(porTxt(real,u.perfil,tu))+'” sem precisar editar nada aqui.</p>':""))
++'<p class="lg">Registros antigos mantêm a assinatura da época; nome e turno novos valem das próximas liberações em diante. A pessoa fecha e reabre o app para o menu e a assinatura atualizarem no aparelho dela.</p>',"Salvar nome e turno",function(){return usrNomeSalvar(uid2)})}
+function usrNomeSalvar(uid2){if(!soAdmin())return false;var u=usrAcha(uid2);if(!u)return false;
+var no=$("une").value.trim(),tu=usrTurnoVal("unt");
+if(!no){toast("Informe o nome do usuário (nome real)","wa");return false}
+if(nomeGenerico(no)){toast("“"+no+"” é o turno, não o nome: informe o nome real da pessoa e mantenha o turno no campo abaixo","wa");return false}
+var F=CL.F,eu=AU.user&&uid2==AU.user.uid;
+F.updateDoc(F.doc(CL.fs,SP+"usuarios/"+uid2),{nome:no,turno:tu}).then(function(){
+u.nome=no;u.turno=tu;
+if(eu){AU.prof.nome=no;AU.prof.turno=tu;try{var _c=JSON.parse(localStorage.getItem(KEY+"_usr")||"null");if(_c){_c.nome=no;_c.turno=tu;localStorage.setItem(KEY+"_usr",JSON.stringify(_c))}}catch(e){}
+if(AU.A&&AU.A.updateProfile&&AU.user)AU.A.updateProfile(AU.user,{displayName:no}).catch(function(){})}
+log("Usuário","Nome/turno atualizado: "+porTxt(no,u.perfil,tu));toast("Salvo — a assinatura passa a sair como "+porTxt(no,u.perfil,tu),"ok");fgc();usrLoad();render()})
+.catch(function(e){toast(lgMsgErro(e),"er")});
+return false}
 function usrToggle(uid2){if(!soAdmin())return;var u=usrAcha(uid2);if(!u)return;
 if(AU.user&&uid2==AU.user.uid)return toast("Você não pode desativar a si mesmo","wa");
 usrGrava(uid2,{ativo:u.ativo===false},(u.ativo===false?"Ativado: ":"Desativado: ")+(u.nome||lgLoginDoUser(u)||u.email))}
