@@ -318,7 +318,7 @@ try{var _uc=JSON.parse(localStorage.getItem(KEY+"_usr")||"null");if(_uc&&_uc.ati
 function isAdmin(){return !!AU.prof&&AU.prof.perfil=="admin"&&AU.prof.ativo!==false}
 function usrNome(){return AU.prof?(AU.prof.nome||AU.prof.login||AU.prof.email||""):""}
 function soAdmin(){if(isAdmin())return true;toast("Ação permitida só para o administrador","wa");return false}
-function aplicarPerfil(){document.body.classList.toggle("porteiro",!!AU.prof&&!isAdmin());var o=$("lgn");if(o)o.style.display=AU.prof?"none":"flex";if(typeof lgLimpar=="function")lgLimpar()}
+function aplicarPerfil(){document.body.classList.toggle("porteiro",!!AU.prof&&!isAdmin());var o=$("lgn");if(o)o.style.display=AU.prof?"none":"flex";if(typeof lgLimpar=="function")lgLimpar(1)}
 function normDb(o){var d={cfg:{modo:"condominio",nome:"",ret:180,perm:240},un:[],mo:[],vi:[],en:[],lg:[],oc:[],bloq:[],prea:[],chv:[],chh:[],res:[],rec:[],rcr:[],dsp:[],vag:[]};if(!o||typeof o!=="object")return d;d.cfg=Object.assign(d.cfg,(o.cfg&&typeof o.cfg==="object")?o.cfg:{});["un","mo","vi","en","lg","oc","bloq","prea","chv","chh","res","rec","rcr","dsp","vag"].forEach(function(c){d[c]=Array.isArray(o[c])?o[c].filter(function(x){return x&&typeof x==="object"}):[]});if(d.cfg.est)d.cfg.modo=d.cfg.est=="livre"?"empresa":"condominio";d.mo.forEach(function(m){if(m.autoriza!==undefined)m.autoriza=m.autoriza!==false});d.un.forEach(function(u){if(u.seg!="condominio"&&u.seg!="empresa")u.seg=segInfer(u)});d.mo.concat(d.vi).forEach(function(x){if(x.foto&&!fotoOk(x.foto))x.foto=""});d.rec.forEach(function(x){if(x.seg!="condominio"&&x.seg!="empresa"){var u2=(x.dest&&x.dest!="todos")?d.un.filter(function(y){return y.id==x.dest})[0]:null;x.seg=u2?segDe(u2):(d.cfg.modo=="empresa"?"empresa":"condominio")}});d.lg.forEach(function(x){if(x.seg!="condominio"&&x.seg!="empresa")x.seg=d.cfg.modo=="empresa"?"empresa":"condominio"});d.dsp.forEach(function(x){if(x.seg!="condominio"&&x.seg!="empresa"){var u=d.un.filter(function(y){return y.id==x.un})[0];x.seg=u?segDe(u):"condominio"}});return d}
 try{var s=localStorage.getItem(KEY);if(s)db=normDb(JSON.parse(s))}catch(e){}
 var $=function(i){return document.getElementById(i)},uid=function(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)};
@@ -443,7 +443,7 @@ o.innerHTML=(plHtml||resHtml||vagS)?plHtml+vagS+resHtml:'<div class="em">Nenhum 
 function placaLimpar(){PLQ="";var i=$("plq"),o=$("plr");if(i)i.value="";if(o)o.innerHTML="";if(i)i.focus()}
 function placaSai(id){bxa(id)}/* mesma confirmação do Monitoramento: toque acidental não dá saída; cancelar mantém a busca */
 function placaNova(id){var x=db.vi.filter(function(y){return y.id==id})[0];if(!x)return;placaLimpar();pre({nome:x.nome,doc:x.doc,tipo:x.tipo,placa:x.placa,marca:x.marca,modelo:x.modelo,un:x.un,mo:x.mo,foto:x.foto})}
-function purge(){var lim=Date.now()-db.cfg.ret*864e5;if(!db.cfg.ret)return;db.vi=db.vi.filter(function(x){return !x.sai||x.sai>lim});db.lg=db.lg.filter(function(x){return x.t>lim});save()}
+function purge(){if(!isAdmin())return;var lim=Date.now()-db.cfg.ret*864e5;if(!db.cfg.ret)return;db.vi=db.vi.filter(function(x){return !x.sai||x.sai>lim});db.lg=db.lg.filter(function(x){return x.t>lim});save()}
 var TABS=[["painel","Painel"],["mon","Monitoramento"],["portaria","Portaria"],["pre","Pré-autorizações"],["bloq","Bloqueio"],["mo",""],["un",""],["enc","Encomendas"],["chv","Chaves"],["dsp","Dispositivos"],["vag","Vagas"],["oc","Ocorrências"],["res","Reservas"],["rec","Recados"],["rcr","Recorrentes"],["hist","Histórico"],["cfg","Configuração"],["usr","Usuários"]];
 var MAIN=["painel","mon","portaria","mo","enc"];
 var DRWG=[["Acesso",["pre","bloq","rcr","chv"]],["Cadastros",["un","vag","dsp"]],["Gestão",["oc","res","rec","hist","cfg","usr"]]];
@@ -570,7 +570,7 @@ var PARD=["Cônjuge / Companheiro(a)","Filho(a)","Enteado(a)","Pai / Mãe","Sogr
 function parOn(){return !effEmp()}
 function pars(){if(!db.cfg.par)db.cfg.par=PARD.slice();return db.cfg.par}
 function tit(u,ex){return db.mo.filter(function(m){return m.un==u&&m.par=="Titular"&&m.id!=ex})[0]}
-function mig(){if(!parOn())return;var s={},ch=0;db.mo.forEach(function(m){if(m.par=="Titular")s[m.un]=1});db.mo.forEach(function(m){if(m.un&&!s[m.un]){m.par="Titular";s[m.un]=1;ch=1}});if(ch)save()}
+function mig(){if(!isAdmin()||!parOn())return;var s={},ch=0;db.mo.forEach(function(m){if(m.par=="Titular")s[m.un]=1});db.mo.forEach(function(m){if(m.un&&!s[m.un]){m.par="Titular";s[m.un]=1;ch=1}});if(ch)save()}
 function promTit(u){if(!parOn()||!u||tit(u))return;var m=db.mo.filter(function(x){return x.un==u})[0];if(m)m.par="Titular"}
 function parFld(u){if(!parOn())return"";return'<label>Grau de parentesco*</label><div class="prw"><select id="'+u+'pr" disabled><option value="">Escolha a unidade primeiro</option></select><button type="button" class="b g pl" aria-label="Adicionar nova categoria de parentesco" title="Nova categoria" onclick="parTg(\''+u+'\')">+</button></div><div id="'+u+'pn" class="prn" style="display:none"><input id="'+u+'pni" placeholder="Nova categoria (ex.: Madrasta)" maxlength="40" autocomplete="off"><button type="button" class="b s o" onclick="parAdd(\''+u+'\')">Adicionar</button></div><small id="'+u+'ph" class="lg"></small>'}
 function parU(u,ex,cur){if(!parOn())return;var s=$(u+"pr"),h=$(u+"ph"),k=$(u).value;if(!s)return;var keep=cur||s.value;s.setAttribute("data-ex",ex||"");
@@ -749,10 +749,10 @@ return zip([["[Content_Types].xml",HD+'<Types xmlns="http://schemas.openxmlforma
 ["xl/_rels/workbook.xml.rels",HD+'<Relationships xmlns="'+PK+'"><Relationship Id="rId1" Type="'+RL+'/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="'+RL+'/styles" Target="styles.xml"/></Relationships>'],
 ["xl/styles.xml",st],["xl/worksheets/sheet1.xml",sh]])}
 function expXls(){var d=hdat();if(!d.R.length)return toast("Nenhum registro para exportar","wa");dl(hnm("xlsx"),xlsb(d.H,d.R))}
-function addMo(){var n=$("mn1").value.trim(),u=$("mu").value;if(!n||!u)return toast("Informe nome e "+L().u.toLowerCase());var cf=$("mcpf").value.replace(/\D/g,"");if(cf&&!cpf(cf))return toast("CPF inválido");var _ja=dupFindMo(n,cf);if(_ja)return toast("Já cadastrado como "+L().m.toLowerCase()+" d"+L().ua+" "+L().u.toLowerCase()+" "+un(_ja.un),"wa");var par="";if(parOn()){par=tit(u)?$("mupr").value:"Titular";if(!par)return toast("Selecione o grau de parentesco");if(par=="Titular"&&tit(u))return toast("Esta "+L().u.toLowerCase()+" já tem titular","wa")}var az=$("maut").checked,tel=$("mt").value;
+function addMo(){if(!soAdmin())return;var n=$("mn1").value.trim(),u=$("mu").value;if(!n||!u)return toast("Informe nome e "+L().u.toLowerCase());var cf=$("mcpf").value.replace(/\D/g,"");if(cf&&!cpf(cf))return toast("CPF inválido");var _ja=dupFindMo(n,cf);if(_ja)return toast("Já cadastrado como "+L().m.toLowerCase()+" d"+L().ua+" "+L().u.toLowerCase()+" "+un(_ja.un),"wa");var par="";if(parOn()){par=tit(u)?$("mupr").value:"Titular";if(!par)return toast("Selecione o grau de parentesco");if(par=="Titular"&&tit(u))return toast("Esta "+L().u.toLowerCase()+" já tem titular","wa")}var az=$("maut").checked,tel=$("mt").value;
 var criar=function(obs){var novo={id:uid(),nome:n,tel:tel,cpf:cf,un:u,par:par,autoriza:az,foto:FOTOS.m||""};if(obs!==undefined){novo.convDoc=obs||"conferida";novo.convEm=Date.now()}db.mo.push(novo);if(obs!==undefined)dupArchive(n,cf,novo.id);log(obs!==undefined?"Conversão":"Cadastro",L().m+": "+n+(par?" ("+par+")":"")+(az?"":" (não autoriza visitas)")+(obs!==undefined?" · convertido de visitante/prestador · Documentação da administração conferida"+(obs?" · "+obs:""):""));fgc();toast(L().m+" cadastrado","ok");render()};
 var _fv=dupFindVi(n,cf);if(_fv){dupConvDlg(n,_fv.tipo,u,function(obs){criar(obs)});return}criar()}
-function addUn(){var E=est(),n=$("un1").value.trim(),g=E.g?$("ugp").value.trim():"";if(!n||(E.g&&!g))return toast("Preencha todos os campos");
+function addUn(){if(!soAdmin())return;var E=est(),n=$("un1").value.trim(),g=E.g?$("ugp").value.trim():"";if(!n||(E.g&&!g))return toast("Preencha todos os campos");
 var f=+($("un2")?$("un2").value:0),a=parseInt(n,10),ns=[n];if(f&&a>0&&String(a)==n&&f>=a&&f-a<200){ns=[];for(var i=a;i<=f;i++)ns.push(String(i))}
 var c=0;ns.forEach(function(x){var nm=g?g+" - "+x:x;if(db.un.some(function(u){return u.nome==nm&&segDe(u)==segAtual()}))return;db.un.push({id:uid()+c,g:g,n:x,nome:nm,seg:segAtual()});c++});
 if(!c)return toast("Já cadastrado");log("Cadastro",L().u+": "+(g?g+" - ":"")+ns[0]+(c>1?" a "+ns[ns.length-1]:""));var _novo=db.un[db.un.length-c];render();if(window._afterUn){window._afterUn=null;setTimeout(function(){fmo();if(_novo){setU("mu",_novo.id);parU("mu")}},60)}}
@@ -966,13 +966,13 @@ var LSTT={emp:["Empresas","Nova empresa (ex.: Limpeza Total)"],tr:["Origens de e
 function lstOpts(k){var a=elst(k);return '<option value="">'+a.length+(a.length==1?" item":" itens")+' na lista</option>'+a.map(function(x){return "<option>"+esc(x)+"</option>"}).join("")}
 function lstRow(k){return '<div class="cfgrow"><label>'+LSTT[k][0]+'</label><select id="cfgs-'+k+'" aria-label="'+LSTT[k][0]+'">'+lstOpts(k)+'</select><button type="button" class="b s o" aria-label="Adicionar ou editar: '+LSTT[k][0]+'" title="Adicionar / editar" onclick="lstMgr(\''+k+'\')">＋</button></div>'}
 function lstMgrBody(k){var a=elst(k);return '<div class="lst">'+(a.length?a.map(function(x,i){return '<span class="chip">'+esc(x)+'<button type="button" aria-label="Excluir '+esc(x)+'" onclick="lstMgrDel(\''+k+'\','+i+')">✕</button></span>'}).join(""):'<span class="em">Nenhum item na lista.</span>')+'</div><div class="ladd"><input id="cfg-'+k+'" placeholder="'+LSTT[k][1]+'" autocomplete="off"><button type="button" class="b s o" onclick="lstMgrAdd(\''+k+'\')">＋ Adicionar</button></div><p class="lg">Excluir só tira da lista: registros antigos não mudam.</p>'}
-function lstMgr(k){fgo(LSTT[k][0],'<div id="lstmb">'+lstMgrBody(k)+'</div>',"Concluir",function(){render()})}
+function lstMgr(k){if(!soAdmin())return;fgo(LSTT[k][0],'<div id="lstmb">'+lstMgrBody(k)+'</div>',"Concluir",function(){render()})}
 function lstMgrRef(k){var b=$("lstmb");if(b)b.innerHTML=lstMgrBody(k);var s=$("cfgs-"+k);if(s)s.innerHTML=lstOpts(k)}
-function lstMgrAdd(k){var i=$("cfg-"+k),v=i.value.trim().replace(/\s+/g," ");if(!v)return toast("Digite o nome para adicionar");
+function lstMgrAdd(k){if(!soAdmin())return;var i=$("cfg-"+k),v=i.value.trim().replace(/\s+/g," ");if(!v)return toast("Digite o nome para adicionar");
 if(k=="par"&&v.toLowerCase()=="titular")return toast("Titular é automático, não entra na lista","wa");
 var a=elst(k).slice();if(a.some(function(x){return bn(x)==bn(v)}))return toast("Já existe na lista","wa");
 a.push(v);db.cfg[LKEY[k]]=a;save();toast("Adicionado: "+v);lstMgrRef(k);var n=$("cfg-"+k);if(n)n.focus()}
-function lstMgrDel(k,i){var a=elst(k).slice(),v=a[i];if(v==null)return;
+function lstMgrDel(k,i){if(!soAdmin())return;var a=elst(k).slice(),v=a[i];if(v==null)return;
 ask("Excluir \""+v+"\" da lista? Registros antigos que já usam esse valor não mudam.",function(){a.splice(i,1);db.cfg[LKEY[k]]=a;save();toast("Excluído da lista: "+v);lstMgrRef(k)},"Excluir","Excluir da lista")}
 function chvOpts(){var a=(db.chv||[]).filter(function(k){return segUnId(k.dep)});return '<option value="">'+a.length+(a.length==1?" chave cadastrada":" chaves cadastradas")+'</option>'+a.map(function(k){return '<option value="'+k.id+'">🔑 '+esc(k.nome)+(k.com?" (emprestada)":"")+"</option>"}).join("")}
 function chvMgr(){if(!soAdmin())return;fgo("Cadastro de chaves",'<button type="button" class="b s" onclick="fchv()">＋ Cadastrar chave</button>'+((db.chv||[]).some(function(k){return segUnId(k.dep)})?db.chv.filter(function(k){return segUnId(k.dep)}).map(function(k){return '<div class="lrow"><div class="bd"><b>🔑 '+esc(k.nome)+'</b><small>'+(k.dep?esc(un(k.dep))+" · ":"")+(k.com?"Emprestada com "+esc(mo(k.com)):"Disponível")+'</small></div><button type="button" class="b s" onclick="fchv(\''+k.id+'\')">Editar</button><button type="button" class="b s r" onclick="delChv(\''+k.id+'\')">Excluir</button></div>'}).join(""):'<div class="em">Nenhuma chave cadastrada. Cadastre aqui e ela aparece em quadradinhos na aba Chaves.</div>'),"Concluir",function(){render()})}
@@ -1021,11 +1021,12 @@ else if(s.exists()){db.cfg=Object.assign({},D,s.data());CL.cfgS=chs(db.cfg)}
 lsave();cpers();cloudPush();cstat();cloudRender()}
 function cloudPush(){if(!CL||!CL.fs||!CL.user)return;clearTimeout(CL.tm);CL.tm=setTimeout(cloudFlush,400)}
 function cloudFlush(){if(!CL||!CL.fs||!CL.user)return;var F=CL.F,ops=[];
-CL.cols.forEach(function(c){var S=CL.SYN[c];if(S===null||S===undefined)return;var cur={};db[c].forEach(function(x){if(!x.id)return;cur[x.id]=1;var h=chs(x);if(S[x.id]!==h){ops.push(["s",c,x.id,x]);S[x.id]=h}});Object.keys(S).forEach(function(id){if(!cur[id]){ops.push(["d",c,id]);delete S[id]}})});
-var hc=chs(db.cfg);if(CL.cfgS!==null&&CL.cfgS!==hc){ops.push(["c"]);CL.cfgS=hc;CL.cfgP=hc}
+CL.cols.forEach(function(c){var S=CL.SYN[c];if(S===null||S===undefined)return;var cur={};db[c].forEach(function(x){if(!x.id)return;cur[x.id]=1;var h=chs(x);if(S[x.id]!==h){var adm=(c=="un"||c=="mo"||c=="dsp"||c=="vag")||((c=="bloq"||c=="lg"||c=="chh")&&S[x.id]!==undefined)||(c=="chv"&&S[x.id]===undefined);ops.push(["s",c,x.id,x,adm?"adm":"op"]);S[x.id]=h}});Object.keys(S).forEach(function(id){if(!cur[id]){ops.push(["d",c,id,null,"del"]);delete S[id]}})});
+var hc=chs(db.cfg);if(CL.cfgS!==null&&CL.cfgS!==hc){ops.push(["c",null,null,null,"cfg"]);CL.cfgS=hc;CL.cfgP=hc}
 if(!ops.length){cstat();return}
-var pr=[];for(var i=0;i<ops.length;i+=400){var b=F.writeBatch(CL.fs);ops.slice(i,i+400).forEach(function(o){if(o[0]=="s")b.set(F.doc(CL.fs,SP+o[1]+"/"+o[2]),cclone(o[3]));else if(o[0]=="d")b.delete(F.doc(CL.fs,SP+o[1]+"/"+o[2]));else b.set(F.doc(CL.fs,SP+"cfg/main"),cclone(db.cfg))});pr.push(b.commit())}
-CL.dirty=1;cpers();cst("pend");Promise.all(pr).then(function(){CL.dirty=0;cstat()}).catch(cfail)}
+var grupos={op:[],cfg:[],adm:[],del:[]};ops.forEach(function(o){grupos[o[4]].push(o)});
+var pr=[];["op","cfg","adm","del"].forEach(function(g){var lista=grupos[g];for(var i=0;i<lista.length;i+=400){(function(g2,parte){var b=F.writeBatch(CL.fs);parte.forEach(function(o){if(o[0]=="s")b.set(F.doc(CL.fs,SP+o[1]+"/"+o[2]),cclone(o[3]));else if(o[0]=="d")b.delete(F.doc(CL.fs,SP+o[1]+"/"+o[2]));else b.set(F.doc(CL.fs,SP+"cfg/main"),cclone(db.cfg))});pr.push(b.commit().then(function(){return null},function(e){return{g:g2,e:e}}))})(g,lista.slice(i,i+400))}});
+CL.dirty=1;cpers();cst("pend");Promise.all(pr).then(function(rs){CL.dirty=0;var falhas=rs.filter(Boolean);if(falhas.length){var grave=falhas.filter(function(f){return f.g=="op"||f.g=="cfg"||isAdmin()})[0];if(grave)cfail(grave.e);else if(!CL.errd){CL.errd=1;toast("Alguns cadastros antigos deste aparelho não foram enviados (só o administrador altera). A operação do dia a dia sincronizou.","wa")}}cstat()})}
 function cloudInit(){if(CL.fs||CL.busy)return;CL.busy=1;var u="https://www.gstatic.com/firebasejs/"+FBV+"/";
 Promise.all([import(u+"firebase-app.js"),import(u+"firebase-firestore.js"),import(u+"firebase-auth.js")]).then(function(m){
 AU.app=m[0].initializeApp(FBC);AU.mApp=m[0];var F=m[1];CL.F=F;AU.A=m[2];
@@ -1206,7 +1207,7 @@ fgo(x?"Editar dispositivo":"Novo dispositivo",
 +'<p class="lg">Só cadastro/gestão por enquanto — sem integração real com o equipamento.</p>',
 x?"Salvar dispositivo":"Cadastrar dispositivo",addDsp);
 if(x)setU("dpun",x.un)}
-function addDsp(){var n=$("dpn").value.trim(),tp=$("dpdsp").value,u=$("dpun").value,loc=$("dploc").value.trim(),st=$("dpst").value,obs=$("dpobs").value.trim();
+function addDsp(){if(!soAdmin())return;var n=$("dpn").value.trim(),tp=$("dpdsp").value,u=$("dpun").value,loc=$("dploc").value.trim(),st=$("dpst").value,obs=$("dpobs").value.trim();
 if(!n)return toast("Informe o nome do dispositivo","wa");
 if(!tp)return toast("Escolha o tipo do dispositivo","wa");
 if(u&&!segUnId(u))return toast("Local é de outro segmento (Condomínio/Empresa)","wa");
@@ -1253,7 +1254,7 @@ fgo(x?"Editar vaga":"Nova vaga",
 +'<p class="lg">Sem placa = vaga livre. Com placa = ocupada. Marca/modelo fora da lista: escolha “Outra marca…” / “Outro modelo…” e digite — fica cadastrado.</p>',
 x?"Salvar vaga":"Cadastrar vaga",addVag);
 if(x){setU("vgu",x.un);$("vgm").innerHTML=opMoAll(x.un,x.mo);$("vgm").value=x.mo||"";vset("vg",x.marca,x.modelo)}}
-function addVag(){var num=$("vgnum").value.trim(),u=$("vgu").value,m=$("vgm").value,pl=$("vgpl").value.replace(/[^A-Za-z0-9]/g,""),cor=$("vgcor").value,obs=$("vgobs").value.trim(),vv=vget("vg");
+function addVag(){if(!soAdmin())return;var num=$("vgnum").value.trim(),u=$("vgu").value,m=$("vgm").value,pl=$("vgpl").value.replace(/[^A-Za-z0-9]/g,""),cor=$("vgcor").value,obs=$("vgobs").value.trim(),vv=vget("vg");
 if(!num)return toast("Informe o número da vaga","wa");
 if(!u)return toast("Escolha "+L().ua+" "+L().u.toLowerCase(),"wa");
 if(!segUnId(u))return toast("Destino é de outro segmento (Condomínio/Empresa)","wa");
@@ -1267,7 +1268,7 @@ var placa=pl?$("vgpl").value.toUpperCase():"";
 if(window._vagId){var x=db.vag.filter(function(y){return y.id==window._vagId})[0];if(x){x.num=num;x.un=u;x.mo=m;x.placa=placa;x.marca=vv.marca;x.modelo=vv.modelo;x.cor=cor;x.obs=obs}log("Vaga","Atualizada: vaga "+num+" → "+un(u)+(placa?" · "+placa:" · livre"));toast("Vaga atualizada")}
 else{db.vag.unshift({id:uid(),num:num,un:u,mo:m,placa:placa,marca:vv.marca,modelo:vv.modelo,cor:cor,obs:obs,t:Date.now()});log("Vaga","Vaga "+num+" → "+un(u)+(placa?" · "+placa:" · livre"));toast("Vaga cadastrada")}
 window._vagId=null;save();fgc();render()}
-function vagLiberar(id){var x=(db.vag||[]).filter(function(y){return y.id==id})[0];if(!x)return;
+function vagLiberar(id){if(!soAdmin())return;var x=(db.vag||[]).filter(function(y){return y.id==id})[0];if(!x)return;
 ask("Liberar a vaga "+x.num+" ("+un(x.un)+")? O veículo "+(x.placa||"")+" sai do cadastro da vaga.",function(){x.placa="";x.marca="";x.modelo="";x.cor="";log("Vaga","Liberada: vaga "+x.num+" → "+un(x.un));save();toast("Vaga "+x.num+" livre");render()},"Liberar vaga","Liberar vaga")}
 function delVag(id){if(!soAdmin())return;var x=(db.vag||[]).filter(function(y){return y.id==id})[0];if(!x)return;
 ask("Excluir a vaga "+x.num+" ("+un(x.un)+")"+(x.placa?" com o veículo "+x.placa:"")+"?",function(){db.vag=db.vag.filter(function(y){return y.id!=id});log("Vaga","Excluída: vaga "+x.num+" → "+un(x.un));save();toast("Vaga excluída");render()},"Excluir","Excluir vaga")}
@@ -1279,13 +1280,16 @@ function vagGo(q){VAGQ=q||"";VAGF="";bfc();go("vag")}
    Quem já tem e-mail (administrador) continua entrando com o e-mail. */
 var LG_DOM="pj.local",LG_RESERVADOS=["admin","administrador","suporte","sistema","pj","root","teste"];
 function lgNormLogin(x){return String(x||"").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")}
-function lgLoginValido(x){var l=lgNormLogin(x);return /^[a-z0-9][a-z0-9._-]{1,28}[a-z0-9]$/.test(l)||/^[a-z0-9]{3}$/.test(l)}
+function lgLoginValido(x){var l=lgNormLogin(x);return (/^[a-z0-9][a-z0-9._-]{1,28}[a-z0-9]$/.test(l)||/^[a-z0-9]{3}$/.test(l))&&!/[._-]{2}/.test(l)}
 function lgEmailDe(entrada){var v=String(entrada||"").trim().toLowerCase();if(v.indexOf("@")>=0)return v;return lgNormLogin(v)+"@"+LG_DOM}
 function lgLoginDeEmail(em){em=String(em||"").trim().toLowerCase();var suf="@"+LG_DOM;return em.slice(-suf.length)==suf?em.slice(0,-suf.length):""}
 function lgLoginDoUser(u){return u?lgNormLogin(u.login||lgLoginDeEmail(u.emailAuth||u.email)):""}
-function lgLoginEmUso(login,users,excetoUid){var l=lgNormLogin(login);return (users||[]).some(function(u){return u&&u.uid!=excetoUid&&lgLoginDoUser(u)==l})}
-function lgLimpar(){["lg-email","lg-senha","lg-nome","lg-email2","lg-senha2"].forEach(function(id){var i=$(id);if(i){i.value="";if(id.indexOf("senha")>=0)i.type="password"}});
-var card=$("lgn");if(card)card.querySelectorAll(".pw button").forEach(function(b){b.textContent="👁️"})}
+function lgLoginEmUso(login,users,excetoUid){var l=lgNormLogin(login);return (users||[]).some(function(u){return u&&u.uid!=excetoUid&&(lgLoginDoUser(u)==l||lgLoginDeEmail(u.email)==l||lgLoginDeEmail(u.emailAuth)==l)})}
+function lgBotoesReset(){lgOcupado($("lg-btn"),0,"Entrar");lgOcupado($("lg-btn2"),0,"Criar conta do administrador")}
+function lgLimpar(manterErro){["lg-email","lg-senha","lg-nome","lg-email2","lg-senha2"].forEach(function(id){var i=$(id);if(i){i.value="";if(id.indexOf("senha")>=0)i.type="password"}});
+if(!manterErro)["lg-erro","lg-erro2"].forEach(function(id){var e=$(id);if(e){e.textContent="";e.className="lerro"}});
+var card=$("lgn");if(card)card.querySelectorAll(".pw button").forEach(function(b){b.textContent="👁️"});
+lgBotoesReset()}
 function lgLimparSenha(){["lg-senha","lg-senha2"].forEach(function(id){var i=$(id);if(i){i.value="";i.type="password"}});
 var card=$("lgn");if(card)card.querySelectorAll(".pw button").forEach(function(b){b.textContent="👁️"})}
 window.addEventListener("pageshow",function(){if(!AU.prof)lgLimpar()});
@@ -1301,7 +1305,7 @@ if(c=="auth/network-request-failed")return "Sem conexão com a internet. Verifiq
 if(c=="auth/operation-not-allowed")return "Login por e-mail/senha ainda não ativado no Firebase (Authentication → método de login → E-mail/senha).";
 if(c=="permission-denied")return "Sem permissão no Firestore. Publique as regras do arquivo de regras/checklist e tente de novo.";
 return "Não foi possível concluir. Tente de novo."+(c?" ("+c+")":"")}
-function lgOcupado(b,on,txt){if(b){b.disabled=on;b.textContent=on?"Aguarde…":txt}}
+function lgOcupado(b,on,txt){if(b){b.disabled=!!on;b.textContent=on?"Aguarde…":txt}}
 function lgChecarPrimeiro(){if(!CL.fs||AU.prof)return;var F=CL.F;
 F.getDoc(F.doc(CL.fs,SP+"cfg/bootstrap")).then(function(s){AU.boot=s.exists();
 if(!AU.boot&&!AU.prof)lgTela("criar");else{var l=$("lg-primeiro");if(l)l.style.display=AU.boot?"none":""}})
@@ -1310,28 +1314,29 @@ function lgEntrar(){var ent=$("lg-email").value.trim(),se=$("lg-senha").value;lg
 if(!ent||!se)return lgErro("Preencha usuário e senha.");
 if(ent.indexOf("@")<0&&!lgLoginValido(ent))return lgErro("Digite só o usuário (ex.: pedro), sem espaços, ou o e-mail completo.");
 if(!AU.auth)return lgErro("Conectando… aguarde alguns segundos e toque em Entrar de novo.");
-var b=$("lg-btn");lgOcupado(b,1,"Entrar");
-AU.A.signInWithEmailAndPassword(AU.auth,lgEmailDe(ent),se).then(function(){lgLimpar()}).catch(function(e){lgOcupado(b,0,"Entrar");lgErro(lgMsgErro(e))})}
+var b=$("lg-btn");if(b&&b.disabled)return;lgOcupado(b,1,"Entrar");
+AU.A.signInWithEmailAndPassword(AU.auth,lgEmailDe(ent),se).then(function(){lgLimpar()}).catch(function(e){lgErro(lgMsgErro(e))}).finally(function(){lgOcupado(b,0,"Entrar")})}
 function lgCriarAdmin(){var no=$("lg-nome").value.trim(),em=$("lg-email2").value.trim(),se=$("lg-senha2").value;lgErro("",1);
 if(!no)return lgErro("Informe seu nome.",1);
 if(!em)return lgErro("Informe o e-mail.",1);
 if(se.length<6)return lgErro("A senha precisa de pelo menos 6 caracteres.",1);
 if(!AU.auth)return lgErro("Conectando… aguarde alguns segundos e tente de novo.",1);
-var b=$("lg-btn2"),F=CL.F;lgOcupado(b,1,"Criar conta do administrador");
+var b=$("lg-btn2"),F=CL.F;if(b&&b.disabled)return;lgOcupado(b,1,"Criar conta do administrador");
 F.getDoc(F.doc(CL.fs,SP+"cfg/bootstrap")).then(function(s){
 if(s.exists()){lgOcupado(b,0,"Criar conta do administrador");lgTela("entrar");lgErro("Já existe um administrador cadastrado. Entre com sua conta.");throw {code:"ja-existe"}}
 AU._nomeNovo=no;
 return AU.A.createUserWithEmailAndPassword(AU.auth,em,se)
 }).then(function(cred){
 return AU.A.updateProfile(cred.user,{displayName:no}).catch(function(){}).then(function(){return lgGravarAdmin(cred.user,no)})
-}).catch(function(e){lgOcupado(b,0,"Criar conta do administrador");if(e&&e.code!="ja-existe")lgErro(lgMsgErro(e),1)})}
+}).catch(function(e){if(e&&e.code!="ja-existe")lgErro(lgMsgErro(e),1)}).finally(function(){lgOcupado(b,0,"Criar conta do administrador")})}
 function lgGravarAdmin(user,no){var F=CL.F,prof={nome:no,login:"",email:user.email,emailAuth:user.email,perfil:"admin",ativo:true,criadoEm:Date.now()};
 return F.setDoc(F.doc(CL.fs,SP+"usuarios/"+user.uid),prof).then(function(){
 return F.setDoc(F.doc(CL.fs,SP+"cfg/bootstrap"),{adminCriado:true,em:Date.now()})
 }).then(function(){AU.boot=true;lgAplicar(user,prof)})}
 function lgAplicar(user,prof){AU.user=user;AU.prof=prof;AU.offline=false;CL.user=user;
 prof.login=lgLoginDoUser(prof);try{localStorage.setItem(KEY+"_usr",JSON.stringify({uid:user.uid,nome:prof.nome,login:prof.login,email:prof.email,emailAuth:prof.emailAuth||user.email,perfil:prof.perfil,ativo:true}))}catch(e){}
-aplicarPerfil();cloudStart();render();
+aplicarPerfil();if(isAdmin()){mig();purge();var _F=CL.F;_F.getDoc(_F.doc(CL.fs,SP+"cfg/bootstrap")).then(function(b){if(!b.exists())return _F.setDoc(_F.doc(CL.fs,SP+"cfg/bootstrap"),{adminCriado:true,em:Date.now()})}).catch(function(){})}
+cloudStart();render();
 lgLimpar();toast("Bem-vindo(a), "+(prof.nome||prof.login||prof.email)+" ("+(prof.perfil=="admin"?"Administrador":"Porteiro")+")","ok")}
 function lgAuthMudou(user){
 if(!user){CL.user=null;cloudStop();
@@ -1342,15 +1347,15 @@ aplicarPerfil();lgChecarPrimeiro();return}
 var F=CL.F;
 F.getDoc(F.doc(CL.fs,SP+"usuarios/"+user.uid)).then(function(s){
 if(s.exists()){var prof=s.data();
-if(prof.ativo===false){AU.A.signOut(AU.auth);lgErro("Seu acesso foi desativado pelo administrador.");return}
+if(prof.ativo===false){AU.prof=null;AU.offline=false;try{localStorage.removeItem(KEY+"_usr")}catch(e){}aplicarPerfil();AU.A.signOut(AU.auth);lgErro("Seu acesso foi desativado pelo administrador.");return}
 lgAplicar(user,prof);return}
 /* sem perfil: só vira admin se for o primeiro acesso */
 return F.getDoc(F.doc(CL.fs,SP+"cfg/bootstrap")).then(function(b){
 if(!b.exists())return lgGravarAdmin(user,AU._nomeNovo||user.displayName||String(user.email||"").split("@")[0]);
-AU.A.signOut(AU.auth);lgErro("Sua conta ainda não tem perfil no sistema. Peça ao administrador para cadastrar seu acesso em Usuários.")})
+AU.prof=null;AU.offline=false;try{localStorage.removeItem(KEY+"_usr")}catch(e){}aplicarPerfil();AU.A.signOut(AU.auth);lgErro("Sua conta ainda não tem perfil no sistema. Peça ao administrador para cadastrar seu acesso em Usuários.")})
 }).catch(function(e){
 if(AU.prof&&AU.prof.uid==user.uid){AU.user=user;CL.user=user;AU.offline=true;aplicarPerfil();cloudStart();render();return}
-lgErro(lgMsgErro(e))})}
+lgBotoesReset();lgErro(lgMsgErro(e))})}
 function lgSair(){ask("Sair do sistema neste aparelho? Para voltar, será preciso entrar com usuário e senha.",function(){
 drwc();AU.offline=false;
 var fim=function(){AU.prof=null;AU.user=null;CL.user=null;cloudStop();try{localStorage.removeItem(KEY+"_usr")}catch(e){}v="painel";lgTela("entrar");aplicarPerfil();lgLimpar();render();lgChecarPrimeiro()};
@@ -1386,23 +1391,24 @@ fgo("Novo usuário",'<div class="g g2"><div><label>Nome*</label><input id="usn" 
 +'<div><label>Perfil*</label><select id="usp"><option value="porteiro">🚪 Porteiro</option><option value="admin">🛡️ Administrador</option></select></div>'
 +'<div><label>E-mail (opcional)</label><input id="use" type="email" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Só se a pessoa tiver"></div></div>'
 +'<p class="lg">Passe para a pessoa só o <b>usuário</b> e a senha inicial — ela digita isso na tela de entrar, sem e-mail. Você continua logado como administrador.</p>',"Criar usuário",usrCriar)}
-function usrCriar(){var no=$("usn").value.trim(),se=$("uss").value,pf=$("usp").value,em=$("use").value.trim().toLowerCase();
+function usrCriar(){if(!soAdmin())return false;var no=$("usn").value.trim(),se=$("uss").value,pf=$("usp").value,em=$("use").value.trim().toLowerCase();
 if(!no)return toast("Informe o nome do usuário","wa");
 var vl=usrValidaLogin($("usl").value);if(vl.erro)return toast(vl.erro,"wa");
 if(se.length<6)return toast("A senha inicial precisa de pelo menos 6 caracteres","wa");
 if(em&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em))return toast("E-mail opcional inválido — corrija ou deixe em branco","wa");
-var F=CL.F,sec=null,emAuth=lgEmailDe(vl.login);
+if(em&&lgLoginDeEmail(em))return toast("Esse e-mail é reservado ao login simples — deixe o e-mail opcional em branco ou use outro","wa");
+var F=CL.F,sec=null,emAuth=lgEmailDe(vl.login),novoUser=null,concluido=false;
 try{sec=AU.mApp.initializeApp(FBC,"sec"+Date.now())}catch(e){return toast("Erro ao preparar o cadastro. Tente de novo.","er")}
 var sa=AU.A.getAuth(sec);
 AU.A.createUserWithEmailAndPassword(sa,emAuth,se).then(function(cred){
-var uid2=cred.user.uid;
+novoUser=cred.user;var uid2=cred.user.uid;
 return AU.A.updateProfile(cred.user,{displayName:no}).catch(function(){}).then(function(){
 return F.setDoc(F.doc(CL.fs,SP+"usuarios/"+uid2),{nome:no,login:vl.login,email:em,emailAuth:emAuth,perfil:pf,ativo:true,criadoEm:Date.now()})})
-}).then(function(){return AU.A.signOut(sa).catch(function(){})})
+}).then(function(){concluido=true;return AU.A.signOut(sa).catch(function(){})})
 .then(function(){try{AU.mApp.deleteApp(sec)}catch(e){}
 log("Usuário","Criado: "+no+" ("+(pf=="admin"?"Administrador":"Porteiro")+")");
 toast("Usuário "+vl.login+" criado — passe o login e a senha para a pessoa","ok");fgc();usrLoad()})
-.catch(function(e){try{AU.mApp.deleteApp(sec)}catch(x){}toast(lgMsgErro(e,"login"),"er")});
+.catch(function(e){var fim=function(){try{AU.mApp.deleteApp(sec)}catch(x){}toast(lgMsgErro(e,"login"),"er")};if(novoUser&&!concluido&&AU.A.deleteUser)AU.A.deleteUser(novoUser).then(fim,fim);else fim()});
 return false}
 function usrAcha(uid2){return (USERS||[]).filter(function(u){return u.uid==uid2})[0]}
 function usrLogin(uid2){if(!soAdmin())return;var u=usrAcha(uid2);if(!u)return;
@@ -1412,28 +1418,29 @@ fgo(lg?"Trocar login":"Definir login",'<p class="lg" style="margin-top:0">Para <
 +'<div class="g g2"><div><label>Usuário (login)*</label><input id="ull" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Ex.: pedro" value="'+esc(lg)+'"></div>'
 +'<div><label>Nova senha inicial* (mín. 6)</label><input id="uls" type="text" autocomplete="off" placeholder="Senha que ele vai usar"></div></div>'
 +'<p class="lg">Depois passe para a pessoa: usuário + essa senha. Na tela de entrar ela digita só isso.</p>',"Salvar login",function(){return usrLoginSalvar(uid2)})}
-function usrLoginSalvar(uid2){var u=usrAcha(uid2);if(!u)return false;
+function usrLoginSalvar(uid2){if(!soAdmin())return false;var u=usrAcha(uid2);if(!u)return false;
 var vl=usrValidaLogin($("ull").value,uid2);if(vl.erro){toast(vl.erro,"wa");return false}
 var se=$("uls").value;if(se.length<6){toast("A nova senha inicial precisa de pelo menos 6 caracteres","wa");return false}
 if(vl.login==lgLoginDoUser(u)){toast("Este já é o login da pessoa. Para trocar a senha, escolha outro login ou exclua e recrie o usuário.","wa");return false}
-var F=CL.F,sec=null,emAuth=lgEmailDe(vl.login),novoUid=null;
+var F=CL.F,sec=null,emAuth=lgEmailDe(vl.login),novoUid=null,novoUser=null,concluido=false;
 try{sec=AU.mApp.initializeApp(FBC,"sec"+Date.now())}catch(e){toast("Erro ao preparar. Tente de novo.","er");return false}
 var sa=AU.A.getAuth(sec);
 AU.A.createUserWithEmailAndPassword(sa,emAuth,se).then(function(cred){
-novoUid=cred.user.uid;
+novoUid=cred.user.uid;novoUser=cred.user;
 return AU.A.updateProfile(cred.user,{displayName:u.nome||vl.login}).catch(function(){}).then(function(){
 var prof={nome:u.nome||vl.login,login:vl.login,email:(u.email&&!lgLoginDeEmail(u.email))?u.email:"",emailAuth:emAuth,perfil:u.perfil=="admin"?"admin":"porteiro",ativo:u.ativo!==false,criadoEm:u.criadoEm||Date.now(),migradoEm:Date.now()};
 return F.setDoc(F.doc(CL.fs,SP+"usuarios/"+novoUid),prof)})}).then(function(){
-return F.deleteDoc(F.doc(CL.fs,SP+"usuarios/"+uid2))}).then(function(){
+return F.deleteDoc(F.doc(CL.fs,SP+"usuarios/"+uid2))}).then(function(){concluido=true;
 return AU.A.signOut(sa).catch(function(){})}).then(function(){
 try{AU.mApp.deleteApp(sec)}catch(e){}
 log("Usuário","Login definido: "+(u.nome||vl.login)+" ("+(u.perfil=="admin"?"Administrador":"Porteiro")+")");
 toast("Pronto! Agora a pessoa entra com o usuário "+vl.login+" e a nova senha","ok");fgc();usrLoad()})
-.catch(function(e){try{AU.mApp.deleteApp(sec)}catch(x){}
-if(novoUid)F.deleteDoc(F.doc(CL.fs,SP+"usuarios/"+novoUid)).catch(function(){});
-toast(lgMsgErro(e,"login"),"er");usrLoad()});
+.catch(function(e){var fim=function(){try{AU.mApp.deleteApp(sec)}catch(x){}toast(lgMsgErro(e,"login"),"er");usrLoad()};
+if(concluido){fim();return}
+var apagaAuth=function(){if(novoUser&&AU.A.deleteUser)AU.A.deleteUser(novoUser).then(fim,fim);else fim()};
+if(novoUid)F.deleteDoc(F.doc(CL.fs,SP+"usuarios/"+novoUid)).then(apagaAuth,apagaAuth);else apagaAuth()});
 return false}
-function usrGrava(uid2,campos,msg){var F=CL.F;
+function usrGrava(uid2,campos,msg){if(!soAdmin())return;var F=CL.F;
 F.updateDoc(F.doc(CL.fs,SP+"usuarios/"+uid2),campos).then(function(){log("Usuário",msg);toast(msg,"ok");usrLoad()})
 .catch(function(e){toast(lgMsgErro(e),"er");usrLoad()})}
 function usrToggle(uid2){if(!soAdmin())return;var u=usrAcha(uid2);if(!u)return;
