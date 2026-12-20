@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- PJ Controle de Acesso — versão 1.1.0 (2026-12-20). Arquivo para o GitHub: index.html. REGRA DE VERSÃO (Paulo, 2026-12-20): toda atualização entregue incrementa PJ_VERSAO — correção +0.0.1, função nova +0.1.0 — e o resumo da entrega informa a versão nova. -->
+<!-- PJ Controle de Acesso — versão 1.1.1 (2026-12-20). Arquivo para o GitHub: index.html. REGRA DE VERSÃO (Paulo, 2026-12-20): toda atualização entregue incrementa PJ_VERSAO — correção +0.0.1, função nova +0.1.0 — e o resumo da entrega informa a versão nova. -->
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b2a5b">
@@ -315,7 +315,7 @@ body.porteiro button[onclick*="del("],body.porteiro button[onclick*="delBloq"],b
 </div></div>
 <script>
 /* Versão do sistema: incrementar a cada entrega (correção +0.0.1, função nova +0.1.0) e informar a versão nova no resumo. */
-var PJ_VERSAO="1.1.0";
+var PJ_VERSAO="1.1.1";
 function verTxt(){return "v"+PJ_VERSAO}
 function verCard(){return '<div class="c"><p class="lg" style="text-align:center;margin:0">PJ Controle de Acesso · <b>'+verTxt()+'</b></p></div>'}
 try{document.querySelectorAll(".pjver").forEach(function(e){e.textContent=verTxt()})}catch(e){}
@@ -978,13 +978,15 @@ log("Entrada",m.nome+" → "+un(m.un)+" ("+L().m+(pl?" · 🚗 "+(v?veiTxt(v):pl
 var ME={dir:"ent",mod:"pedestre"};
 function meMos(){return segMos().filter(function(m){return ME.dir=="sai"?!!mdn(m):!mdn(m)}).sort(function(a,b){return a.nome.localeCompare(b.nome,"pt-BR")})}
 function meUnOpts(g){var E=est(),k=function(u){return String(E.g?(u.n||u.nome):u.nome)},us=segUns().filter(function(u){return !g||u.g==g}).sort(function(a,b){return k(a).localeCompare(k(b),"pt-BR",{numeric:true})});return '<option value="">'+(E.g?"Todos":"Todos os setores")+'</option>'+us.map(function(u){return '<option value="'+u.id+'">'+esc(k(u))+'</option>'}).join("")}
-function meGrp(){ME.unFilter=1;var u=$("meu");if(u)u.innerHTML=meUnOpts(($("meg")||{}).value||"");meList()}
+function meLimpaSel(){ME.mo="";ME.auto="";var s=$("mem");if(s)s.value=""}
+function meFiltro(){ME.unFilter=1;meLimpaSel();meList()}
+function meGrp(){ME.unFilter=1;meLimpaSel();var u=$("meu");if(u)u.innerHTML=meUnOpts(($("meg")||{}).value||"");meList()}
 function meUlt(m){return db.vi.filter(function(y){return y.tipo=="Morador"&&y.mo==m.id}).sort(function(a,b){return (b.sai||b.ent)-(a.sai||a.ent)})[0]||null}
 function meGo(dir){var l=L(),E=est();ME={dir:dir,mod:"pedestre",mo:"",auto:"",unFilter:0};
 fgo((dir=="ent"?"Entrada":"Saída")+" de "+l.m.toLowerCase(),
 '<label>Buscar '+l.m.toLowerCase()+'</label><input id="meq" type="search" placeholder="Digite o nome…" autocomplete="off" oninput="meList()">'
-+(E.g?'<div class="g g2" style="gap:6px"><div><label>'+E.g+'</label><select id="meg" onchange="meGrp()"><option value="">Todas</option>'+grupos().map(function(g){return '<option>'+esc(g)+'</option>'}).join("")+'</select></div><div><label>'+E.n+'</label><select id="meu" onchange="ME.unFilter=1;meList()">'+meUnOpts("")+'</select></div></div>'
-:'<label>'+l.u+'</label><select id="meu" onchange="ME.unFilter=1;meList()">'+meUnOpts("")+'</select>')
++(E.g?'<div class="g g2" style="gap:6px"><div><label>'+E.g+'</label><select id="meg" onchange="meGrp()"><option value="">Todas</option>'+grupos().map(function(g){return '<option>'+esc(g)+'</option>'}).join("")+'</select></div><div><label>'+E.n+'</label><select id="meu" onchange="meFiltro()">'+meUnOpts("")+'</select></div></div>'
+:'<label>'+l.u+'</label><select id="meu" onchange="meFiltro()">'+meUnOpts("")+'</select>')
 +'<label>'+l.m+'*</label><select id="mem" onchange="meSel()"></select>'
 +'<div id="meinfo" class="lg" style="margin:8px 0"></div>'
 +'<div class="pmod" role="group" aria-label="Pedestre ou veículo"><button type="button" id="mep" class="b g on" aria-pressed="true" onclick="meMod(\'pedestre\')"><span class="bic" aria-hidden="true">🚶</span><span>Pedestre</span></button><button type="button" id="mev" class="b" aria-pressed="false" onclick="meMod(\'veiculo\')"><span class="bic" aria-hidden="true">🚗</span><span>Com veículo</span></button></div>'
@@ -994,9 +996,9 @@ dir=="ent"?"Registrar entrada":"Registrar saída",meConf);meList()}
 function meList(){var sel=$("mem");if(!sel)return;var q=bn(($("meq")||{}).value||""),cur=sel.value,l=L();
 var _un=ME.unFilter?(($("meu")||{}).value||""):"",_g=ME.unFilter?(($("meg")||{}).value||""):"";
 var xs=meMos().filter(function(m){var u=unRec(m.un);return(!q||bn(m.nome).indexOf(q)>-1)&&(!_un||m.un==_un)&&(!_g||(u&&u.g==_g))});
-sel.innerHTML=xs.length?xs.map(function(m){return '<option value="'+m.id+'">'+esc(m.nome)+'</option>'}).join("")
+sel.innerHTML=xs.length?'<option value="">Selecione o '+l.m.toLowerCase()+'…</option>'+xs.map(function(m){return '<option value="'+m.id+'">'+esc(m.nome)+'</option>'}).join("")
 :'<option value="">'+(ME.dir=="sai"?"Nenhum "+l.m.toLowerCase()+" no local":"Nenhum "+l.m.toLowerCase()+" fora do local")+(q?" com esse nome":(_un||_g)?" nessa "+l.u.toLowerCase():"")+'</option>';
-if(cur&&xs.some(function(m){return m.id==cur}))sel.value=cur;
+if(cur&&xs.some(function(m){return m.id==cur}))sel.value=cur;else if(q&&xs.length)sel.value=xs[0].id;else sel.value="";
 meSel();
 if(q&&!xs.length){var fora=segMos().filter(function(m){return bn(m.nome).indexOf(q)>-1&&(ME.dir=="sai"?!mdn(m):!!mdn(m))})[0];
 if(fora)$("meinfo").innerHTML="⚠️ <b>"+esc(fora.nome)+"</b> "+(ME.dir=="sai"?"não está no local (já saiu ou não entrou) — saída não pode ser registrada.":"já está no local — entrada não pode ser registrada de novo.")}}
@@ -1005,19 +1007,19 @@ function meSel(){var m=meAtual(),info=$("meinfo");if(!info)return;var l=L();var 
 if(!m){info.innerHTML="Selecione um "+l.m.toLowerCase()+" na lista.";meVeiFill(null);return}
 var _u=unRec(m.un),_gs=$("meg"),_us=$("meu");
 if(_us&&_us.value!=m.un){ME.unFilter=0;if(_gs&&_u){if(_u.g&&![].some.call(_gs.options,function(o){return o.value==_u.g}))_gs.insertAdjacentHTML("beforeend",'<option>'+esc(_u.g)+'</option>');_gs.value=_u.g||"";_us.innerHTML=meUnOpts(_gs.value)}_us.value=m.un}
-var rec=mdn(m),ult=meUlt(m),vs=moVei(m);
+var rec=mdn(m),ult=meUlt(m);
 var ultTxt="";
-if(rec)ultTxt="Entrou em "+fmt(rec.ent)+(rec.placa?" com 🚗 "+esc(veiTxt({placa:rec.placa,marca:rec.marca,modelo:rec.modelo,cor:rec.cor})):" a pé 🚶");
-else if(ult&&ult.sai)ultTxt="Saiu em "+fmt(ult.sai)+((ult.saiModo=="veiculo"||ult.placaSai)?" com 🚗 "+esc(veiTxt({placa:ult.placaSai||ult.placa,marca:ult.marca,modelo:ult.modelo,cor:ult.cor})):(ult.placa?" (tinha entrado com 🚗 "+esc(ult.placa)+")":" a pé 🚶"));
-info.innerHTML="<b>"+esc(m.nome)+"</b> · "+esc(un(m.un))+" · "+(rec?"<span class='tag p'>No local</span> desde "+fmt(rec.ent):"<span class='tag'>Fora do local</span>")+(ultTxt?"<br>"+ultTxt:"")+(vs.length?"<br>Veículo(s) cadastrado(s): "+vs.map(function(v){return "🚗 "+esc(veiTxt(v))}).join(" · "):"");
+if(rec)ultTxt=(rec.placa?"Entrou com 🚗 "+esc(rec.placa):"Entrou a pé")+" · "+fmt(rec.ent);
+else if(ult&&ult.sai)ultTxt=((ult.saiModo=="veiculo"||ult.placaSai)?"Saiu com 🚗 "+esc(ult.placaSai||ult.placa):ult.saiModo=="pedestre"?"Saiu a pé":"Saiu")+" · "+fmt(ult.sai);
+info.innerHTML="<b>"+esc(m.nome)+"</b> · "+esc(un(m.un))+" · "+(rec?"<span class='tag p'>No local</span>":"<span class='tag'>Fora do local</span>")+(ultTxt?"<br>"+ultTxt:"");
 var _auto=m.id+"|"+ME.dir;
 if(ME.auto!==_auto){ME.auto=_auto;var _pl=ME.dir=="sai"?(rec&&rec.placa):(ult&&ult.sai&&(ult.saiModo=="veiculo"||ult.placaSai)?(ult.placaSai||ult.placa):"");meMod(_pl?"veiculo":"pedestre")}
 meVeiFill(m)}
 function meVeiFill(m){var sel=$("mevsel");if(!sel)return;var vs=m?moVei(m):[],rec=m?mdn(m):null,ult=m?meUlt(m):null,cur=sel.value;
-var opts=vs.map(function(v){return '<option value="'+placaNorm(v.placa)+'">🚗 '+esc(veiTxt(v))+'</option>'});
+var opts=vs.map(function(v){return '<option value="'+placaNorm(v.placa)+'">🚗 '+esc(v.placa)+'</option>'});
 var ref=ME.dir=="sai"?(rec&&rec.placa?{placa:rec.placa,marca:rec.marca,modelo:rec.modelo,cor:rec.cor,lab:"entrou com este"}:null)
 :(ult&&ult.sai&&(ult.saiModo=="veiculo"||ult.placaSai)?{placa:ult.placaSai||ult.placa,marca:ult.marca,modelo:ult.modelo,cor:ult.cor,lab:"saiu com este"}:null);
-if(ref&&ref.placa&&!vs.some(function(v){return placaNorm(v.placa)==placaNorm(ref.placa)}))opts.unshift('<option value="'+placaNorm(ref.placa)+'">🚗 '+esc(veiTxt(ref))+' ('+ref.lab+')</option>');
+if(ref&&ref.placa&&!vs.some(function(v){return placaNorm(v.placa)==placaNorm(ref.placa)}))opts.unshift('<option value="'+placaNorm(ref.placa)+'">🚗 '+esc(ref.placa)+' ('+ref.lab+')</option>');
 opts.push('<option value="outra">Outra placa (digitar)…</option>');
 sel.innerHTML=opts.join("");
 if(ref&&ref.placa)sel.value=placaNorm(ref.placa);else if(cur&&opts.join("").indexOf('value="'+cur+'"')>-1)sel.value=cur;
