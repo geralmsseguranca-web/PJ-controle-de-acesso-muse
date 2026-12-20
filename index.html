@@ -292,9 +292,9 @@ body.porteiro button[onclick*="del("],body.porteiro button[onclick*="delBloq"],b
 <div class="lcard">
 <div class="lgo"><svg width="46" height="46" viewBox="0 0 48 48" role="img" aria-label="PJ"><polygon points="24,2.5 43.5,13.5 43.5,34.5 24,45.5 4.5,34.5 4.5,13.5" fill="#0b2a5b" stroke="#22d3ee" stroke-width="2.4"/><text x="24" y="30" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="800" font-size="16" fill="#fff">PJ</text></svg><div><b>PJ Controle de Acesso</b><small>Tecnologia e Sistemas</small></div></div>
 <div id="lg-entrar">
-<h2>Entrar</h2><p class="lsub">Use o e-mail e a senha cadastrados pelo administrador.</p>
-<label for="lg-email">E-mail</label><input id="lg-email" type="email" autocomplete="username" inputmode="email" placeholder="voce@exemplo.com">
-<label for="lg-senha">Senha</label><div class="pw"><input id="lg-senha" type="password" autocomplete="current-password" placeholder="Sua senha" onkeydown="if(event.key=='Enter')lgEntrar()"><button type="button" aria-label="Mostrar ou ocultar senha" onclick="lgOlho('lg-senha',this)">👁️</button></div>
+<h2>Entrar</h2><p class="lsub">Porteiro: digite só o seu <b>usuário</b> e a senha. Administrador pode entrar com o e-mail.</p>
+<label for="lg-email">Usuário</label><input id="lg-email" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Ex.: pedro (ou seu e-mail)">
+<label for="lg-senha">Senha</label><div class="pw"><input id="lg-senha" type="password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Sua senha" onkeydown="if(event.key=='Enter')lgEntrar()"><button type="button" aria-label="Mostrar ou ocultar senha" onclick="lgOlho('lg-senha',this)">👁️</button></div>
 <div class="lerro" id="lg-erro" role="alert"></div>
 <button type="button" class="b" id="lg-btn" onclick="lgEntrar()">Entrar</button>
 <button type="button" class="llink" id="lg-primeiro" style="display:none" onclick="lgTela('criar')">Primeiro acesso? Criar conta do administrador</button>
@@ -302,9 +302,9 @@ body.porteiro button[onclick*="del("],body.porteiro button[onclick*="delBloq"],b
 </div>
 <div id="lg-criar" style="display:none">
 <h2>Primeiro acesso</h2><p class="lsub">Ainda não há administrador cadastrado. Crie a conta do <b>administrador</b> — depois ele cadastra os porteiros dentro do sistema.</p>
-<label for="lg-nome">Seu nome</label><input id="lg-nome" autocomplete="name" placeholder="Nome do administrador">
-<label for="lg-email2">E-mail</label><input id="lg-email2" type="email" autocomplete="username" inputmode="email" placeholder="voce@exemplo.com">
-<label for="lg-senha2">Criar senha (mínimo 6 caracteres)</label><div class="pw"><input id="lg-senha2" type="password" autocomplete="new-password" placeholder="Nova senha" onkeydown="if(event.key=='Enter')lgCriarAdmin()"><button type="button" aria-label="Mostrar ou ocultar senha" onclick="lgOlho('lg-senha2',this)">👁️</button></div>
+<label for="lg-nome">Seu nome</label><input id="lg-nome" autocomplete="off" placeholder="Nome do administrador">
+<label for="lg-email2">E-mail do administrador</label><input id="lg-email2" type="email" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="email" placeholder="voce@exemplo.com">
+<label for="lg-senha2">Criar senha (mínimo 6 caracteres)</label><div class="pw"><input id="lg-senha2" type="password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Nova senha" onkeydown="if(event.key=='Enter')lgCriarAdmin()"><button type="button" aria-label="Mostrar ou ocultar senha" onclick="lgOlho('lg-senha2',this)">👁️</button></div>
 <div class="lerro" id="lg-erro2" role="alert"></div>
 <button type="button" class="b" id="lg-btn2" onclick="lgCriarAdmin()">Criar conta do administrador</button>
 <button type="button" class="llink" onclick="lgTela('entrar')">Já tenho conta — entrar</button>
@@ -316,9 +316,9 @@ var KEY="pj_acesso_v1",db={cfg:{modo:"condominio",nome:"",ret:180,perm:240},un:[
 var AU={user:null,prof:null,app:null,A:null,boot:null,offline:false};
 try{var _uc=JSON.parse(localStorage.getItem(KEY+"_usr")||"null");if(_uc&&_uc.ativo!==false&&(_uc.perfil=="admin"||_uc.perfil=="porteiro")){AU.prof=_uc;AU.offline=true}}catch(e){}
 function isAdmin(){return !!AU.prof&&AU.prof.perfil=="admin"&&AU.prof.ativo!==false}
-function usrNome(){return AU.prof?(AU.prof.nome||AU.prof.email||""):""}
+function usrNome(){return AU.prof?(AU.prof.nome||AU.prof.login||AU.prof.email||""):""}
 function soAdmin(){if(isAdmin())return true;toast("Ação permitida só para o administrador","wa");return false}
-function aplicarPerfil(){document.body.classList.toggle("porteiro",!!AU.prof&&!isAdmin());var o=$("lgn");if(o)o.style.display=AU.prof?"none":"flex"}
+function aplicarPerfil(){document.body.classList.toggle("porteiro",!!AU.prof&&!isAdmin());var o=$("lgn");if(o)o.style.display=AU.prof?"none":"flex";if(typeof lgLimpar=="function")lgLimpar()}
 function normDb(o){var d={cfg:{modo:"condominio",nome:"",ret:180,perm:240},un:[],mo:[],vi:[],en:[],lg:[],oc:[],bloq:[],prea:[],chv:[],chh:[],res:[],rec:[],rcr:[],dsp:[],vag:[]};if(!o||typeof o!=="object")return d;d.cfg=Object.assign(d.cfg,(o.cfg&&typeof o.cfg==="object")?o.cfg:{});["un","mo","vi","en","lg","oc","bloq","prea","chv","chh","res","rec","rcr","dsp","vag"].forEach(function(c){d[c]=Array.isArray(o[c])?o[c].filter(function(x){return x&&typeof x==="object"}):[]});if(d.cfg.est)d.cfg.modo=d.cfg.est=="livre"?"empresa":"condominio";d.mo.forEach(function(m){if(m.autoriza!==undefined)m.autoriza=m.autoriza!==false});d.un.forEach(function(u){if(u.seg!="condominio"&&u.seg!="empresa")u.seg=segInfer(u)});d.mo.concat(d.vi).forEach(function(x){if(x.foto&&!fotoOk(x.foto))x.foto=""});d.rec.forEach(function(x){if(x.seg!="condominio"&&x.seg!="empresa"){var u2=(x.dest&&x.dest!="todos")?d.un.filter(function(y){return y.id==x.dest})[0]:null;x.seg=u2?segDe(u2):(d.cfg.modo=="empresa"?"empresa":"condominio")}});d.lg.forEach(function(x){if(x.seg!="condominio"&&x.seg!="empresa")x.seg=d.cfg.modo=="empresa"?"empresa":"condominio"});d.dsp.forEach(function(x){if(x.seg!="condominio"&&x.seg!="empresa"){var u=d.un.filter(function(y){return y.id==x.un})[0];x.seg=u?segDe(u):"condominio"}});return d}
 try{var s=localStorage.getItem(KEY);if(s)db=normDb(JSON.parse(s))}catch(e){}
 var $=function(i){return document.getElementById(i)},uid=function(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)};
@@ -465,7 +465,7 @@ $("nv").innerHTML=h;drwRender(l)}
 function drwRender(l){var b=$("drwb");if(!b)return;l=l||L();
 var ocultas=isAdmin()?[]:["un","vag","dsp","hist","cfg","usr"];
 b.innerHTML=DRWG.map(function(g){var ids=g[1].filter(function(id){return ocultas.indexOf(id)<0});if(!ids.length)return "";return "<h4>"+g[0]+"</h4>"+ids.map(function(id){var on=tabOn(id),bd=tabBadge(id);return '<button type="button" class="'+(on?"on":"")+'"'+(on?' aria-current="page"':"")+' onclick="go(\''+id+'\')"><i aria-hidden="true">'+(TICO[id]||"•")+"</i><span>"+tabNome(id,l)+"</span>"+(bd?'<span class="dbdg">'+((id=="rcr"||id=="dsp")?"⚠️ ":"")+bd+"</span>":"")+"</button>"}).join("")}).join("")
-+(AU.prof?'<div class="drwp"><b>'+esc(AU.prof.nome||AU.prof.email)+'</b><small>'+(isAdmin()?"🛡️ Administrador":"🚪 Porteiro")+(AU.offline?" · sessão salva (offline)":"")+'</small><button type="button" class="b s r" onclick="lgSair()">Sair</button></div>':"");
++(AU.prof?'<div class="drwp"><b>'+esc(AU.prof.nome||AU.prof.login||AU.prof.email)+'</b><small>'+(AU.prof.login?"Usuário: "+esc(AU.prof.login)+" · ":"")+(isAdmin()?"🛡️ Administrador":"🚪 Porteiro")+(AU.offline?" · sessão salva (offline)":"")+'</small><button type="button" class="b s r" onclick="lgSair()">Sair</button></div>':"");
 var tot=0;DRWG.forEach(function(g){g[1].forEach(function(id){if(ocultas.indexOf(id)>-1)return;if(id=="rec"||id=="rcr"||id=="dsp"||id=="pre"||id=="res"||id=="chv")tot+=tabBadge(id)})});
 var hm=$("hm");if(hm)hm.innerHTML="☰"+(tot?'<span class="hbdg" aria-label="'+tot+' aviso(s) no menu">'+tot+"</span>":"")}
 function drwOn(){var d=$("drw");return !!d&&d.classList.contains("on")}
@@ -1275,14 +1275,27 @@ function vagGo(q){VAGQ=q||"";VAGF="";bfc();go("vag")}
 
 
 /* ===== Login (Firebase Authentication) e usuários ===== */
-function lgErro(m,criar){var e=$(criar?"lg-erro2":"lg-erro");if(e){e.textContent=m;e.className="lerro"+(m?" on":"")}}
+/* Porteiro entra com usuário simples (ex.: pedro); por dentro vira pedro@pj.local no Firebase.
+   Quem já tem e-mail (administrador) continua entrando com o e-mail. */
+var LG_DOM="pj.local",LG_RESERVADOS=["admin","administrador","suporte","sistema","pj","root","teste"];
+function lgNormLogin(x){return String(x||"").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")}
+function lgLoginValido(x){var l=lgNormLogin(x);return /^[a-z0-9][a-z0-9._-]{1,28}[a-z0-9]$/.test(l)||/^[a-z0-9]{3}$/.test(l)}
+function lgEmailDe(entrada){var v=String(entrada||"").trim().toLowerCase();if(v.indexOf("@")>=0)return v;return lgNormLogin(v)+"@"+LG_DOM}
+function lgLoginDeEmail(em){em=String(em||"").trim().toLowerCase();var suf="@"+LG_DOM;return em.slice(-suf.length)==suf?em.slice(0,-suf.length):""}
+function lgLoginDoUser(u){return u?lgNormLogin(u.login||lgLoginDeEmail(u.emailAuth||u.email)):""}
+function lgLoginEmUso(login,users,excetoUid){var l=lgNormLogin(login);return (users||[]).some(function(u){return u&&u.uid!=excetoUid&&lgLoginDoUser(u)==l})}
+function lgLimpar(){["lg-email","lg-senha","lg-nome","lg-email2","lg-senha2"].forEach(function(id){var i=$(id);if(i){i.value="";if(id.indexOf("senha")>=0)i.type="password"}});
+var card=$("lgn");if(card)card.querySelectorAll(".pw button").forEach(function(b){b.textContent="👁️"})}
+function lgLimparSenha(){["lg-senha","lg-senha2"].forEach(function(id){var i=$(id);if(i){i.value="";i.type="password"}});
+var card=$("lgn");if(card)card.querySelectorAll(".pw button").forEach(function(b){b.textContent="👁️"})}
+window.addEventListener("pageshow",function(){if(!AU.prof)lgLimpar()});
+function lgErro(m,criar){var e=$(criar?"lg-erro2":"lg-erro");if(e){e.textContent=m;e.className="lerro"+(m?" on":"")}if(m)lgLimparSenha()}
 function lgOlho(id,btn){var i=$(id);if(!i)return;i.type=i.type=="password"?"text":"password";btn.textContent=i.type=="password"?"👁️":"🙈";i.focus()}
-function lgTela(t){$("lg-entrar").style.display=t=="criar"?"none":"";$("lg-criar").style.display=t=="criar"?"":"none";lgErro("");lgErro("",1)}
-function lgMsgErro(e){var c=e&&e.code||"";
-if(c=="auth/invalid-credential"||c=="auth/wrong-password"||c=="auth/user-not-found")return "E-mail ou senha incorretos. Confira e tente de novo.";
-if(c=="auth/invalid-email")return "E-mail inválido. Confira o endereço digitado.";
+function lgTela(t){$("lg-entrar").style.display=t=="criar"?"none":"";$("lg-criar").style.display=t=="criar"?"":"none";lgErro("");lgErro("",1);lgLimpar()}
+function lgMsgErro(e,ctx){var c=e&&e.code||"";
+if(c=="auth/invalid-credential"||c=="auth/wrong-password"||c=="auth/user-not-found"||c=="auth/invalid-email")return "Usuário ou senha incorretos. Confira e tente de novo.";
 if(c=="auth/weak-password")return "Senha fraca: use pelo menos 6 caracteres.";
-if(c=="auth/email-already-in-use")return "Este e-mail já tem conta. Use a tela de entrar.";
+if(c=="auth/email-already-in-use")return ctx=="login"?"Este usuário já existe. Escolha outro login.":"Este e-mail já tem conta. Use a tela de entrar.";
 if(c=="auth/too-many-requests")return "Muitas tentativas. Aguarde alguns minutos e tente de novo.";
 if(c=="auth/network-request-failed")return "Sem conexão com a internet. Verifique e tente de novo.";
 if(c=="auth/operation-not-allowed")return "Login por e-mail/senha ainda não ativado no Firebase (Authentication → método de login → E-mail/senha).";
@@ -1293,11 +1306,12 @@ function lgChecarPrimeiro(){if(!CL.fs||AU.prof)return;var F=CL.F;
 F.getDoc(F.doc(CL.fs,SP+"cfg/bootstrap")).then(function(s){AU.boot=s.exists();
 if(!AU.boot&&!AU.prof)lgTela("criar");else{var l=$("lg-primeiro");if(l)l.style.display=AU.boot?"none":""}})
 .catch(function(){var l=$("lg-primeiro");if(l)l.style.display=""})}
-function lgEntrar(){var em=$("lg-email").value.trim(),se=$("lg-senha").value;lgErro("");
-if(!em||!se)return lgErro("Preencha e-mail e senha.");
+function lgEntrar(){var ent=$("lg-email").value.trim(),se=$("lg-senha").value;lgErro("");
+if(!ent||!se)return lgErro("Preencha usuário e senha.");
+if(ent.indexOf("@")<0&&!lgLoginValido(ent))return lgErro("Digite só o usuário (ex.: pedro), sem espaços, ou o e-mail completo.");
 if(!AU.auth)return lgErro("Conectando… aguarde alguns segundos e toque em Entrar de novo.");
 var b=$("lg-btn");lgOcupado(b,1,"Entrar");
-AU.A.signInWithEmailAndPassword(AU.auth,em,se).catch(function(e){lgOcupado(b,0,"Entrar");lgErro(lgMsgErro(e))})}
+AU.A.signInWithEmailAndPassword(AU.auth,lgEmailDe(ent),se).then(function(){lgLimpar()}).catch(function(e){lgOcupado(b,0,"Entrar");lgErro(lgMsgErro(e))})}
 function lgCriarAdmin(){var no=$("lg-nome").value.trim(),em=$("lg-email2").value.trim(),se=$("lg-senha2").value;lgErro("",1);
 if(!no)return lgErro("Informe seu nome.",1);
 if(!em)return lgErro("Informe o e-mail.",1);
@@ -1311,14 +1325,14 @@ return AU.A.createUserWithEmailAndPassword(AU.auth,em,se)
 }).then(function(cred){
 return AU.A.updateProfile(cred.user,{displayName:no}).catch(function(){}).then(function(){return lgGravarAdmin(cred.user,no)})
 }).catch(function(e){lgOcupado(b,0,"Criar conta do administrador");if(e&&e.code!="ja-existe")lgErro(lgMsgErro(e),1)})}
-function lgGravarAdmin(user,no){var F=CL.F,prof={nome:no,email:user.email,perfil:"admin",ativo:true,criadoEm:Date.now()};
+function lgGravarAdmin(user,no){var F=CL.F,prof={nome:no,login:"",email:user.email,emailAuth:user.email,perfil:"admin",ativo:true,criadoEm:Date.now()};
 return F.setDoc(F.doc(CL.fs,SP+"usuarios/"+user.uid),prof).then(function(){
 return F.setDoc(F.doc(CL.fs,SP+"cfg/bootstrap"),{adminCriado:true,em:Date.now()})
 }).then(function(){AU.boot=true;lgAplicar(user,prof)})}
 function lgAplicar(user,prof){AU.user=user;AU.prof=prof;AU.offline=false;CL.user=user;
-try{localStorage.setItem(KEY+"_usr",JSON.stringify({uid:user.uid,nome:prof.nome,email:prof.email,perfil:prof.perfil,ativo:true}))}catch(e){}
+prof.login=lgLoginDoUser(prof);try{localStorage.setItem(KEY+"_usr",JSON.stringify({uid:user.uid,nome:prof.nome,login:prof.login,email:prof.email,emailAuth:prof.emailAuth||user.email,perfil:prof.perfil,ativo:true}))}catch(e){}
 aplicarPerfil();cloudStart();render();
-toast("Bem-vindo(a), "+(prof.nome||prof.email)+" ("+(prof.perfil=="admin"?"Administrador":"Porteiro")+")","ok")}
+lgLimpar();toast("Bem-vindo(a), "+(prof.nome||prof.login||prof.email)+" ("+(prof.perfil=="admin"?"Administrador":"Porteiro")+")","ok")}
 function lgAuthMudou(user){
 if(!user){CL.user=null;cloudStop();
 if(AU.prof&&AU.offline&&!navigator.onLine)return; /* sessão salva offline: mantém aberto */
@@ -1337,64 +1351,102 @@ AU.A.signOut(AU.auth);lgErro("Sua conta ainda não tem perfil no sistema. Peça 
 }).catch(function(e){
 if(AU.prof&&AU.prof.uid==user.uid){AU.user=user;CL.user=user;AU.offline=true;aplicarPerfil();cloudStart();render();return}
 lgErro(lgMsgErro(e))})}
-function lgSair(){ask("Sair do sistema neste aparelho? Para voltar, será preciso entrar com e-mail e senha.",function(){
+function lgSair(){ask("Sair do sistema neste aparelho? Para voltar, será preciso entrar com usuário e senha.",function(){
 drwc();AU.offline=false;
-var fim=function(){AU.prof=null;AU.user=null;CL.user=null;cloudStop();try{localStorage.removeItem(KEY+"_usr")}catch(e){}v="painel";aplicarPerfil();render();lgChecarPrimeiro()};
+var fim=function(){AU.prof=null;AU.user=null;CL.user=null;cloudStop();try{localStorage.removeItem(KEY+"_usr")}catch(e){}v="painel";lgTela("entrar");aplicarPerfil();lgLimpar();render();lgChecarPrimeiro()};
 if(AU.auth)AU.A.signOut(AU.auth).then(fim).catch(fim);else fim();
 },"Sair","Sair do sistema")}
 /* --- Tela de usuários (só administrador) --- */
 var USERS=null;
 function usrHtml(){return '<button class="b" style="margin:0 0 14px" onclick="usrNovo()">➕ Novo usuário</button>'
-+'<div class="c"><h3>Usuários do sistema</h3><p class="lg"><b>Administrador</b>: acesso total. <b>Porteiro</b>: operação do dia a dia, sem Configuração, sem excluir cadastros e sem backup. Desativar bloqueia a entrada na hora.</p><div id="usrl"><div class="em">Carregando usuários…</div></div></div>'}
++'<div class="c"><h3>Usuários do sistema</h3><p class="lg"><b>Administrador</b>: acesso total. <b>Porteiro</b>: operação do dia a dia, sem Configuração, sem excluir cadastros e sem backup. O porteiro entra só com o <b>usuário (login)</b> e a senha — sem precisar de e-mail. Desativar bloqueia a entrada na hora.</p><div id="usrl"><div class="em">Carregando usuários…</div></div></div>'}
 function usrLoad(){if(!isAdmin()||!CL.fs)return;var F=CL.F;
-F.getDocs(F.collection(CL.fs,SP+"usuarios")).then(function(s){USERS=[];s.forEach(function(d){var o=d.data();o.uid=d.id;USERS.push(o)});
-USERS.sort(function(a,b){return String(a.nome||a.email).localeCompare(String(b.nome||b.email),"pt-BR")});usrLista()})
+F.getDocs(F.collection(CL.fs,SP+"usuarios")).then(function(s){USERS=[];s.forEach(function(d){var o=d.data();o.uid=d.id;o.login=lgLoginDoUser(o);USERS.push(o)});
+USERS.sort(function(a,b){return String(a.nome||a.login||a.email).localeCompare(String(b.nome||b.login||b.email),"pt-BR")});usrLista()})
 .catch(function(e){var o=$("usrl");if(o)o.innerHTML='<div class="em">'+esc(lgMsgErro(e))+'</div>'})}
 function usrLista(){var o=$("usrl");if(!o||!USERS)return;
-o.innerHTML=USERS.length?USERS.map(function(u){var eu=AU.user&&u.uid==AU.user.uid;
-return '<div class="pac"><div><b>'+esc(u.nome||u.email)+'</b> <span class="tag '+(u.perfil=="admin"?"p":"ok")+'">'+(u.perfil=="admin"?"🛡️ Administrador":"🚪 Porteiro")+'</span>'+(u.ativo===false?' <span class="tag na">Desativado</span>':"")+(eu?' <span class="tag">você</span>':"")
-+'<small>'+esc(u.email||"")+'</small></div><span>'
+o.innerHTML=USERS.length?USERS.map(function(u){var eu=AU.user&&u.uid==AU.user.uid,lg=lgLoginDoUser(u);
+return '<div class="pac"><div><b>'+esc(u.nome||lg||u.email)+'</b> <span class="tag '+(u.perfil=="admin"?"p":"ok")+'">'+(u.perfil=="admin"?"🛡️ Administrador":"🚪 Porteiro")+'</span>'+(u.ativo===false?' <span class="tag na">Desativado</span>':"")+(eu?' <span class="tag">você</span>':"")+(lg?"":' <span class="tag na">sem login simples</span>')
++(lg?'<small>Usuário (login): <b style="font-size:15px">'+esc(lg)+'</b></small>':'<small>Entra só com e-mail. Toque em “Definir login” para ele entrar com usuário simples.</small>')
++(u.email&&lgLoginDeEmail(u.email)!=lg?'<small>'+esc(u.email)+'</small>':"")+'</div><span>'
 +'<select aria-label="Perfil" onchange="usrPerfil(\''+u.uid+'\',this.value)"'+(eu?" disabled":"")+'><option value="porteiro"'+(u.perfil!="admin"?" selected":"")+'>Porteiro</option><option value="admin"'+(u.perfil=="admin"?" selected":"")+'>Administrador</option></select> '
-+(eu?"":'<button type="button" class="b s o" onclick="usrToggle(\''+u.uid+'\')">'+(u.ativo===false?"Ativar":"Desativar")+'</button> <button type="button" class="b s r" onclick="usrDel(\''+u.uid+'\')">Excluir</button>')
++(eu?"":'<button type="button" class="b s" onclick="usrLogin(\''+u.uid+'\')">'+(lg?"Trocar login":"Definir login")+'</button> <button type="button" class="b s o" onclick="usrToggle(\''+u.uid+'\')">'+(u.ativo===false?"Ativar":"Desativar")+'</button> <button type="button" class="b s r" onclick="usrDel(\''+u.uid+'\')">Excluir</button>')
 +'</span></div>'}).join(""):'<div class="em">Nenhum usuário encontrado.</div>'}
+function usrValidaLogin(bruto,excetoUid){var lg=lgNormLogin(bruto);
+if(!lg)return{erro:"Informe o usuário (login), ex.: pedro"};
+if(/\s/.test(String(bruto||"").trim()))return{erro:"O usuário não pode ter espaços. Ex.: pedro ou pedro.portaria"};
+if(!lgLoginValido(lg))return{erro:"Usuário inválido: use de 3 a 30 letras/números, sem acento nem espaço (pode usar . _ - no meio)"};
+if(LG_RESERVADOS.indexOf(lg)>=0)return{erro:"Este usuário é reservado. Escolha outro login."};
+if(lgLoginEmUso(lg,USERS,excetoUid))return{erro:"Este usuário já existe. Escolha outro login."};
+return{login:lg}}
 function usrNovo(){if(!soAdmin())return;
 fgo("Novo usuário",'<div class="g g2"><div><label>Nome*</label><input id="usn" autocomplete="off" placeholder="Ex.: Carlos (portaria noite)"></div>'
-+'<div><label>E-mail*</label><input id="use" type="email" autocomplete="off" placeholder="porteiro@exemplo.com"></div>'
++'<div><label>Usuário (login)*</label><input id="usl" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Ex.: carlos"></div>'
 +'<div><label>Senha inicial* (mín. 6)</label><input id="uss" type="text" autocomplete="off" placeholder="Senha que ele vai usar"></div>'
-+'<div><label>Perfil*</label><select id="usp"><option value="porteiro">🚪 Porteiro</option><option value="admin">🛡️ Administrador</option></select></div></div>'
-+'<p class="lg">Passe o e-mail e a senha inicial para a pessoa. Você continua logado como administrador.</p>',"Criar usuário",usrCriar)}
-function usrCriar(){var no=$("usn").value.trim(),em=$("use").value.trim(),se=$("uss").value,pf=$("usp").value;
++'<div><label>Perfil*</label><select id="usp"><option value="porteiro">🚪 Porteiro</option><option value="admin">🛡️ Administrador</option></select></div>'
++'<div><label>E-mail (opcional)</label><input id="use" type="email" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Só se a pessoa tiver"></div></div>'
++'<p class="lg">Passe para a pessoa só o <b>usuário</b> e a senha inicial — ela digita isso na tela de entrar, sem e-mail. Você continua logado como administrador.</p>',"Criar usuário",usrCriar)}
+function usrCriar(){var no=$("usn").value.trim(),se=$("uss").value,pf=$("usp").value,em=$("use").value.trim().toLowerCase();
 if(!no)return toast("Informe o nome do usuário","wa");
-if(!em)return toast("Informe o e-mail","wa");
+var vl=usrValidaLogin($("usl").value);if(vl.erro)return toast(vl.erro,"wa");
 if(se.length<6)return toast("A senha inicial precisa de pelo menos 6 caracteres","wa");
-var F=CL.F,sec=null;
+if(em&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em))return toast("E-mail opcional inválido — corrija ou deixe em branco","wa");
+var F=CL.F,sec=null,emAuth=lgEmailDe(vl.login);
 try{sec=AU.mApp.initializeApp(FBC,"sec"+Date.now())}catch(e){return toast("Erro ao preparar o cadastro. Tente de novo.","er")}
 var sa=AU.A.getAuth(sec);
-AU.A.createUserWithEmailAndPassword(sa,em,se).then(function(cred){
+AU.A.createUserWithEmailAndPassword(sa,emAuth,se).then(function(cred){
 var uid2=cred.user.uid;
 return AU.A.updateProfile(cred.user,{displayName:no}).catch(function(){}).then(function(){
-return F.setDoc(F.doc(CL.fs,SP+"usuarios/"+uid2),{nome:no,email:em,perfil:pf,ativo:true,criadoEm:Date.now()})})
+return F.setDoc(F.doc(CL.fs,SP+"usuarios/"+uid2),{nome:no,login:vl.login,email:em,emailAuth:emAuth,perfil:pf,ativo:true,criadoEm:Date.now()})})
 }).then(function(){return AU.A.signOut(sa).catch(function(){})})
 .then(function(){try{AU.mApp.deleteApp(sec)}catch(e){}
 log("Usuário","Criado: "+no+" ("+(pf=="admin"?"Administrador":"Porteiro")+")");
-toast("Usuário "+no+" criado","ok");fgc();usrLoad()})
-.catch(function(e){try{AU.mApp.deleteApp(sec)}catch(x){}toast(lgMsgErro(e),"er")});
+toast("Usuário "+vl.login+" criado — passe o login e a senha para a pessoa","ok");fgc();usrLoad()})
+.catch(function(e){try{AU.mApp.deleteApp(sec)}catch(x){}toast(lgMsgErro(e,"login"),"er")});
 return false}
 function usrAcha(uid2){return (USERS||[]).filter(function(u){return u.uid==uid2})[0]}
+function usrLogin(uid2){if(!soAdmin())return;var u=usrAcha(uid2);if(!u)return;
+if(AU.user&&uid2==AU.user.uid)return toast("Você continua entrando com o seu e-mail de administrador","wa");
+var lg=lgLoginDoUser(u);
+fgo(lg?"Trocar login":"Definir login",'<p class="lg" style="margin-top:0">Para <b>'+esc(u.nome||u.email)+'</b> entrar com usuário simples, defina o login e uma <b>nova senha inicial</b>. O perfil e o histórico são mantidos; o acesso antigo (por e-mail) deixa de funcionar.</p>'
++'<div class="g g2"><div><label>Usuário (login)*</label><input id="ull" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Ex.: pedro" value="'+esc(lg)+'"></div>'
++'<div><label>Nova senha inicial* (mín. 6)</label><input id="uls" type="text" autocomplete="off" placeholder="Senha que ele vai usar"></div></div>'
++'<p class="lg">Depois passe para a pessoa: usuário + essa senha. Na tela de entrar ela digita só isso.</p>',"Salvar login",function(){return usrLoginSalvar(uid2)})}
+function usrLoginSalvar(uid2){var u=usrAcha(uid2);if(!u)return false;
+var vl=usrValidaLogin($("ull").value,uid2);if(vl.erro){toast(vl.erro,"wa");return false}
+var se=$("uls").value;if(se.length<6){toast("A nova senha inicial precisa de pelo menos 6 caracteres","wa");return false}
+if(vl.login==lgLoginDoUser(u)){toast("Este já é o login da pessoa. Para trocar a senha, escolha outro login ou exclua e recrie o usuário.","wa");return false}
+var F=CL.F,sec=null,emAuth=lgEmailDe(vl.login),novoUid=null;
+try{sec=AU.mApp.initializeApp(FBC,"sec"+Date.now())}catch(e){toast("Erro ao preparar. Tente de novo.","er");return false}
+var sa=AU.A.getAuth(sec);
+AU.A.createUserWithEmailAndPassword(sa,emAuth,se).then(function(cred){
+novoUid=cred.user.uid;
+return AU.A.updateProfile(cred.user,{displayName:u.nome||vl.login}).catch(function(){}).then(function(){
+var prof={nome:u.nome||vl.login,login:vl.login,email:(u.email&&!lgLoginDeEmail(u.email))?u.email:"",emailAuth:emAuth,perfil:u.perfil=="admin"?"admin":"porteiro",ativo:u.ativo!==false,criadoEm:u.criadoEm||Date.now(),migradoEm:Date.now()};
+return F.setDoc(F.doc(CL.fs,SP+"usuarios/"+novoUid),prof)})}).then(function(){
+return F.deleteDoc(F.doc(CL.fs,SP+"usuarios/"+uid2))}).then(function(){
+return AU.A.signOut(sa).catch(function(){})}).then(function(){
+try{AU.mApp.deleteApp(sec)}catch(e){}
+log("Usuário","Login definido: "+(u.nome||vl.login)+" ("+(u.perfil=="admin"?"Administrador":"Porteiro")+")");
+toast("Pronto! Agora a pessoa entra com o usuário "+vl.login+" e a nova senha","ok");fgc();usrLoad()})
+.catch(function(e){try{AU.mApp.deleteApp(sec)}catch(x){}
+if(novoUid)F.deleteDoc(F.doc(CL.fs,SP+"usuarios/"+novoUid)).catch(function(){});
+toast(lgMsgErro(e,"login"),"er");usrLoad()});
+return false}
 function usrGrava(uid2,campos,msg){var F=CL.F;
 F.updateDoc(F.doc(CL.fs,SP+"usuarios/"+uid2),campos).then(function(){log("Usuário",msg);toast(msg,"ok");usrLoad()})
 .catch(function(e){toast(lgMsgErro(e),"er");usrLoad()})}
 function usrToggle(uid2){if(!soAdmin())return;var u=usrAcha(uid2);if(!u)return;
 if(AU.user&&uid2==AU.user.uid)return toast("Você não pode desativar a si mesmo","wa");
-usrGrava(uid2,{ativo:u.ativo===false},(u.ativo===false?"Ativado: ":"Desativado: ")+(u.nome||u.email))}
+usrGrava(uid2,{ativo:u.ativo===false},(u.ativo===false?"Ativado: ":"Desativado: ")+(u.nome||lgLoginDoUser(u)||u.email))}
 function usrPerfil(uid2,pf){if(!soAdmin())return;var u=usrAcha(uid2);if(!u)return;
 if(AU.user&&uid2==AU.user.uid)return toast("Você não pode mudar o seu próprio perfil","wa");
-usrGrava(uid2,{perfil:pf},"Perfil de "+(u.nome||u.email)+" agora é "+(pf=="admin"?"Administrador":"Porteiro"))}
+usrGrava(uid2,{perfil:pf},"Perfil de "+(u.nome||lgLoginDoUser(u)||u.email)+" agora é "+(pf=="admin"?"Administrador":"Porteiro"))}
 function usrDel(uid2){if(!soAdmin())return;var u=usrAcha(uid2);if(!u)return;
 if(AU.user&&uid2==AU.user.uid)return toast("Você não pode excluir a si mesmo","wa");
-ask("Excluir o acesso de "+(u.nome||u.email)+"? A pessoa não consegue mais entrar no sistema.",function(){
+ask("Excluir o acesso de "+(u.nome||lgLoginDoUser(u)||u.email)+"? A pessoa não consegue mais entrar no sistema.",function(){
 var F=CL.F;F.deleteDoc(F.doc(CL.fs,SP+"usuarios/"+uid2)).then(function(){
-log("Usuário","Excluído: "+(u.nome||u.email));toast("Acesso excluído","ok");usrLoad()})
+log("Usuário","Excluído: "+(u.nome||lgLoginDoUser(u)||u.email));toast("Acesso excluído","ok");usrLoad()})
 .catch(function(e){toast(lgMsgErro(e),"er")})},"Excluir acesso","Excluir usuário")}
 
 </script></body></html>
