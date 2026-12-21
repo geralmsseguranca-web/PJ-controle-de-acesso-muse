@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- PJ Controle de Acesso — versão 1.7.0 (2026-12-21). Arquivo para o GitHub: index.html. REGRA DE VERSÃO (Paulo, 2026-12-20): toda atualização entregue incrementa PJ_VERSAO — correção +0.0.1, função nova +0.1.0 — e o resumo da entrega informa a versão nova. -->
+<!-- PJ Controle de Acesso — versão 1.7.1 (2026-12-21). Arquivo para o GitHub: index.html. REGRA DE VERSÃO (Paulo, 2026-12-20): toda atualização entregue incrementa PJ_VERSAO — correção +0.0.1, função nova +0.1.0 — e o resumo da entrega informa a versão nova. -->
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b2a5b">
@@ -318,7 +318,7 @@ body.porteiro button[onclick*="del("],body.porteiro button[onclick*="delBloq"],b
 </div></div>
 <script>
 /* Versão do sistema: incrementar a cada entrega (correção +0.0.1, função nova +0.1.0) e informar a versão nova no resumo. */
-var PJ_VERSAO="1.7.0";
+var PJ_VERSAO="1.7.1";
 function verTxt(){return "v"+PJ_VERSAO}
 function verCard(){return '<div class="c"><p class="lg" style="text-align:center;margin:0">PJ Controle de Acesso · <b>'+verTxt()+'</b></p></div>'}
 try{document.querySelectorAll(".pjver").forEach(function(e){e.textContent=verTxt()})}catch(e){}
@@ -1648,12 +1648,14 @@ USERS.sort(function(a,b){return String(a.nome||a.login||a.email).localeCompare(S
 function usrTurnoFld(id,atual){var pad=["","Diurno","Noturno"],outro=atual&&pad.indexOf(atual)<0;return '<label>Turno / rótulo (opcional)</label><div class="er"><select id="'+id+'" onchange="usrTurnoOutro(\''+id+'\')"><option value=""'+(!atual?" selected":"")+'>Sem turno</option><option'+(atual=="Diurno"?" selected":"")+'>Diurno</option><option'+(atual=="Noturno"?" selected":"")+'>Noturno</option><option value="__outro"'+(outro?" selected":"")+'>Outro…</option></select><button type="button" class="b s" aria-label="Outro turno" title="Outro turno" onclick="usrTurnoOutro(\''+id+'\',1)">+</button></div><div class="er en" id="'+id+'n"'+(outro?' style="display:flex"':"")+'><input id="'+id+'i" autocomplete="off" placeholder="Ex.: Fim de semana" value="'+esc(outro?atual:"")+'"></div>'}
 function usrTurnoOutro(id,forca){var sel=$(id),box=$(id+"n");if(!sel||!box)return;if(forca)sel.value="__outro";box.style.display=sel.value=="__outro"?"flex":"none";if(sel.value=="__outro")setTimeout(function(){var i=$(id+"i");if(i)i.focus()},50)}
 function usrTurnoVal(id){var sel=$(id);if(!sel)return "";return sel.value=="__outro"?String(($(id+"i")||{}).value||"").trim():sel.value}
+function usrAdminsAtivos(excetoUid){return (USERS||[]).filter(function(u){return u.uid!=excetoUid&&u.perfil=="admin"&&u.ativo!==false}).length}
+function usrUltimoAdmin(u){return u&&u.perfil=="admin"&&u.ativo!==false&&usrAdminsAtivos(u.uid)==0}
 function usrLista(){var o=$("usrl");if(!o||!USERS)return;
-o.innerHTML=tbl(["Nome","Perfil","Login","E-mail","Situação","Ações"],USERS.map(function(u){var eu=AU.user&&u.uid==AU.user.uid,lg=lgLoginDoUser(u);
-return "<tr><td><b>"+esc(usrNomeReal(u)||u.nome||lg||u.email)+"</b>"+(eu?' <span class="tag">você</span>':"")+(!usrNomeReal(u)?' <span class="tag na">falta o nome real</span>':"")+"</td><td>"+'<span class="tag '+(u.perfil=="admin"?"p":"ok")+'">'+(u.perfil=="admin"?"🛡️ ":"🚪 ")+esc(usrRotulo(u))+"</span></td><td>"+(lg?"<b>"+esc(lg)+"</b>":'<span class="tag na">sem login simples</span>')+"</td><td>"+(u.email&&lgLoginDeEmail(u.email)!=lg?esc(u.email):"—")+"</td><td>"+(u.ativo===false?'<span class="tag na">Desativado</span>':'<span class="tag ok">Ativo</span>')+"</td><td>"
-+'<select aria-label="Perfil" onchange="usrPerfil(\''+u.uid+'\',this.value)"'+(eu?" disabled":"")+'><option value="porteiro"'+(u.perfil!="admin"?" selected":"")+'>Porteiro</option><option value="admin"'+(u.perfil=="admin"?" selected":"")+'>Administrador</option></select> '
-+'<button type="button" class="b s" onclick="usrNomeEditar(\''+u.uid+'\')">✏️ Editar nome/turno</button> '+(eu?"":'<button type="button" class="b s" onclick="usrLogin(\''+u.uid+'\')">'+(lg?"Trocar login":"Definir login")+'</button> <button type="button" class="b s o" onclick="usrToggle(\''+u.uid+'\')">'+(u.ativo===false?"Ativar":"Desativar")+'</button> <button type="button" class="b s r" onclick="usrDel(\''+u.uid+'\')">Excluir</button>')
-+"</td></tr>"}),'Nenhum usuário encontrado.',"cols",[24,16,16,20,12,30])}
+o.innerHTML='<p class="lg">👆 Toque na linha do usuário (ou em <b>✏️ Editar</b>) para abrir o cadastro e editar nome, perfil, turno e situação.</p>'
++tbl(["Nome","Perfil","Login","Situação","Ações"],USERS.map(function(u){var eu=AU.user&&u.uid==AU.user.uid,lg=lgLoginDoUser(u);
+return '<tr class="clk" tabindex="0" title="Toque para editar" onclick="usrEditar(\''+u.uid+'\')" onkeydown="if(event.key==\'Enter\')usrEditar(\''+u.uid+'\')"><td><b>'+esc(usrNomeReal(u)||u.nome||lg||u.email)+"</b>"+(eu?' <span class="tag">você</span>':"")+(!usrNomeReal(u)?' <span class="tag na">falta o nome real</span>':"")+"</td><td>"+'<span class="tag '+(u.perfil=="admin"?"p":"ok")+'">'+(u.perfil=="admin"?"🛡️ ":"🚪 ")+esc(usrRotulo(u))+"</span></td><td>"+(lg?"<b>"+esc(lg)+"</b>":'<span class="tag na">sem login simples</span>')+"</td><td>"+(u.ativo===false?'<span class="tag na">Desativado</span>':'<span class="tag ok">Ativo</span>')+"</td><td>"
++'<button type="button" class="b s" onclick="event.stopPropagation();usrEditar(\''+u.uid+'\')">✏️ Editar</button>'
++"</td></tr>"}),'Nenhum usuário encontrado.',"cols",[30,22,18,14,16])}
 function usrValidaLogin(bruto,excetoUid){var lg=lgNormLogin(bruto);
 if(!lg)return{erro:"Informe o usuário (login), ex.: pedro"};
 if(/\s/.test(String(bruto||"").trim()))return{erro:"O usuário não pode ter espaços. Ex.: pedro ou pedro.portaria"};
@@ -1721,32 +1723,49 @@ return false}
 function usrGrava(uid2,campos,msg){if(!soAdmin())return;var F=CL.F;
 F.updateDoc(F.doc(CL.fs,SP+"usuarios/"+uid2),campos).then(function(){log("Usuário",msg);toast(msg,"ok");usrLoad()})
 .catch(function(e){toast(lgMsgErro(e),"er");usrLoad()})}
-function usrNomeEditar(uid2){if(!soAdmin())return;var u=usrAcha(uid2);if(!u)return;var lg=lgLoginDoUser(u),real=usrNomeReal(u),tu=usrTurno(u);
-fgo("Editar nome e turno",'<p class="lg" style="margin-top:0">A <b>assinatura</b> mostra o <b>nome real</b> junto do turno'+(tu?' (ex.: “por Nome — '+esc(usrRotulo(u))+'”)':"")+'. O login continua o mesmo'+(lg?' (<b>'+esc(lg)+'</b>)':"")+'.</p>'
-+'<label>Nome do usuário (nome real)*</label><input id="une" autocomplete="off" placeholder="Ex.: Carlos Silva" value="'+esc(real)+'">'
-+usrTurnoFld("unt",tu)
-+(!real?'<p class="lg">Informe o nome da pessoa — o turno fica mantido.</p>':(lg&&nomeGenerico(u.nome)?'<p class="lg">O nome já consta pelo login (<b>'+esc(lg)+'</b>): a assinatura sai como “por '+esc(porTxt(real,u.perfil,tu))+'” sem precisar editar nada aqui.</p>':""))
-+'<p class="lg">Registros antigos mantêm a assinatura da época; nome e turno novos valem das próximas liberações em diante. A pessoa fecha e reabre o app para o menu e a assinatura atualizarem no aparelho dela.</p>',"Salvar nome e turno",function(){return usrNomeSalvar(uid2)})}
-function usrNomeSalvar(uid2){if(!soAdmin())return false;var u=usrAcha(uid2);if(!u)return false;
-var no=$("une").value.trim(),tu=usrTurnoVal("unt");
-if(!no){toast("Informe o nome do usuário (nome real)","wa");return false}
-if(nomeGenerico(no)){toast("“"+no+"” é o turno, não o nome: informe o nome real da pessoa e mantenha o turno no campo abaixo","wa");return false}
-var F=CL.F,eu=AU.user&&uid2==AU.user.uid;
-F.updateDoc(F.doc(CL.fs,SP+"usuarios/"+uid2),{nome:no,turno:tu}).then(function(){
-u.nome=no;u.turno=tu;
-if(eu){AU.prof.nome=no;AU.prof.turno=tu;try{var _c=JSON.parse(localStorage.getItem(KEY+"_usr")||"null");if(_c){_c.nome=no;_c.turno=tu;localStorage.setItem(KEY+"_usr",JSON.stringify(_c))}}catch(e){}
+function usrEditar(uid2){if(!soAdmin())return;var u=usrAcha(uid2);if(!u)return;var lg=lgLoginDoUser(u),real=usrNomeReal(u),tu=usrTurno(u),eu=AU.user&&uid2==AU.user.uid;
+var emReal=(u.email&&!lgLoginDeEmail(u.email))?u.email:"";
+var senhaHtml=eu?(emReal?'<p class="lg"><b>Senha:</b> para trocar a sua senha, enviamos um link de redefinição para o seu e-mail de administrador.</p><button type="button" class="b s" onclick="usrSenhaReset(\''+uid2+'\')">📧 Enviar link para trocar minha senha</button>':'<p class="lg"><b>Senha:</b> saia do sistema e use “esqueci minha senha” na tela de entrar para redefinir.</p>')
+:'<p class="lg"><b>Senha:</b> para redefinir a senha desta pessoa, defina um novo login com nova senha inicial (o perfil e o histórico são mantidos).</p><button type="button" class="b s" onclick="usrLogin(\''+uid2+'\')">'+(lg?"🔑 Trocar login / redefinir senha":"🔑 Definir login e senha")+'</button>';
+fgo(eu?"Editar meu cadastro de administrador":"Editar usuário",'<p class="lg" style="margin-top:0">A <b>assinatura</b> mostra o <b>nome real</b> junto do turno. Registros antigos mantêm a assinatura da época; as mudanças valem dos próximos procedimentos em diante.</p>'
++'<div class="g g2"><div><label>Nome de exibição (nome real)*</label><input id="une" autocomplete="off" placeholder="Ex.: Carlos Silva" value="'+esc(real)+'"></div><div>'+usrTurnoFld("unt",tu)+'</div>'
++'<div><label>Perfil*</label><select id="unp"'+(eu?" disabled":"")+'><option value="porteiro"'+(u.perfil!="admin"?" selected":"")+'>🚪 Porteiro</option><option value="admin"'+(u.perfil=="admin"?" selected":"")+'>🛡️ Administrador</option></select>'+(eu?'<p class="lg">Você não pode mudar o seu próprio perfil.</p>':"")+'</div>'
++'<div><label>Situação*</label><select id="uns"'+(eu?" disabled":"")+'><option value="1"'+(u.ativo!==false?" selected":"")+'>Ativo</option><option value="0"'+(u.ativo===false?" selected":"")+'>Inativo (sem acesso)</option></select>'+(eu?'<p class="lg">Você não pode desativar a si mesmo.</p>':"")+'</div>'
++'<div><label>Usuário (login)</label><input value="'+esc(lg||"— entra pelo e-mail")+'" disabled></div>'
++'<div><label>E-mail</label><input value="'+esc(emReal||"—")+'" disabled></div></div>'
++senhaHtml
++(eu?"":'<p class="lg" style="margin-top:14px"><button type="button" class="b s r" onclick="usrDel(\''+uid2+'\')">Excluir acesso</button></p>'),"Salvar alterações",function(){return usrEditarSalvar(uid2)})}
+function usrNomeEditar(uid2){usrEditar(uid2)}
+function usrSenhaReset(uid2){var u=usrAcha(uid2);if(!u)return;var lg=lgLoginDoUser(u),em=(u.email&&!lgLoginDeEmail(u.email))?u.email:"";
+if(!em)return toast("Sem e-mail real cadastrado: saia e use “esqueci minha senha” na tela de entrar","wa");
+if(!AU.A||!AU.A.sendPasswordResetEmail||!AU.auth)return toast("Conectando… aguarde e tente de novo","wa");
+AU.A.sendPasswordResetEmail(AU.auth,em).then(function(){toast("Link de redefinição enviado para o seu e-mail","ok")}).catch(function(e){toast(lgMsgErro(e),"er")})}
+function usrEditarSalvar(uid2){if(!soAdmin())return false;var u=usrAcha(uid2);if(!u)return false;
+var no=$("une").value.trim(),tu=usrTurnoVal("unt"),eu=AU.user&&uid2==AU.user.uid;
+var pf=eu?u.perfil:$("unp").value,ativo=eu?u.ativo!==false:$("uns").value=="1";
+if(!no){toast("Informe o nome de exibição (nome real)","wa");return false}
+if(nomeGenerico(no)){toast("“"+no+"” é o turno, não o nome: informe o nome real da pessoa e mantenha o turno no campo ao lado","wa");return false}
+if(eu&&(pf!=u.perfil||ativo!==(u.ativo!==false))){toast("Você não pode se rebaixar nem se desativar","wa");return false}
+if(u.perfil=="admin"&&u.ativo!==false&&(pf!="admin"||!ativo)&&usrAdminsAtivos(uid2)==0){toast("Não dá para rebaixar/desativar: é o único administrador ativo do sistema. Promova outro usuário a administrador antes.","wa");return false}
+var F=CL.F;
+F.updateDoc(F.doc(CL.fs,SP+"usuarios/"+uid2),{nome:no,turno:tu,perfil:pf,ativo:ativo}).then(function(){
+u.nome=no;u.turno=tu;u.perfil=pf;u.ativo=ativo;
+if(eu){AU.prof.nome=no;AU.prof.turno=tu;AU.prof.perfil=pf;AU.prof.ativo=ativo;try{var _c=JSON.parse(localStorage.getItem(KEY+"_usr")||"null");if(_c){_c.nome=no;_c.turno=tu;_c.perfil=pf;_c.ativo=ativo;localStorage.setItem(KEY+"_usr",JSON.stringify(_c))}}catch(e){}
 if(AU.A&&AU.A.updateProfile&&AU.user)AU.A.updateProfile(AU.user,{displayName:no}).catch(function(){})}
-log("Usuário","Nome/turno atualizado: "+porTxt(no,u.perfil,tu));toast("Salvo — a assinatura passa a sair como "+porTxt(no,u.perfil,tu),"ok");fgc();usrLoad();render()})
+log("Usuário","Cadastro atualizado: "+porTxt(no,pf,tu)+(ativo?"":" (inativo)"));toast("Salvo — assinatura: "+porTxt(no,pf,tu),"ok");fgc();usrLoad();render()})
 .catch(function(e){toast(lgMsgErro(e),"er")});
 return false}
 function usrToggle(uid2){if(!soAdmin())return;var u=usrAcha(uid2);if(!u)return;
 if(AU.user&&uid2==AU.user.uid)return toast("Você não pode desativar a si mesmo","wa");
+if(u.ativo!==false&&usrUltimoAdmin(u))return toast("Não dá para desativar: é o único administrador ativo do sistema","wa");
 usrGrava(uid2,{ativo:u.ativo===false},(u.ativo===false?"Ativado: ":"Desativado: ")+(u.nome||lgLoginDoUser(u)||u.email))}
 function usrPerfil(uid2,pf){if(!soAdmin())return;var u=usrAcha(uid2);if(!u)return;
 if(AU.user&&uid2==AU.user.uid)return toast("Você não pode mudar o seu próprio perfil","wa");
+if(pf!="admin"&&usrUltimoAdmin(u))return toast("Não dá para rebaixar: é o único administrador ativo do sistema. Promova outro usuário a administrador antes.","wa");
 usrGrava(uid2,{perfil:pf},"Perfil de "+(u.nome||lgLoginDoUser(u)||u.email)+" agora é "+(pf=="admin"?"Administrador":"Porteiro"))}
 function usrDel(uid2){if(!soAdmin())return;var u=usrAcha(uid2);if(!u)return;
 if(AU.user&&uid2==AU.user.uid)return toast("Você não pode excluir a si mesmo","wa");
+if(usrUltimoAdmin(u))return toast("Não dá para excluir: é o único administrador ativo do sistema","wa");
 ask("Excluir o acesso de "+(u.nome||lgLoginDoUser(u)||u.email)+"? A pessoa não consegue mais entrar no sistema.",function(){
 var F=CL.F;F.deleteDoc(F.doc(CL.fs,SP+"usuarios/"+uid2)).then(function(){
 log("Usuário","Excluído: "+(u.nome||lgLoginDoUser(u)||u.email));toast("Acesso excluído","ok");usrLoad()})
