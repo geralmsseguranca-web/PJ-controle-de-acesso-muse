@@ -1,8 +1,13 @@
 <!doctype html>
-<!-- PJ Controle de Acesso — versão 1.7.1 (2026-12-21). Arquivo para o GitHub: index.html. REGRA DE VERSÃO (Paulo, 2026-12-20): toda atualização entregue incrementa PJ_VERSAO — correção +0.0.1, função nova +0.1.0 — e o resumo da entrega informa a versão nova. -->
+<!-- PJ Controle de Acesso — versão 1.8.0 (2026-12-21). Arquivo para o GitHub: index.html. REGRA DE VERSÃO (Paulo, 2026-12-20): toda atualização entregue incrementa PJ_VERSAO — correção +0.0.1, função nova +0.1.0 — e o resumo da entrega informa a versão nova. -->
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b2a5b">
+<meta name="theme-color" id="mtc" content="#0b2a5b">
+<script>/* Tema dia/noite: aplica antes de desenhar, preferência salva só neste aparelho (pj_tema_v1), sem tocar nos dados do sistema. */
+(function(){try{var p=localStorage.getItem("pj_tema_v1")||"auto";if(p!="light"&&p!="dark")p="auto";
+var escuro=p=="dark"||(p=="auto"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);
+var r=document.documentElement;r.setAttribute("data-theme",escuro?"dark":"light");r.setAttribute("data-tema-pref",p);
+var m=document.getElementById("mtc");if(m)m.setAttribute("content",escuro?"#071b42":"#0b2a5b")}catch(e){}})();</script>
 <title>PJ Controle de Acesso</title>
 <meta name="description" content="Controle de acesso para condomínios e empresas: portaria, monitoramento, moradores, encomendas, ocorrências e histórico.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpolygon points='24,2.5 43.5,13.5 43.5,34.5 24,45.5 4.5,34.5 4.5,13.5' fill='%230b2a5b' stroke='%2322d3ee' stroke-width='2.4'/%3E%3Ctext x='24' y='30' text-anchor='middle' font-family='monospace' font-weight='700' font-size='15' fill='%23f59e0b'%3EPJ%3C/text%3E%3C/svg%3E">
@@ -284,8 +289,34 @@ body.drwl{overflow:hidden}
 .drwp small{color:var(--mu)}
 .drwp .b{width:100%;margin-top:10px}
 body.porteiro button[onclick*="del("],body.porteiro button[onclick*="delBloq"],body.porteiro button[onclick*="delChv"],body.porteiro button[onclick*="delDsp"],body.porteiro button[onclick*="delVag"],body.porteiro button[onclick*="vagLiberar"],body.porteiro button[onclick*="fdsp("],body.porteiro button[onclick*="fvag("],body.porteiro button[onclick*="lstMgrDel("],body.porteiro button[onclick*="dupResolve("],body.porteiro button[onclick*="zera("],body.porteiro button[onclick*="bk("],body.porteiro button[onclick*="bkpDl("],body.porteiro button[onclick*="rest("]{display:none!important}
+
+/* ===== Tema dia/noite (v1.8.0): botão ☀️/🌙 e opção no menu ☰ ===== */
+.thb{flex:none;width:44px;height:44px;border:0;border-radius:12px;background:rgba(255,255,255,.14);color:#fff;font-size:21px;line-height:1;cursor:pointer;display:grid;place-items:center;touch-action:manipulation}
+.thb:active{background:rgba(255,255,255,.3)}
+.thb:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+#lgn .lcard{position:relative}
+#lgn .thb{position:absolute;top:14px;right:14px;background:var(--bg);box-shadow:0 3px 0 var(--bd)}
+#drwb .thseg{display:flex;gap:6px;margin:2px 2px 6px}
+#drwb .thseg button{flex:1;width:auto;min-height:46px;justify-content:center;gap:5px;padding:8px 4px;font-size:13px;background:var(--bg);box-shadow:0 3px 0 var(--bd)}
+#drwb .thseg button i{font-size:16px;width:auto}
+#drwb .thseg button.on{background:var(--pr);color:#fff}
+@media(max-width:640px){#bfb{min-width:102px;padding:0 12px;font-size:14px}#hd{gap:7px;padding:0 10px}#hd .lg{width:38px;height:38px}}
+/* Escuro profissional p/ plantão noturno: mantém cores das categorias e botões, só ajusta o que era claro demais */
+:root[data-theme="dark"] #hd{background:linear-gradient(135deg,#04122e,#071b42 55%,#0a2c66)}
+:root[data-theme="dark"] #drw .drwh{background:#0a2c66}
+:root[data-theme="dark"] #lgn{background:linear-gradient(160deg,#04122e,#071b42 55%,#0a2c66)}
+:root[data-theme="dark"] input::placeholder,:root[data-theme="dark"] textarea::placeholder{color:#7e93b5}
+:root[data-theme="dark"] .pas{color:#7db4ff}
+:root[data-theme="dark"] .kq .stt{color:#4ade80}
+:root[data-theme="dark"] .kq.lent .stt{color:#fbbf24}
+:root[data-theme="dark"] .monlate,:root[data-theme="dark"] .tapcue{color:#f87171}
+:root[data-theme="dark"] .monopen{border-color:#f87171}
+:root[data-theme="dark"] .c{box-shadow:0 8px 24px -12px rgba(0,0,0,.65)}
+:root[data-theme="dark"] table.cols tr:nth-child(even) td{background:color-mix(in srgb,var(--bg) 65%,transparent)}
+body,nav,.c,#drw,#lgn .lcard{transition:background-color .25s,color .25s,border-color .25s}
+@media(prefers-reduced-motion:reduce){body,nav,.c,#drw,#lgn .lcard{transition:none}}
 </style></head><body>
-<header id="hd"><button id="hm" type="button" aria-label="Abrir menu" aria-haspopup="true" aria-expanded="false" aria-controls="drw" onclick="drwt()">☰</button><svg class="lg" viewBox="0 0 48 48" role="img" aria-label="PJ Tecnologia e Sistemas"><defs><linearGradient id="lgg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1e5fc4"/><stop offset="1" stop-color="#0a2250"/></linearGradient></defs><polygon points="24,2.5 43.5,13.5 43.5,34.5 24,45.5 4.5,34.5 4.5,13.5" fill="url(#lgg)" stroke="#22d3ee" stroke-width="2.4" stroke-linejoin="round"/><polygon points="24,8 38.8,16.3 38.8,31.7 24,40 9.2,31.7 9.2,16.3" fill="none" stroke="#f59e0b" stroke-width="1.2" opacity=".9"/><text x="24" y="29" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-weight="800" font-size="17" fill="#fff">P<tspan fill="#22d3ee">J</tspan></text><rect x="15" y="32" width="18" height="2.6" rx="1.3" fill="#f59e0b"/></svg><div class="ht"><b>PJ Controle de Acesso</b><small>Tecnologia e Sistemas<span id="cdot" class="cd local" onclick="go('cfg')"></span></small></div><button id="bfb" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="bl" aria-label="Buscar por nome, documento, placa ou unidade" onclick="bft()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>Buscar</button></header>
+<header id="hd"><button id="hm" type="button" aria-label="Abrir menu" aria-haspopup="true" aria-expanded="false" aria-controls="drw" onclick="drwt()">☰</button><svg class="lg" viewBox="0 0 48 48" role="img" aria-label="PJ Tecnologia e Sistemas"><defs><linearGradient id="lgg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1e5fc4"/><stop offset="1" stop-color="#0a2250"/></linearGradient></defs><polygon points="24,2.5 43.5,13.5 43.5,34.5 24,45.5 4.5,34.5 4.5,13.5" fill="url(#lgg)" stroke="#22d3ee" stroke-width="2.4" stroke-linejoin="round"/><polygon points="24,8 38.8,16.3 38.8,31.7 24,40 9.2,31.7 9.2,16.3" fill="none" stroke="#f59e0b" stroke-width="1.2" opacity=".9"/><text x="24" y="29" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-weight="800" font-size="17" fill="#fff">P<tspan fill="#22d3ee">J</tspan></text><rect x="15" y="32" width="18" height="2.6" rx="1.3" fill="#f59e0b"/></svg><div class="ht"><b>PJ Controle de Acesso</b><small>Tecnologia e Sistemas<span id="cdot" class="cd local" onclick="go('cfg')"></span></small></div><button class="thb" type="button" aria-label="Alternar tema dia/noite" title="Tema dia/noite" onclick="temaToggle()">🌙</button><button id="bfb" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="bl" aria-label="Buscar por nome, documento, placa ou unidade" onclick="bft()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>Buscar</button></header>
 <nav id="nv" aria-label="Acesso rápido"></nav><div id="drw2" onclick="drwc()"></div><aside id="drw" aria-label="Menu" aria-hidden="true"><div class="drwh"><div style="flex:1"><b>Menu</b><small>PJ Controle de Acesso</small></div><button id="drwx" type="button" aria-label="Fechar menu" onclick="drwc()">✕</button></div><div id="drwb"></div></aside><main id="mn"></main><div id="t" role="status" aria-live="polite"></div><div id="dv2" onclick="dgb()"></div><div id="dg" role="dialog" aria-modal="true" aria-hidden="true"></div>
 <div id="bv" onclick="bfc()"></div>
 <div id="pgv" onclick="pgbk()"></div><div id="pgb" role="dialog" aria-modal="true" aria-label="Registrar entrada" aria-hidden="true"></div>
@@ -294,7 +325,7 @@ body.porteiro button[onclick*="del("],body.porteiro button[onclick*="delBloq"],b
 <input id="bq" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="60" placeholder="Nome, documento, placa ou unidade…" aria-label="Nome, documento, placa ou unidade" oninput="bin()"><div id="br"></div><div id="bd"></div></div>
 
 <div id="lgn" role="dialog" aria-modal="true" aria-label="Entrar no PJ Controle de Acesso">
-<div class="lcard">
+<div class="lcard"><button class="thb" type="button" aria-label="Alternar tema dia/noite" title="Tema dia/noite" onclick="temaToggle()">🌙</button>
 <div class="lgo"><svg width="46" height="46" viewBox="0 0 48 48" role="img" aria-label="PJ"><polygon points="24,2.5 43.5,13.5 43.5,34.5 24,45.5 4.5,34.5 4.5,13.5" fill="#0b2a5b" stroke="#22d3ee" stroke-width="2.4"/><text x="24" y="30" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="800" font-size="16" fill="#fff">PJ</text></svg><div><b>PJ Controle de Acesso</b><small>Tecnologia e Sistemas</small></div></div>
 <div id="lg-entrar">
 <h2>Entrar</h2><p class="lsub">Porteiro: digite só o seu <b>usuário</b> e a senha. Administrador pode entrar com o e-mail.</p>
@@ -318,7 +349,23 @@ body.porteiro button[onclick*="del("],body.porteiro button[onclick*="delBloq"],b
 </div></div>
 <script>
 /* Versão do sistema: incrementar a cada entrega (correção +0.0.1, função nova +0.1.0) e informar a versão nova no resumo. */
-var PJ_VERSAO="1.7.1";
+var PJ_VERSAO="1.8.0";
+/* ===== Tema dia/noite: claro (dia) / escuro (noite) / automático (segue o celular).
+   Preferência em chave própria (pj_tema_v1): não apaga nem altera dados, login ou turno do porteiro. ===== */
+function temaPref(){try{var p=localStorage.getItem("pj_tema_v1");return(p=="light"||p=="dark")?p:"auto"}catch(e){return"auto"}}
+function temaEscuro(){var p=temaPref();if(p=="dark")return true;if(p=="light")return false;try{return!!(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)}catch(e){return false}}
+function temaAplica(){var esc=temaEscuro(),r=document.documentElement;r.setAttribute("data-theme",esc?"dark":"light");r.setAttribute("data-tema-pref",temaPref());
+var m=document.getElementById("mtc");if(m)m.setAttribute("content",esc?"#071b42":"#0b2a5b");
+try{document.querySelectorAll(".thb").forEach(function(b){b.textContent=esc?"☀️":"🌙";b.title=esc?"Tema noturno ligado — tocar para o tema diurno":"Tema diurno ligado — tocar para o tema noturno";b.setAttribute("aria-label",b.title)})}catch(e){}
+return esc}
+function temaSet(p){if(p!="light"&&p!="dark"&&p!="auto")p="auto";try{localStorage.setItem("pj_tema_v1",p)}catch(e){}
+var esc=temaAplica();if(typeof drwRender=="function")drwRender();
+if(typeof toast=="function")toast(p=="auto"?"Tema automático: segue o celular ("+(esc?"noite 🌙":"dia ☀️")+")":esc?"Tema noturno 🌙 ligado":"Tema diurno ☀️ ligado","in")}
+function temaToggle(){temaSet(temaEscuro()?"light":"dark")}
+function temaDrawer(){var p=temaPref(),op=[["light","☀️","Dia"],["dark","🌙","Noite"],["auto","📱","Automático"]];
+return "<h4>Aparência — tema do sistema</h4><div class=\"thseg\" role=\"group\" aria-label=\"Tema dia ou noite\">"+op.map(function(o){return '<button type="button" class="'+(p==o[0]?"on":"")+'" aria-pressed="'+(p==o[0])+'" onclick="temaSet(\''+o[0]+'\')"><i aria-hidden="true">'+o[1]+"</i>"+o[2]+"</button>"}).join("")+"</div>"}
+try{if(window.matchMedia){var _mq=matchMedia("(prefers-color-scheme: dark)");var _mqf=function(){if(temaPref()=="auto")temaAplica()};if(_mq.addEventListener)_mq.addEventListener("change",_mqf);else if(_mq.addListener)_mq.addListener(_mqf)}}catch(e){}
+temaAplica();
 function verTxt(){return "v"+PJ_VERSAO}
 function verCard(){return '<div class="c"><p class="lg" style="text-align:center;margin:0">PJ Controle de Acesso · <b>'+verTxt()+'</b></p></div>'}
 try{document.querySelectorAll(".pjver").forEach(function(e){e.textContent=verTxt()})}catch(e){}
@@ -564,7 +611,7 @@ $("nv").innerHTML=h;drwRender(l)}
 function drwRender(l){var b=$("drwb");if(!b)return;l=l||L();
 var ocultas=isAdmin()?[]:["vag","dsp","usr"];
 b.innerHTML=DRWG.map(function(g){var ids=g[1].filter(function(id){return ocultas.indexOf(id)<0});if(!ids.length)return "";return "<h4>"+g[0]+"</h4>"+ids.map(function(id){var on=tabOn(id),bd=tabBadge(id);return '<button type="button" class="'+(on?"on":"")+'"'+(on?' aria-current="page"':"")+' onclick="go(\''+id+'\')"><i aria-hidden="true">'+(TICO[id]||"•")+"</i><span>"+tabNome(id,l)+"</span>"+((bd||id=="enc"||id=="hist")?'<span class="dbdg">'+((id=="rcr"||id=="dsp")?"⚠️ ":"")+bd+"</span>":"")+"</button>"}).join("")}).join("")
-+'<div style="padding:10px 14px 4px;text-align:center"><small style="opacity:.75">PJ Controle de Acesso · <b>'+verTxt()+'</b></small></div>'
++temaDrawer()+'<div style="padding:10px 14px 4px;text-align:center"><small style="opacity:.75">PJ Controle de Acesso · <b>'+verTxt()+'</b></small></div>'
 +(AU.prof?'<div class="drwp"><b>'+esc(usrNomeReal()?porTxt(usrNomeReal(),AU.prof.perfil,usrTurno()):(AU.prof.nome||AU.prof.login||AU.prof.email))+'</b><small>'+(AU.prof.login?"Usuário: "+esc(AU.prof.login)+" · ":"")+(isAdmin()?"🛡️ ":"🚪 ")+esc(usrRotulo())+(AU.offline?" · sessão salva (offline)":"")+'</small><button type="button" class="b s r" onclick="lgSair()">Sair</button></div>':"");
 var tot=0;DRWG.forEach(function(g){g[1].forEach(function(id){if(ocultas.indexOf(id)>-1)return;if(id=="rec"||id=="rcr"||id=="dsp"||id=="pre"||id=="res"||id=="chv")tot+=tabBadge(id)})});
 var hm=$("hm");if(hm)hm.innerHTML="☰"+(tot?'<span class="hbdg" aria-label="'+tot+' aviso(s) no menu">'+tot+"</span>":"")}
