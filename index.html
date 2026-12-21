@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- PJ Controle de Acesso — versão 1.3.0 (2026-12-21). Arquivo para o GitHub: index.html. REGRA DE VERSÃO (Paulo, 2026-12-20): toda atualização entregue incrementa PJ_VERSAO — correção +0.0.1, função nova +0.1.0 — e o resumo da entrega informa a versão nova. -->
+<!-- PJ Controle de Acesso — versão 1.3.1 (2026-12-21). Arquivo para o GitHub: index.html. REGRA DE VERSÃO (Paulo, 2026-12-20): toda atualização entregue incrementa PJ_VERSAO — correção +0.0.1, função nova +0.1.0 — e o resumo da entrega informa a versão nova. -->
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b2a5b">
@@ -316,7 +316,7 @@ body.porteiro button[onclick*="del("],body.porteiro button[onclick*="delBloq"],b
 </div></div>
 <script>
 /* Versão do sistema: incrementar a cada entrega (correção +0.0.1, função nova +0.1.0) e informar a versão nova no resumo. */
-var PJ_VERSAO="1.3.0";
+var PJ_VERSAO="1.3.1";
 function verTxt(){return "v"+PJ_VERSAO}
 function verCard(){return '<div class="c"><p class="lg" style="text-align:center;margin:0">PJ Controle de Acesso · <b>'+verTxt()+'</b></p></div>'}
 try{document.querySelectorAll(".pjver").forEach(function(e){e.textContent=verTxt()})}catch(e){}
@@ -1146,7 +1146,7 @@ function eexPdf(){var d=edat();if(!d.R.length)return toast("Nenhum registro para
 function eexXls(){var d=edat();if(!d.R.length)return toast("Nenhum registro para exportar","wa");dl(enm("xlsx"),xlsb(d.H,d.R,[18,16,14,18,16,20,18,30,22],"Encomendas"))}
 function ecsv(){var d=edat(),q=function(x){return '"'+String(x==null?"":x).replace(/"/g,'""')+'"'};if(!d.R.length)return toast("Nenhum registro para exportar","wa");cp([d.H.map(q).join(";")].concat(d.R.map(function(r){return r.map(q).join(";")})).join("\n"))}
 function encr(){var o=$("enl");if(!o)return;var r=efl(),pn=r.filter(function(e){return !e.ret}),pe=db.en.filter(function(e){return !e.ret&&segUnId(e.un)}).length,c=$("enc0");if(c)c.textContent=pe+" pendente"+(pe==1?"":"s");
-o.innerHTML='<div class="c"><h3>Pendentes de retirada</h3>'+tbl(["Chegada",L().u,"Encomenda",""],pn.map(function(e){return "<tr><td class='m'>"+fmt(e.t)+"</td><td>"+esc(un(e.un))+"</td><td>"+ecel(e)+"</td><td><button class='b s' onclick=\"edEn('"+e.id+"')\">Editar</button> <button class='b s' onclick=\"ret('"+e.id+"')\">Entregar</button></td></tr>"}),"Nenhuma encomenda pendente.<br><button type='button' class='b' onclick=\"fen()\">＋ Registrar encomenda</button>")+'</div><div class="c"><h3>Histórico de encomendas</h3>'+ehtb(r,1)+'</div>'}
+o.innerHTML='<div class="c"><h3>Pendentes de retirada</h3>'+tbl(["Chegada",L().u,"Encomenda",""],pn.map(function(e){return "<tr><td class='m'>"+fmt(e.t)+"</td><td>"+esc(un(e.un))+"</td><td>"+ecel(e)+"</td><td><button class='b s' onclick=\"edEn('"+e.id+"')\">Editar</button> <button class='b s' onclick=\"ret('"+e.id+"')\">Entregar</button></td></tr>"}),"Nenhuma encomenda pendente.")+'</div><div class="c"><h3>Histórico de encomendas</h3>'+ehtb(r,1)+'</div>'}
 
 /* ===== Histórico de unidades visitadas (balão de entrada) ===== */
 var PHL=[];
