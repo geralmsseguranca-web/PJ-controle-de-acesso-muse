@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- PJ Controle de Acesso — versão 1.12.1 (2026-12-23). Arquivo para o GitHub: index.html. REGRA DE VERSÃO (Paulo, 2026-12-20): toda atualização entregue incrementa PJ_VERSAO — correção +0.0.1, função nova +0.1.0 — e o resumo da entrega informa a versão nova. -->
+<!-- PJ Controle de Acesso — versão 1.12.3 (2026-12-23). Arquivo para o GitHub: index.html. REGRA DE VERSÃO (Paulo, 2026-12-20): toda atualização entregue incrementa PJ_VERSAO — correção +0.0.1, função nova +0.1.0 — e o resumo da entrega informa a versão nova. -->
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" id="mtc" content="#0b2a5b">
@@ -240,9 +240,13 @@ table.cols td.wr{white-space:normal;overflow:visible;text-overflow:clip;overflow
 .av{display:inline-grid;place-items:center;border-radius:50%;flex:none;overflow:hidden;background:linear-gradient(145deg,#1e6ff2,#0b3fa8);color:#fff;font-weight:800;vertical-align:middle;box-shadow:0 2px 0 rgba(0,0,0,.25)}
 .av img{width:100%;height:100%;object-fit:cover;display:block}
 .nmav{display:inline-flex;align-items:center;gap:8px;min-width:0}
-.fotobox{display:flex;gap:12px;align-items:center;border:1px dashed var(--bd);border-radius:14px;padding:10px 12px;margin-top:10px;background:var(--bg)}
-.fotobox .fb{flex:1;min-width:0}.fotobox .fb small{display:block;color:var(--mu);margin-top:2px}
-.fotobox .fbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.fotobox .fbtns .b{margin:0;width:auto}
+.fotobox{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;border:1px dashed var(--bd);border-radius:14px;padding:12px;margin-top:10px;background:var(--bg)}
+.fotobox>span{flex:none}
+.fotobox .fb{flex:1 1 240px;min-width:min(240px,100%)}.fotobox .fb small{display:block;color:var(--mu);margin-top:2px;line-height:1.45}
+.fotobox .fbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.fotobox .fbtns .b{margin:0;width:auto;flex:1 1 150px;min-height:44px}
+.fotobox .fbtns .ck{flex:1 1 100%;margin:2px 0 0;line-height:1.4}
+.fotobox>div[aria-live]{flex:1 1 100%;min-width:0}
+.fotobox>div[aria-live]:empty{display:none}
 .mone .ic .av{box-shadow:0 2px 0 rgba(0,0,0,.25)}
 .tag.man{background:#d97706;color:#fff}.tag.ina{background:#64748b;color:#fff}
 
@@ -352,7 +356,7 @@ body,nav,.c,#drw,#lgn .lcard{transition:background-color .25s,color .25s,border-
 </div></div>
 <script>
 /* Versão do sistema: incrementar a cada entrega (correção +0.0.1, função nova +0.1.0) e informar a versão nova no resumo. */
-var PJ_VERSAO="1.12.1";
+var PJ_VERSAO="1.12.3";
 /* ===== Tema dia/noite: claro (dia) / escuro (noite) / automático (segue o celular).
    Preferência em chave própria (pj_tema_v1): não apaga nem altera dados, login ou turno do porteiro. ===== */
 function temaPref(){try{var p=localStorage.getItem("pj_tema_v1");return(p=="light"||p=="dark")?p:"auto"}catch(e){return"auto"}}
@@ -1632,8 +1636,8 @@ fgo(x?"Editar dispositivo":"Novo dispositivo",
 +'<div><label>Marca/modelo (facial e outros)</label><div class="er"><select id="dpfmm">'+eopt("fmm",x?x.marca:"")+'</select><button type="button" class="b s" aria-label="Adicionar marca/modelo" onclick="eadd(\'dp\',\'fmm\')">+</button></div><div class="er en" id="dpfmmn"><input id="dpfmmi" placeholder="Nova marca/modelo" autocomplete="off"><button type="button" class="b s o" onclick="eok(\'dp\',\'fmm\')">Adicionar</button></div></div>'
 +'<div><label>IP / endereço do equipamento</label><input id="dpip" autocomplete="off" placeholder="Ex.: 192.168.0.50" value="'+esc(x?x.ip||"":"")+'"></div>'
 +'<div><label>Porta</label><input id="dpporta" type="number" min="1" max="65535" placeholder="Ex.: 80" value="'+esc(x?x.porta||"":"")+'"></div>'
-+'<div><label>Usuário do equipamento</label><input id="dpusr" autocomplete="off" placeholder="Ex.: admin" value="'+esc(x?x.usuario||"":"")+'"></div>'
-+'<div><label>Senha do equipamento</label><div class="er"><input id="dpsenha" type="password" autocomplete="new-password" placeholder="Senha do facial" value="'+esc(x?secGetDsp(x.id):"")+'"><button type="button" class="b s o" aria-label="Mostrar ou ocultar senha" onclick="var i=document.getElementById(\'dpsenha\');i.type=i.type==\'password\'?\'text\':\'password\'">👁</button></div><small class="lg">Fica só neste aparelho (administrador). Não sobe pra nuvem nem vai no backup.</small></div>'
++'<div><label>Usuário do equipamento</label><input id="dpusr" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Ex.: admin" value="'+esc(x?x.usuario||"":"")+'"></div>'
++'<div><label>Senha do equipamento</label><div class="er"><input id="dpsenha" type="password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Senha do facial" value="'+esc(x?secGetDsp(x.id):"")+'"><button type="button" class="b s o" aria-label="Mostrar ou ocultar senha" onclick="var i=document.getElementById(\'dpsenha\');i.type=i.type==\'password\'?\'text\':\'password\'">👁</button></div><small class="lg">Fica só neste aparelho (administrador). Não sobe pra nuvem nem vai no backup.</small></div>'
 +'<div><label>Tipo de integração</label><select id="dpint">'+["Manual (sem integração)","Servidor local","Nuvem do fabricante"].map(function(t){return '<option'+(x&&x.integracao==t?" selected":"")+'>'+t+'</option>'}).join("")+'</select></div>'
 +'<div><label>Status*</label><select id="dpst">'+["Ativo","Manutenção","Inativo"].map(function(t){return '<option'+(x&&x.status==t?" selected":"")+'>'+t+'</option>'}).join("")+'</select></div></div>'
 +'<label>Observação (opcional)</label><textarea id="dpobs" placeholder="Ex.: modelo, nº de série, empresa de manutenção">'+esc(x?x.obs||"":"")+'</textarea>'
@@ -1664,7 +1668,7 @@ function srvCard(){var v=db.cfg.srv||{};return '<div class="c"><h3>🙂 Servidor
 +'<p class="lg">Como vai funcionar: a <b>foto do morador</b> cadastrada aqui é enviada ao <b>servidor local do condomínio</b> (um computador na rede do local), ele compara com o rosto lido no equipamento facial e o sistema <b>registra a entrada</b> automaticamente. A leitura por foto roda nesse servidor local, <b>não na nuvem</b> — assim funciona mesmo sem internet e as fotos não saem do condomínio.</p>'
 +'<div class="g g2"><div><label>Endereço do servidor local</label><input id="svhost" autocomplete="off" placeholder="Ex.: 192.168.0.10" value="'+esc(v.host||"")+'"></div>'
 +'<div><label>Porta</label><input id="svporta" type="number" min="1" max="65535" placeholder="Ex.: 8080" value="'+esc(v.porta||"")+'"></div>'
-+'<div><label>Chave / token do servidor</label><div class="er"><input id="svtoken" type="password" autocomplete="new-password" placeholder="Token de acesso" value="'+esc(secGetToken())+'"><button type="button" class="b s o" aria-label="Mostrar ou ocultar token" onclick="var i=document.getElementById(\'svtoken\');i.type=i.type==\'password\'?\'text\':\'password\'">👁</button></div><small class="lg">Fica só neste aparelho (administrador). Não sobe pra nuvem nem vai no backup.</small></div></div>'
++'<div><label>Chave / token do servidor</label><div class="er"><input id="svtoken" type="password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Token de acesso" value="'+esc(secGetToken())+'"><button type="button" class="b s o" aria-label="Mostrar ou ocultar token" onclick="var i=document.getElementById(\'svtoken\');i.type=i.type==\'password\'?\'text\':\'password\'">👁</button></div><small class="lg">Fica só neste aparelho (administrador). Não sobe pra nuvem nem vai no backup.</small></div></div>'
 +'<button type="button" class="b" onclick="srvSave()">Salvar servidor</button> <button type="button" class="b o" onclick="srvTest()">Testar conexão</button>'
 +'<p class="lg" id="svres">'+(v.host?"Servidor cadastrado: "+esc(v.host)+(v.porta?":"+esc(v.porta):"")+".":"Nenhum servidor local cadastrado ainda.")+'</p></div>'+facialSyncCard("facres-cfg")}
 function srvSave(){if(!soAdmin())return;db.cfg.srv={host:$("svhost").value.trim(),porta:$("svporta").value.trim()};if(!secSetToken($("svtoken").value)&&$("svtoken").value)toast("⚠️ O token não coube neste aparelho e não foi guardado","wa");db.cfg.assCfg=assina();log("Configuração","Servidor local de reconhecimento salvo");save();toast("Servidor local salvo","ok");render()}
@@ -1902,9 +1906,9 @@ return{login:lg}}
 function usrNovo(){if(!soAdmin())return;
 fgo("Novo usuário",'<div class="g g2"><div><label>Nome do usuário (nome real)*</label><input id="usn" autocomplete="off" placeholder="Ex.: Carlos Silva"></div><div>'+usrTurnoFld("ust","")+'</div>'
 +'<div><label>Usuário (login)*</label><input id="usl" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Ex.: carlos"></div>'
-+'<div><label>Senha inicial* (mín. 6)</label><input id="uss" type="text" autocomplete="off" placeholder="Senha que ele vai usar"></div>'
++'<div><label>Senha inicial* (mín. 6)</label><input id="uss" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Senha que ele vai usar"></div>'
 +'<div><label>Perfil*</label><select id="usp"><option value="porteiro">🚪 Porteiro</option><option value="admin">🛡️ Administrador</option></select></div>'
-+'<div><label>E-mail (opcional)</label><input id="use" type="email" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Só se a pessoa tiver"></div></div>'
++'<div><label>E-mail (opcional)</label><input id="use" type="email" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Só se a pessoa tiver"></div></div>'
 +'<p class="lg">A <b>assinatura</b> mostra o <b>nome real</b> junto do turno: “por Carlos Silva — Porteiro Diurno”. O <b>usuário (login)</b> é só para entrar. Passe para a pessoa o usuário e a senha inicial, sem e-mail. Você continua logado como administrador.</p>',"Criar usuário",usrCriar)}
 function usrCriar(){if(!soAdmin())return false;var no=$("usn").value.trim(),tu=usrTurnoVal("ust"),se=$("uss").value,pf=$("usp").value,em=$("use").value.trim().toLowerCase();
 if(!no)return toast("Informe o nome do usuário (nome real)","wa");
@@ -1932,7 +1936,7 @@ if(AU.user&&uid2==AU.user.uid)return toast("Você continua entrando com o seu e-
 var lg=lgLoginDoUser(u);
 fgo(lg?"Trocar login":"Definir login",'<p class="lg" style="margin-top:0">Para <b>'+esc(u.nome||u.email)+'</b> entrar com usuário simples, defina o login e uma <b>nova senha inicial</b>. O perfil e o histórico são mantidos; o acesso antigo (por e-mail) deixa de funcionar.</p>'
 +'<div class="g g2"><div><label>Usuário (login)*</label><input id="ull" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Ex.: pedro" value="'+esc(lg)+'"></div>'
-+'<div><label>Nova senha inicial* (mín. 6)</label><input id="uls" type="text" autocomplete="off" placeholder="Senha que ele vai usar"></div></div>'
++'<div><label>Nova senha inicial* (mín. 6)</label><input id="uls" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Senha que ele vai usar"></div></div>'
 +'<p class="lg">Depois passe para a pessoa: usuário + essa senha. Na tela de entrar ela digita só isso.</p>',"Salvar login",function(){return usrLoginSalvar(uid2)})}
 function usrLoginSalvar(uid2){if(!soAdmin())return false;var u=usrAcha(uid2);if(!u)return false;
 var vl=usrValidaLogin($("ull").value,uid2);if(vl.erro){toast(vl.erro,"wa");return false}
