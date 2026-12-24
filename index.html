@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- PJ Controle de Acesso — versão 1.13.0 (2026-12-23). Arquivo para o GitHub: index.html. REGRA DE VERSÃO (Paulo, 2026-12-20): toda atualização entregue incrementa PJ_VERSAO — correção +0.0.1, função nova +0.1.0 — e o resumo da entrega informa a versão nova. -->
+<!-- PJ Controle de Acesso — versão 1.13.1 (2026-12-23). Arquivo para o GitHub: index.html. REGRA DE VERSÃO (Paulo, 2026-12-20): toda atualização entregue incrementa PJ_VERSAO — correção +0.0.1, função nova +0.1.0 — e o resumo da entrega informa a versão nova. -->
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" id="mtc" content="#0b2a5b">
@@ -356,7 +356,7 @@ body,nav,.c,#drw,#lgn .lcard{transition:background-color .25s,color .25s,border-
 </div></div>
 <script>
 /* Versão do sistema: incrementar a cada entrega (correção +0.0.1, função nova +0.1.0) e informar a versão nova no resumo. */
-var PJ_VERSAO="1.13.0";
+var PJ_VERSAO="1.13.1";
 /* ===== Tema dia/noite: claro (dia) / escuro (noite) / automático (segue o celular).
    Preferência em chave própria (pj_tema_v1): não apaga nem altera dados, login ou turno do porteiro. ===== */
 function temaPref(){try{var p=localStorage.getItem("pj_tema_v1");return(p=="light"||p=="dark")?p:"auto"}catch(e){return"auto"}}
@@ -1600,7 +1600,7 @@ function fotoFacialTirar(p){var box=$(p+"ffacial");function avisa(m){if(box)box.
 if(!dev){avisa('🔴 Nenhum facial ativo com IP cadastrado neste segmento — cadastre em Dispositivos.');return}
 var v=facialSrv();if(!v){avisa('🔴 Servidor local não cadastrado — salve em Configuração → Servidor local de reconhecimento.');return}
 toast('📷 Pedindo foto ao facial…','wa');if(box)box.innerHTML='<p class="lg">📷 Pedindo foto ao facial '+esc(dev.nome)+' ('+esc(dev.ip)+')… peça pra pessoa olhar pro equipamento.</p>';
-var ctl=("AbortController" in window)?new AbortController():null,tm=setTimeout(function(){if(ctl)ctl.abort()},25000);
+var ctl=("AbortController" in window)?new AbortController():null,tm=setTimeout(function(){if(ctl)ctl.abort()},manual?90000:25000);
 fetch("http://"+v.host+":"+v.porta+"/foto-facial",{method:"POST",headers:{"Content-Type":"application/json","X-Token":secGetToken()},
 body:JSON.stringify({ip:dev.ip,porta:dev.porta||"",usuario:dev.usuario||"",senha:secGetDsp(dev.id)}),signal:ctl?ctl.signal:undefined})
 .then(function(resp){return resp.json().catch(function(){return{}})}).then(function(j){clearTimeout(tm);
@@ -1715,9 +1715,9 @@ function facialEvBuscar(manual){var v=facialSrv();if(!v){if(manual)facialEvStatu
 if(FACEV_BUSCANDO)return;FACEV_BUSCANDO=1;FACEV_ULTIMA=Date.now();
 if(manual)facialEvStatus("Buscando eventos do facial no servidor local …");
 var desde=db.cfg.facialEvDesde||"";
-var ctl=("AbortController" in window)?new AbortController():null,tm=setTimeout(function(){if(ctl)ctl.abort()},25000);
+var ctl=("AbortController" in window)?new AbortController():null,tm=setTimeout(function(){if(ctl)ctl.abort()},manual?90000:25000);
 fetch("http://"+v.host+":"+v.porta+"/buscar-eventos",{method:"POST",headers:{"Content-Type":"application/json","X-Token":secGetToken()},
-body:JSON.stringify({desde:desde,dispositivos:facialEvDispositivos()}),signal:ctl?ctl.signal:undefined})
+body:JSON.stringify({desde:desde,manual:!!manual,dispositivos:facialEvDispositivos()}),signal:ctl?ctl.signal:undefined})
 .then(function(resp){return resp.json().catch(function(){return{}}).then(function(j){clearTimeout(tm);FACEV_BUSCANDO=0;
 if(!resp.ok||j.ok===false)throw new Error(j.erro||("servidor respondeu "+resp.status));
 var novos=0,maior=desde;(j.eventos||[]).forEach(function(ev){if(ev.recebido_em&&ev.recebido_em>maior)maior=ev.recebido_em;novos+=facialEvAplicar(ev)});
@@ -1725,9 +1725,11 @@ if(maior&&maior!=desde)db.cfg.facialEvDesde=maior;
 if(novos){save();toast("🙂 "+novos+" evento(s) do facial registrado(s) — veja no Monitoramento","ok");
  if(vv()=="mon")monTick();else if(vv()=="hist"&&$("hl"))hist();else if(vv()=="painel")render()}
 else if(maior!=desde)save();
-facialEvStatus("🟢 Eventos do facial: busca feita às "+fmt(Date.now())+(novos?" · "+novos+" novo(s) registrado(s)":" · nenhum evento novo")+". Se o facial reconhece e nada chega, ative o Serviço de eventos no equipamento (IP do computador, porta "+v.porta+", caminho /evento) e confira IP/usuário/senha em Dispositivos.")})})
+if(manual&&j.consulta_ok===undefined){facialEvStatus("🟡 O servidor local respondeu, mas é a versão antiga — atualize o servidor.py (v1.3.1) no computador da portaria para diagnosticar a consulta ao facial.")}
+else if(j.consulta_ok===false){var mot=(j.mensagem||"consulta ao equipamento falhou");var tt=(j.tentativas||[]);facialEvStatus("🔴 "+mot.replace(/^🔴\s*/,"")+" Busca às "+fmt(Date.now())+(novos?" · "+novos+" evento(s) guardado(s) aplicado(s)":"")+(tt.length?" · "+tt.length+" rota(s) tentada(s), detalhe na janela preta do servidor.":""))}
+else facialEvStatus("🟢 Eventos do facial: consulta ao equipamento respondeu às "+fmt(Date.now())+(novos?" · "+novos+" novo(s) registrado(s)":" · nenhum evento novo no período")+".")})})
 .catch(function(e){clearTimeout(tm);FACEV_BUSCANDO=0;
-facialEvStatus("🔴 Não consegui buscar eventos do facial: "+(e&&e.message?e.message:"servidor local não respondeu")+" — confira o programa aberto no computador da portaria, a mesma rede, o token e se o servidor.py está atualizado (v1.3.0).")})}
+facialEvStatus("🔴 Não consegui buscar eventos do facial: "+(e&&e.message?e.message:"servidor local não respondeu")+" — confira o programa aberto no computador da portaria, a mesma rede, o token e se o servidor.py está atualizado (v1.3.1).")})}
 function vv(){return typeof v!="undefined"?v:""}
 setInterval(function(){if(facialSrv()&&secGetToken())facialEvBuscar(0)},20000);
 setTimeout(function(){if(facialSrv()&&secGetToken())facialEvBuscar(0)},4000);
