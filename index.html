@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- PJ Controle de Acesso — versão 1.12.4 (2026-12-23). Arquivo para o GitHub: index.html. REGRA DE VERSÃO (Paulo, 2026-12-20): toda atualização entregue incrementa PJ_VERSAO — correção +0.0.1, função nova +0.1.0 — e o resumo da entrega informa a versão nova. -->
+<!-- PJ Controle de Acesso — versão 1.13.0 (2026-12-23). Arquivo para o GitHub: index.html. REGRA DE VERSÃO (Paulo, 2026-12-20): toda atualização entregue incrementa PJ_VERSAO — correção +0.0.1, função nova +0.1.0 — e o resumo da entrega informa a versão nova. -->
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" id="mtc" content="#0b2a5b">
@@ -356,7 +356,7 @@ body,nav,.c,#drw,#lgn .lcard{transition:background-color .25s,color .25s,border-
 </div></div>
 <script>
 /* Versão do sistema: incrementar a cada entrega (correção +0.0.1, função nova +0.1.0) e informar a versão nova no resumo. */
-var PJ_VERSAO="1.12.4";
+var PJ_VERSAO="1.13.0";
 /* ===== Tema dia/noite: claro (dia) / escuro (noite) / automático (segue o celular).
    Preferência em chave própria (pj_tema_v1): não apaga nem altera dados, login ou turno do porteiro. ===== */
 function temaPref(){try{var p=localStorage.getItem("pj_tema_v1");return(p=="light"||p=="dark")?p:"auto"}catch(e){return"auto"}}
@@ -1267,8 +1267,8 @@ function phu(i){var r=PHL[i];if(!r)return;setU("pu",r.un);$("pm").innerHTML=opM(
 function empOpts(sel){return '<option value="">Selecione…</option>'+elst("emp").map(function(x){return "<option"+(x==sel?" selected":"")+">"+esc(x)+"</option>"}).join("")}
 var MONF="",MONQ="";
 function monEvents(){var ev=[],l=L();
-db.vi.forEach(function(x){ev.push({t:x.ent,cat:"entrada",tp:x.tipo,un:x.un,ic:"📥",ti:"Entrada · "+x.nome,de:un(x.un)+(x.mo?" · autorizado por "+mo(x.mo):"")+(x.emp?" · "+x.emp:"")+(x.rcr?" · 🔁 recorrente":"")+(x.placa?" · placa "+x.placa:" · pedestre")+(!x.sai?" · no local há "+fd(Date.now()-x.ent)+(late(x)?" · ⚠️ acima do tempo":""):"")+sigTxt(x.ass,x.por,x.ent),por:porNome(x.ass,x.por),ass:x.ass,leg:x.por,legT:x.ent,vi:x.id,q:tl(x.tipo)+" "+x.nome+" "+(x.doc||"")+" "+(x.placa||"")+" "+(x.marca||"")+" "+(x.modelo||"")+" "+un(x.un)+" "+mo(x.mo)});
-if(x.sai)ev.push({t:x.sai,cat:"saida",tp:x.tipo,un:x.un,ic:"📤",ti:"Saída · "+x.nome,de:un(x.un)+" · permanência "+fd(x.sai-x.ent)+(x.saiModo=="pedestre"?" · pedestre":(x.placaSai?" · placa "+x.placaSai:(x.placa?" · placa "+x.placa:"")))+sigTxt(x.assSai,x.porSai,x.sai),por:porNome(x.assSai,x.porSai),ass:x.assSai,leg:x.porSai,legT:x.sai,vi:x.id,q:tl(x.tipo)+" "+x.nome+" "+(x.placa||"")+" "+(x.placaSai||"")+" "+un(x.un)})});
+db.vi.forEach(function(x){ev.push({t:x.ent,cat:"entrada",tp:x.tipo,un:x.un,ic:"📥",ti:"Entrada"+(x.origem=="facial"?" pelo facial 🙂":"")+" · "+x.nome,de:un(x.un)+(x.mo?" · autorizado por "+mo(x.mo):"")+(x.emp?" · "+x.emp:"")+(x.rcr?" · 🔁 recorrente":"")+(x.placa?" · placa "+x.placa:" · pedestre")+(!x.sai?" · no local há "+fd(Date.now()-x.ent)+(late(x)?" · ⚠️ acima do tempo":""):"")+sigTxt(x.ass,x.por,x.ent),por:porNome(x.ass,x.por),ass:x.ass,leg:x.por,legT:x.ent,vi:x.id,q:tl(x.tipo)+" "+x.nome+" "+(x.doc||"")+" "+(x.placa||"")+" "+(x.marca||"")+" "+(x.modelo||"")+" "+un(x.un)+" "+mo(x.mo)});
+if(x.sai)ev.push({t:x.sai,cat:"saida",tp:x.tipo,un:x.un,ic:"📤",ti:"Saída"+(x.saiOrigem=="facial"?" pelo facial 🙂":"")+" · "+x.nome,de:un(x.un)+" · permanência "+fd(x.sai-x.ent)+(x.saiModo=="pedestre"?" · pedestre":(x.placaSai?" · placa "+x.placaSai:(x.placa?" · placa "+x.placa:"")))+sigTxt(x.assSai,x.porSai,x.sai),por:porNome(x.assSai,x.porSai),ass:x.assSai,leg:x.porSai,legT:x.sai,vi:x.id,q:tl(x.tipo)+" "+x.nome+" "+(x.placa||"")+" "+(x.placaSai||"")+" "+un(x.un)})});
 db.en.forEach(function(e){var dn=enDestNome(e);ev.push({t:e.t,cat:"enc",un:e.un,ic:"📦",ti:"Encomenda recebida · "+un(e.un),de:esum(e)+(dn?" · para "+dn:"")+sigTxt(e.ass),por:porNome(e.ass),ass:e.ass,enc:e.id});
 if(e.ret)ev.push({t:e.ret,cat:"enc",un:e.un,ic:"✅",ti:"Encomenda retirada · "+un(e.un),de:esum(e)+(dn?" · para "+dn:"")+(e.por?" · retirada por "+e.por:"")+sigTxt(e.assRet),por:porNome(e.assRet),ass:e.assRet,enc:e.id})});
 (db.prea||[]).forEach(function(x){if(x.t)ev.push({t:x.t,cat:"pre",tp:x.tipo||"Visitante",un:x.un,ic:"🗓️",ti:"Pré-autorização · "+x.nome,de:un(x.un)+" · "+x.data.split("-").reverse().join("/")+(x.hora?" às "+x.hora:"")+" · "+mo(x.mo)+sigTxt(x.ass),por:porNome(x.ass),ass:x.ass});
@@ -1626,7 +1626,7 @@ return facialSyncCard("facres-dsp")+'<button class="b" style="margin:0 0 14px" o
 +'<input id="dspq" type="search" placeholder="Buscar por nome, tipo ou local…" value="'+esc(DSPQ)+'" oninput="DSPQ=this.value;dspList()" autocomplete="off">'
 +'<div class="monf">'+F.map(function(f){return '<button type="button" class="'+(DSPF==f[0]?"on":"")+'" onclick="DSPF=\''+f[0]+'\';render()">'+f[1]+'</button>'}).join("")+'</div>'
 +'<div id="dspl">'+tbl(["Dispositivo","Tipo","Local",l.u,"Status","Assinatura","Ações"],xs.map(row),'Nenhum dispositivo neste filtro. Cadastre facial, biometria, RFID/cartão, cancela, catraca, leitor, impressora…',"cols",[24,16,20,14,14,14,16])+'</div>'
-+'<p class="lg" id="dspres"></p>'
++'<button type="button" class="b g" onclick="facialEvBuscar(1)">🙂 Buscar eventos do facial</button><p class="lg" id="dspres"></p>'
 +'<p class="lg">Cadastro e gestão dos equipamentos do local ('+(l.emp?"empresa":"condomínio")+'). A leitura por foto (facial) vai rodar no <b>servidor local do condomínio</b>, não na nuvem: a foto cadastrada do morador é enviada ao servidor local, ele compara com o rosto no equipamento e o sistema registra a entrada. Cadastre aqui o equipamento (IP e usuário; a senha fica só neste aparelho) e o servidor em Configuração → Servidor local de reconhecimento. A integração real ainda será implantada — por enquanto é cadastro e preparo.</p></div>'}
 function dspList(){var o=$("dspl");if(!o)return;var keep=DSPQ;var h=dspHtml();var m=/<div id="dspl">([\s\S]*?)<\/div><p class="lg">/.exec(h);o.innerHTML=m?m[1]:h;DSPQ=keep}
 function fdsp(id){if(!soAdmin())return;var l=L(),x=id?(db.dsp||[]).filter(function(y){return y.id==id})[0]:null;window._dspId=x?x.id:null;
@@ -1676,6 +1676,61 @@ function srvCard(){var v=db.cfg.srv||{};return '<div class="c"><h3>🙂 Servidor
 function srvSave(){if(!soAdmin())return;db.cfg.srv={host:$("svhost").value.trim(),porta:$("svporta").value.trim()};if(!secSetToken($("svtoken").value)&&$("svtoken").value)toast("⚠️ O token não coube neste aparelho e não foi guardado","wa");db.cfg.assCfg=assina();log("Configuração","Servidor local de reconhecimento salvo");save();toast("Servidor local salvo","ok");render()}
 function srvTest(){var h=$("svhost").value.trim(),p=$("svporta").value.trim()||"80",r=$("svres");if(!h){r.textContent="Informe o endereço do servidor local para testar.";return}r.textContent="Testando conexão com "+h+":"+p+" …";var ctl=("AbortController" in window)?new AbortController():null,tm=setTimeout(function(){if(ctl)ctl.abort()},6000);fetch("http://"+h+":"+p+"/",{mode:"no-cors",signal:ctl?ctl.signal:undefined}).then(function(){clearTimeout(tm);r.textContent="✅ Servidor respondeu em "+h+":"+p+" — conexão OK."}).catch(function(){clearTimeout(tm);r.textContent="❌ Não respondeu em "+h+":"+p+". Confira se o servidor local está ligado, na mesma rede, e o endereço/porta. (A página publicada em HTTPS pode bloquear a chamada para a rede local — nesse caso o teste final é feito pelo próprio servidor.)"})}
 
+
+
+/* ===== Eventos do facial: busca no servidor local e registra entrada/saída =====
+   O servidor recebe push do equipamento (Serviço de eventos -> /evento) e/ou
+   consulta os registros CGI do facial. Aqui cada evento novo vira registro
+   em db.vi (Monitoramento/Histórico), casado com o cadastro, sem duplicar:
+   a chave do evento fica no registro e em cfg.facialEvChaves. */
+var FACEV_BUSCANDO=0,FACEV_ULTIMA=0;
+function facialEvDispositivos(){return (db.dsp||[]).filter(function(x){return x.ip&&/facial/.test(bn(x.tipo))&&x.status!="Inativo"})
+.map(function(x){return{nome:x.nome,ip:x.ip,porta:x.porta||80,usuario:x.usuario||"admin",senha:secGetDsp(x.id)}})}
+function facialEvPessoa(ev){var pid=String(ev.pessoa_id||""),doc=dig(ev.documento||""),nome=ev.nome||"";
+var m=segMos().filter(function(x){return pid&&("mo-"+x.id==pid||x.id==pid)||doc.length>=5&&dig(x.cpf)==doc||nome&&dupSame(nome,ev.documento,x.nome,x.cpf)})[0];
+if(m)return{tipo:L().m,nome:m.nome,doc:m.cpf||"",un:m.un,mo:m.id,foto:m.foto||""};
+var r=(db.rcr||[]).concat(db.prea||[]).filter(function(x){return segUnId(x.un)&&(pid&&x.id==pid||doc.length>=5&&dig(x.doc)==doc||nome&&dupSame(nome,ev.documento,x.nome,x.doc))})[0];
+if(r)return{tipo:r.tipo||"Visitante",nome:r.nome,doc:r.doc||"",un:r.un,mo:r.mo||"",foto:r.foto||""};
+var v=(db.vi||[]).filter(function(x){return segUnId(x.un)&&(doc.length>=5&&dig(x.doc)==doc||nome&&dupSame(nome,ev.documento,x.nome,x.doc))}).sort(function(a,b){return(b.ent||0)-(a.ent||0)})[0];
+if(v)return{tipo:v.tipo||"Visitante",nome:v.nome,doc:v.doc||"",un:v.un,mo:v.mo||"",foto:v.foto||""};
+return{tipo:"Visitante",nome:nome||("Usuário "+(pid||"do facial")),doc:ev.documento||"",un:"",mo:"",foto:""}}
+function facialEvAplicar(ev){var chave=ev.chave||[ev.dispositivo,ev.pessoa_id,ev.nome,ev.tipo,ev.hora].join("|");
+db.cfg.facialEvChaves=db.cfg.facialEvChaves||[];
+if(db.cfg.facialEvChaves.indexOf(chave)>-1||db.vi.some(function(x){return x.facialChave==chave||x.facialChaveSai==chave}))return 0;
+var t=Date.parse(ev.hora)||Date.now();if(t>Date.now()+86400000)t=Date.now();
+var pes=facialEvPessoa(ev),ass={nome:"Facial "+(ev.dispositivo||""),perfil:"facial",turno:"",login:"",t:t};
+var aberto=db.vi.filter(function(x){return !x.sai&&segUnId(x.un)&&dupSame(pes.nome,pes.doc,x.nome,x.doc)})[0];
+db.cfg.facialEvChaves.push(chave);if(db.cfg.facialEvChaves.length>600)db.cfg.facialEvChaves=db.cfg.facialEvChaves.slice(-600);
+if(ev.tipo=="negado"){log("Facial","Acesso negado no facial: "+pes.nome+" ("+(ev.dispositivo||"facial")+")");return 1}
+if(ev.tipo=="saida"){
+ if(aberto){aberto.sai=t;aberto.saiOrigem="facial";aberto.facialChaveSai=chave;aberto.assSai=ass;aberto.porSai="Facial "+(ev.dispositivo||"")}
+ else db.vi.unshift({id:uid(),nome:pes.nome,doc:pes.doc,tipo:pes.tipo,un:pes.un,mo:pes.mo,ent:t,sai:t,origem:"facial",saiOrigem:"facial",facialChave:chave,facialSoSaida:1,foto:pes.foto,ass:ass,assSai:ass,por:"Facial "+(ev.dispositivo||""),porSai:"Facial "+(ev.dispositivo||"")});
+ log("Baixa",pes.nome+" → "+un(pes.un)+" ("+pes.tipo+") · saída pelo facial 🙂");return 1}
+if(aberto){aberto.facialEm=t;aberto.facialChave=aberto.facialChave||chave;
+ log("Facial","Passagem pelo facial: "+pes.nome+" ("+(ev.dispositivo||"facial")+") — já estava no local");return 1}
+db.vi.unshift({id:uid(),nome:pes.nome,doc:pes.doc,tipo:pes.tipo,un:pes.un,mo:pes.mo,ent:t,sai:0,origem:"facial",facialChave:chave,foto:pes.foto,ass:ass,por:"Facial "+(ev.dispositivo||"")});
+log("Entrada",pes.nome+" → "+un(pes.un)+" ("+pes.tipo+") · pelo facial 🙂");return 1}
+function facialEvStatus(m){window._facevst=m;var o=$("facevst");if(o)o.textContent=m;var o2=$("dspres");if(o2&&/facial/i.test(m))o2.textContent=m}
+function facialEvBuscar(manual){var v=facialSrv();if(!v){if(manual)facialEvStatus("🔴 Servidor local não cadastrado — salve em Configuração → Servidor local de reconhecimento.");return}
+if(FACEV_BUSCANDO)return;FACEV_BUSCANDO=1;FACEV_ULTIMA=Date.now();
+if(manual)facialEvStatus("Buscando eventos do facial no servidor local …");
+var desde=db.cfg.facialEvDesde||"";
+var ctl=("AbortController" in window)?new AbortController():null,tm=setTimeout(function(){if(ctl)ctl.abort()},25000);
+fetch("http://"+v.host+":"+v.porta+"/buscar-eventos",{method:"POST",headers:{"Content-Type":"application/json","X-Token":secGetToken()},
+body:JSON.stringify({desde:desde,dispositivos:facialEvDispositivos()}),signal:ctl?ctl.signal:undefined})
+.then(function(resp){return resp.json().catch(function(){return{}}).then(function(j){clearTimeout(tm);FACEV_BUSCANDO=0;
+if(!resp.ok||j.ok===false)throw new Error(j.erro||("servidor respondeu "+resp.status));
+var novos=0,maior=desde;(j.eventos||[]).forEach(function(ev){if(ev.recebido_em&&ev.recebido_em>maior)maior=ev.recebido_em;novos+=facialEvAplicar(ev)});
+if(maior&&maior!=desde)db.cfg.facialEvDesde=maior;
+if(novos){save();toast("🙂 "+novos+" evento(s) do facial registrado(s) — veja no Monitoramento","ok");
+ if(vv()=="mon")monTick();else if(vv()=="hist"&&$("hl"))hist();else if(vv()=="painel")render()}
+else if(maior!=desde)save();
+facialEvStatus("🟢 Eventos do facial: busca feita às "+fmt(Date.now())+(novos?" · "+novos+" novo(s) registrado(s)":" · nenhum evento novo")+". Se o facial reconhece e nada chega, ative o Serviço de eventos no equipamento (IP do computador, porta "+v.porta+", caminho /evento) e confira IP/usuário/senha em Dispositivos.")})})
+.catch(function(e){clearTimeout(tm);FACEV_BUSCANDO=0;
+facialEvStatus("🔴 Não consegui buscar eventos do facial: "+(e&&e.message?e.message:"servidor local não respondeu")+" — confira o programa aberto no computador da portaria, a mesma rede, o token e se o servidor.py está atualizado (v1.3.0).")})}
+function vv(){return typeof v!="undefined"?v:""}
+setInterval(function(){if(facialSrv()&&secGetToken())facialEvBuscar(0)},20000);
+setTimeout(function(){if(facialSrv()&&secGetToken())facialEvBuscar(0)},4000);
 
 /* ===== Sincronizar cadastros+foto com o facial (via servidor local) ===== */
 var FACSYNC=0;
