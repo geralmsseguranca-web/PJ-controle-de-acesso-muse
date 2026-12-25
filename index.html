@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- PJ Controle de Acesso — versão 1.15.0 (2026-12-25). Arquivo para o GitHub: index.html. REGRA DE VERSÃO (Paulo, 2026-12-20): toda atualização entregue incrementa PJ_VERSAO — correção +0.0.1, função nova +0.1.0 — e o resumo da entrega informa a versão nova. -->
+<!-- PJ Controle de Acesso — versão 1.16.0 (2026-12-25). Arquivo para o GitHub: index.html. REGRA DE VERSÃO (Paulo, 2026-12-20): toda atualização entregue incrementa PJ_VERSAO — correção +0.0.1, função nova +0.1.0 — e o resumo da entrega informa a versão nova. -->
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" id="mtc" content="#0b2a5b">
@@ -356,7 +356,7 @@ body,nav,.c,#drw,#lgn .lcard{transition:background-color .25s,color .25s,border-
 </div></div>
 <script>
 /* Versão do sistema: incrementar a cada entrega (correção +0.0.1, função nova +0.1.0) e informar a versão nova no resumo. */
-var PJ_VERSAO="1.15.0";
+var PJ_VERSAO="1.16.0";
 /* ===== Tema dia/noite: claro (dia) / escuro (noite) / automático (segue o celular).
    Preferência em chave própria (pj_tema_v1): não apaga nem altera dados, login ou turno do porteiro. ===== */
 function temaPref(){try{var p=localStorage.getItem("pj_tema_v1");return(p=="light"||p=="dark")?p:"auto"}catch(e){return"auto"}}
@@ -419,10 +419,52 @@ function assUlt(x){return x?(x.assEd||x.ass):null}
 function sigTxt(a,legNome,legT){var t=assTxt(a);if(t)return " · ✍️ "+t;return legNome?" · ✍️ por "+legNome+(legT?" · "+fmt(legT):""):""}
 function soAdmin(){if(isAdmin())return true;toast("Ação permitida só para o administrador","wa");return false}
 function aplicarPerfil(){document.body.classList.toggle("porteiro",!!AU.prof&&!isAdmin());var o=$("lgn");if(o)o.style.display=AU.prof?"none":"flex";if(typeof lgLimpar=="function")lgLimpar(1)}
+/* Nome real da pessoa em todo o sistema: leitura do facial casa com o
+   cadastro pelo ID no facial, documento ou nome — nunca fica "Usuário do
+   facial" quando existe vínculo. Registros antigos são corrigidos. */
+function facialGenerico(n){n=String(n||"").trim();return /^usu[aá]rio(\s+\S+)?$/i.test(n)||/^usu[aá]rio do facial$/i.test(n)}
+function facialPidDeNome(n){var m=/^usu[aá]rio\s+(\S+)$/i.exec(String(n||"").trim());return m&&!/^do$/i.test(m[1])?m[1]:""}
+function facialVinculo(d,pid,doc,nome,ref,excId){
+var pk=facialIdNorm(pid),dc=dig(doc),generico=facialGenerico(nome);
+var casa=function(x,docX){return (pk&&facialIdNorm(x.facialId)==pk)||(dc.length>=5&&dig(docX)==dc)||(!generico&&nome&&dupSame(nome,doc,x.nome,docX))};
+var m=(d.mo||[]).filter(function(x){return (ref&&ref=="mo:"+x.id)||casa(x,x.cpf)})[0];
+if(m)return{nome:m.nome,tipo:"Morador",doc:m.cpf||"",un:m.un,mo:m.id,foto:m.foto||"",facialId:m.facialId||pid||"",ref:"mo:"+m.id};
+var r=(d.rcr||[]).concat(d.prea||[]).filter(function(x){return (ref&&ref=="cad:"+x.id)||casa(x,x.doc)})[0];
+if(r)return{nome:r.nome,tipo:r.tipo||"Visitante",doc:r.doc||"",un:r.un,mo:r.mo||"",foto:r.foto||"",facialId:r.facialId||pid||"",ref:"cad:"+r.id};
+var v=(d.vi||[]).filter(function(x){return x.id!=excId&&!facialGenerico(x.nome)&&casa(x,x.doc)}).sort(function(a,b){return(b.ent||0)-(a.ent||0)})[0];
+if(v)return{nome:v.nome,tipo:v.tipo||"Visitante",doc:v.doc||"",un:v.un,mo:v.mo||"",foto:v.foto||"",facialId:v.facialId||pid||"",ref:v.pessoaRef||""};
+return null}
+function facialCorrigirDb(d){var mudou=0;
+var unNome=function(id){var u=(d.un||[]).filter(function(y){return y.id==id})[0];return u?u.nome:"—"};
+(d.vi||[]).forEach(function(x){
+var pid=x.facialPessoaId||x.facialId||facialPidDeNome(x.nome);
+var v=facialVinculo(d,pid,x.doc,x.nome,x.pessoaRef,x.id);
+if(v&&(facialGenerico(x.nome)||x.origem=="facial"||x.saiOrigem=="facial"||v.tipo=="Morador")){
+if(x.nome!=v.nome||x.tipo!=v.tipo||(v.un&&x.un!=v.un))mudou++;
+x.nome=v.nome;x.tipo=v.tipo;if(v.un)x.un=v.un;if(v.mo)x.mo=v.mo;if(v.doc)x.doc=v.doc;
+if(v.foto&&!x.foto)x.foto=v.foto;if(v.facialId)x.facialId=v.facialId;if(v.ref)x.pessoaRef=v.ref}});
+(d.lg||[]).forEach(function(x){
+if(!/facial/i.test(x.d||"")&&!(x.e&&facialGenerico(x.e.n)))return;
+var nomeAtual=(x.e&&x.e.n)||"";
+var pid=facialPidDeNome(nomeAtual);
+if(!pid){var mm=/usu[aá]rio\s+(\S+)/i.exec(x.d||"");if(mm&&!/^do$/i.test(mm[1]))pid=mm[1]}
+var v=facialVinculo(d,pid,"",nomeAtual,"","");
+if(!v&&x.t){var perto=(d.vi||[]).filter(function(y){return !facialGenerico(y.nome)&&(y.origem=="facial"||y.saiOrigem=="facial")&&(Math.abs((y.ent||0)-x.t)<120000||Math.abs((y.sai||0)-x.t)<120000)}).sort(function(a,b){return Math.abs((a.ent||0)-x.t)-Math.abs((b.ent||0)-x.t)})[0];
+if(perto)v={nome:perto.nome,tipo:perto.tipo||"Visitante",doc:perto.doc||"",un:perto.un,mo:perto.mo||"",foto:perto.foto||"",facialId:perto.facialId||"",ref:perto.pessoaRef||""}}
+if(!v)return;
+var antes=x.d;
+if(x.e){x.e.n=v.nome;x.e.t=v.tipo;x.e.un=v.un;x.e.u=unNome(v.un)}
+if(/^(Entrada|Baixa)$/.test(x.a||"")&&/pelo facial/.test(x.d||"")){
+x.d=v.nome+" → "+unNome(v.un)+" ("+v.tipo+") · "+(/saída pelo facial/.test(x.d)?"saída pelo facial 🙂":"pelo facial 🙂")}
+else{x.d=String(x.d||"").replace(/usu[aá]rio do facial/gi,v.nome).replace(/usu[aá]rio\s+\S+/gi,v.nome);
+x.d=x.d.replace(/\((Visitante|Prestador|Terceirizado|Entregador)( · [^)]*)?\)/,"("+v.tipo+(v.un?" · "+unNome(v.un):"")+")")}
+if(x.d!=antes)mudou++});
+return mudou}
+
 function normDb(o){var d={cfg:{modo:"condominio",nome:"",ret:180,perm:240},un:[],mo:[],vi:[],en:[],lg:[],oc:[],bloq:[],prea:[],chv:[],chh:[],res:[],rec:[],rcr:[],dsp:[],vag:[]};if(!o||typeof o!=="object")return d;d.cfg=Object.assign(d.cfg,(o.cfg&&typeof o.cfg==="object")?o.cfg:{});["un","mo","vi","en","lg","oc","bloq","prea","chv","chh","res","rec","rcr","dsp","vag"].forEach(function(c){d[c]=Array.isArray(o[c])?o[c].filter(function(x){return x&&typeof x==="object"}):[]});if(d.cfg.est)d.cfg.modo=d.cfg.est=="livre"?"empresa":"condominio";d.mo.forEach(function(m){if(m.autoriza!==undefined)m.autoriza=m.autoriza!==false;if(!Array.isArray(m.vei))m.vei=[];m.vei=m.vei.filter(function(v){return v&&typeof v==="object"&&v.placa})});d.un.forEach(function(u){if(u.tipo!="area"&&u.tipo!="unidade")u.tipo=unAreaNome(u.nome)?"area":"unidade";if(u.seg!="condominio"&&u.seg!="empresa")u.seg=segInfer(u)});d.mo.concat(d.vi,d.rcr,d.prea).forEach(function(x){if(x.foto&&!fotoOk(x.foto))x.foto=""});d.rec.forEach(function(x){if(x.seg!="condominio"&&x.seg!="empresa"){var u2=(x.dest&&x.dest!="todos")?d.un.filter(function(y){return y.id==x.dest})[0]:null;x.seg=u2?segDe(u2):(d.cfg.modo=="empresa"?"empresa":"condominio")}});d.lg.forEach(function(x){if(x.seg!="condominio"&&x.seg!="empresa")x.seg=d.cfg.modo=="empresa"?"empresa":"condominio"});d.dsp.forEach(function(x){if(x.seg!="condominio"&&x.seg!="empresa"){var u=d.un.filter(function(y){return y.id==x.un})[0];x.seg=u?segDe(u):"condominio"}if(["alternado","entrada","saida"].indexOf(x.modoFacial)<0)x.modoFacial="alternado"});
 d.vi.forEach(function(x){var dn="";if(x.origem=="facial"){dn=String(x.por||"").replace(/^Facial\s*[—-]?\s*/,"")||"facial";x.por="Facial — "+dn;x.ass={nome:x.por,perfil:"facial",turno:"",login:"",t:x.ent||0}}if(x.saiOrigem=="facial"){dn=String(x.porSai||"").replace(/^Facial\s*[—-]?\s*/,"")||dn||"facial";x.porSai="Facial — "+dn;x.assSai={nome:x.porSai,perfil:"facial",turno:"",login:"",t:x.sai||0}}});
-d.lg.forEach(function(x){if(/pelo facial|Passagem pelo facial|Acesso negado no facial/i.test(x.d||"")){var mm=/\(([^)]+)\)/.exec(x.d||"");x.por="Facial — "+(mm&&!/visitante|morador|prestador|terceirizado|entregador/i.test(mm[1])?mm[1]:"facial");x.perfil="facial";x.turno=""}});
-secStripDb(d);return d}
+d.lg.forEach(function(x){if(/pelo facial|Passagem pelo facial|Acesso negado/i.test(x.d||"")){if(x.perfil=="facial"&&x.por)return;var mm=/\(([^)]+)\)/.exec(x.d||"");x.por="Facial — "+(mm&&!/visitante|morador|prestador|terceirizado|entregador/i.test(mm[1])?mm[1]:"facial");x.perfil="facial";x.turno=""}});
+facialCorrigirDb(d);secStripDb(d);return d}
 try{var s=localStorage.getItem(KEY);if(s){db=normDb(JSON.parse(s));try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e2){}}}catch(e){}
 var $=function(i){return document.getElementById(i)},uid=function(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)};
 var esc=function(x){return String(x==null?"":x).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
@@ -809,7 +851,8 @@ var h='<div class="bxinfo"><div style="display:flex;gap:10px;align-items:center"
 +(x.tipo!="Morador"?'<button type="button" class="b" style="margin-top:10px" onclick="edVi(\''+x.id+'\')">✏️ Editar registro</button>':"");
 if(!x.sai)mbox({t:"wa",title:"Detalhes do registro",html:h,ok:"🔴 Dar baixa / saída",okCls:"r",cancel:"Fechar",onOk:function(){sai(x.id)}});
 else mbox({t:"in",title:"Detalhes do registro",html:h,ok:"Fechar",cancel:false})}
-function hist(){var r=hfl();$("hl").innerHTML='<small class="lg">👆 Toque numa linha para ver os detalhes, o porteiro de serviço e a assinatura.</small>'+tbl(["Nome","Tipo",L().u,"Entrada","Saída",""],r.map(function(x){return "<tr class='cat-"+catCls(x.tipo)+" rowtap' role='button' tabindex='0' title='Toque para ver os detalhes' onclick=\"histCard('"+x.id+"')\" onkeydown=\"if(event.key=='Enter'||event.key==' '){event.preventDefault();histCard('"+x.id+"')}\"><td class='wr'><span class='nmav'>"+avatar(x.nome,x.foto||fotoDe(x.nome,x.doc),28)+"<span><b>"+esc(x.nome)+"</b></span></span></td><td>"+catTag(x.tipo)+"</td><td>"+esc(un(x.un))+"</td><td class='m'>"+fmt(x.ent)+"</td><td class='m'>"+(x.sai?fmt(x.sai):"<span class='tag ok'>No local</span>")+"</td><td class='tapcue' style='font-size:18px'>›</td></tr>"}),"Sem registros.","cols",[32,20,11,16,16,5],0)}
+function histNegados(){var f=(($("hf")||{}).value||"").toLowerCase();var xs=(db.lg||[]).filter(function(x){return (/^Acesso negado pelo facial/.test(x.d||"")||/^Acesso negado no facial/.test(x.d||""))&&(!x.seg||x.seg==segAtual())&&(!f||(x.d||"").toLowerCase().indexOf(f)>-1)}).slice(0,60);if(!xs.length)return"";return '<h4 style="margin:16px 0 6px">⛔ Acessos negados pelo facial</h4>'+tbl(["Quando","Evento","Nome","Tipo",L().u],xs.map(function(x){var e=x.e||{};return "<tr><td class='m'>"+fmt(x.t)+"</td><td class='wr'>⛔ Acesso negado pelo facial</td><td class='wr'><b>"+esc(e.n||x.d)+"</b><small>"+esc(x.d)+"</small></td><td>"+(e.t?catTag(e.t):"—")+"</td><td>"+esc(e.u||"—")+"</td></tr>"}),"","cols",[16,22,34,16,12],0)}
+function hist(){var r=hfl();$("hl").innerHTML='<small class="lg">👆 Toque numa linha para ver os detalhes, o porteiro de serviço e a assinatura.</small>'+tbl(["Nome","Tipo",L().u,"Entrada","Saída",""],r.map(function(x){return "<tr class='cat-"+catCls(x.tipo)+" rowtap' role='button' tabindex='0' title='Toque para ver os detalhes' onclick=\"histCard('"+x.id+"')\" onkeydown=\"if(event.key=='Enter'||event.key==' '){event.preventDefault();histCard('"+x.id+"')}\"><td class='wr'><span class='nmav'>"+avatar(x.nome,x.foto||fotoDe(x.nome,x.doc),28)+"<span><b>"+esc(x.nome)+"</b></span></span></td><td>"+catTag(x.tipo)+"</td><td>"+esc(un(x.un))+"</td><td class='m'>"+fmt(x.ent)+"</td><td class='m'>"+(x.sai?fmt(x.sai):"<span class='tag ok'>No local</span>")+"</td><td class='tapcue' style='font-size:18px'>›</td></tr>"}),"Sem registros.","cols",[32,20,11,16,16,5],0)+histNegados()}
 function perr(msg,fid){var o=$("perr");if(o){o.style.display="block";o.innerHTML="⚠️ "+esc(msg);try{o.scrollIntoView({block:"nearest"})}catch(x){}}toast(msg,"wa");if(fid&&$(fid))$(fid).focus();return false}
 function entra(){var n=$("pn").value.trim(),d=$("pd").value.trim(),u=$("pu").value,m=$("pm").value;var _b=bloqHit(n,d);if(_b){bloqCheck();log("Bloqueio","Tentativa bloqueada: "+n);return toast("⚠️ Pessoa bloqueada — entrada proibida"+(_b.motivo?": "+_b.motivo:""),"er")}
 if(!n)return perr("Informe o nome completo.","pn");
@@ -1283,6 +1326,7 @@ if(x.cancelada)ev.push({t:x.cancelada,cat:"pre",tp:x.tipo||"Visitante",un:x.un,i
 db.oc.forEach(function(o){ev.push({t:o.t,cat:"oc",un:o.un,ic:"⚠️",ti:"Ocorrência"+(o.tp?" · "+o.tp:"")+" · "+o.g,de:(o.un?un(o.un)+" · ":"")+o.d+sigTxt(assUlt(o)),por:porNome(assUlt(o)),ass:assUlt(o)})});
 (db.bloq||[]).forEach(function(b){if(b.t)ev.push({t:b.t,cat:"bloq",ic:"⛔",ti:"Pessoa bloqueada · "+b.nome,de:(b.motivo||"")+sigTxt(b.ass),por:porNome(b.ass),ass:b.ass})});
 db.lg.forEach(function(x){if(x.a=="Bloqueio"&&/^Tentativa bloqueada/.test(x.d||""))ev.push({t:x.t,cat:"bloq",ic:"⛔",ti:x.d,de:"Entrada impedida na portaria"+(x.por?" · ✍️ por "+porTxt(x.por,x.perfil,x.turno):""),por:porNome(null,x.por,x.perfil,x.turno),leg:x.por,legP:x.perfil,legTurno:x.turno,legT:x.t})});
+db.lg.forEach(function(x){if(/^Acesso negado pelo facial/.test(x.d||"")||/^Acesso negado no facial/.test(x.d||"")){var e=x.e||{};ev.push({t:x.t,cat:"negado",tp:e.t||"",un:e.un||"",ic:"⛔",ti:"Acesso negado pelo facial · "+(e.n||x.d),de:x.d+(x.por?" · ✍️ por "+porTxt(x.por,x.perfil,x.turno):""),por:porNome(null,x.por,x.perfil,x.turno),leg:x.por,legP:x.perfil,legTurno:x.turno,legT:x.t,q:(e.n||"")+" "+(e.t||"")+" negado facial"})}});
 (db.chh||[]).forEach(function(x){ev.push({t:x.t,cat:"chave",ic:"🔑",ti:"Chave "+x.acao+" · "+x.chNome,de:(x.moNome||"")+sigTxt(x.ass),por:porNome(x.ass),ass:x.ass})});
 (db.res||[]).forEach(function(x){if(x.t)ev.push({t:x.t,cat:"res",un:x.un,ic:"📅",ti:"Reserva · "+x.area,de:un(x.un)+" · "+x.data.split("-").reverse().join("/")+" "+x.ini+"–"+x.fim+" · "+mo(x.mo)+sigTxt(assUlt(x)),por:porNome(assUlt(x)),ass:assUlt(x)});if(x.canc)ev.push({t:x.canc,cat:"res",un:x.un,ic:"✖️",ti:"Reserva cancelada · "+x.area,de:un(x.un)+" · "+x.data.split("-").reverse().join("/")+" "+x.ini+"–"+x.fim+sigTxt(x.assCanc),por:porNome(x.assCanc),ass:x.assCanc})});(db.rec||[]).forEach(function(x){if(x.t&&recSegOk(x))ev.push({t:x.t,cat:"rec",un:x.dest&&x.dest!="todos"?x.dest:"",ic:"📌",ti:"Recado · "+x.tit,de:(x.dest=="todos"?"Para todos":un(x.dest))+(x.val?" · válido até "+x.val.split("-").reverse().join("/"):"")+sigTxt(assUlt(x)),por:porNome(assUlt(x)),ass:assUlt(x)})});return ev.filter(function(e){return e.t&&(!e.un||segUnId(e.un))}).sort(function(a,b){return b.t-a.t})}
 function monCounters(){var no=db.vi.filter(function(x){return !x.sai&&segUnId(x.un)}),c=function(t){return no.filter(function(x){return x.tipo==t}).length};
@@ -1321,7 +1365,7 @@ if(showOpen)h+='<h4 class="montl">Linha do tempo</h4><small class="lg">👆 Toqu
 if(!ev.length)return h+'<div class="em">Nenhum evento neste filtro.</div>';
 return h+tbl(["Quando","Evento","Nome","Tipo",L().u,""],ev.map(function(e,i){var pp=String(e.ti).split(" · "),evn=pp[0],nm=pp.slice(1).join(" · ");
 return "<tr class='"+(e.tp?"cat-"+catCls(e.tp)+" ":"")+"rowtap' role='button' tabindex='0' title='Toque para ver os detalhes' onclick=\"monCard("+i+")\" onkeydown=\"if(event.key=='Enter'||event.key==' '){event.preventDefault();monCard("+i+")}\"><td class='m'>"+fmt(e.t)+"<small>há "+fd(Date.now()-e.t)+"</small></td><td class='wr'>"+e.ic+" "+esc(evn)+"</td><td class='wr'>"+(nm?"<b>"+esc(nm)+"</b>":"—")+"</td><td>"+(e.tp?catTag(e.tp):"—")+"</td><td>"+(e.un?esc(un(e.un)):"—")+"</td><td class='tapcue' style='font-size:18px'>›</td></tr>"}),"","cols",[16,17,30,20,11,6],0)}
-function monHtml(){var F=[["","Tudo"],["local","No local agora"],["entrada","Entradas"],["saida","Saídas"],["enc","Encomendas"],["pre","Pré-autorizações"],["chave","Chaves"],["oc","Ocorrências"],["res","Reservas"],["rec","Recados"],["bloq","Bloqueios"]];
+function monHtml(){var F=[["","Tudo"],["local","No local agora"],["entrada","Entradas"],["saida","Saídas"],["negado","⛔ Negados"],["enc","Encomendas"],["pre","Pré-autorizações"],["chave","Chaves"],["oc","Ocorrências"],["res","Reservas"],["rec","Recados"],["bloq","Bloqueios"]];
 return '<div id="monc">'+monCounters()+'</div><div class="c"><h3>Monitoramento ao vivo</h3>'+catLegend()+'<input id="monq" type="search" placeholder="Buscar por nome, '+L().u.toLowerCase()+', placa…" value="'+esc(MONQ)+'" oninput="MONQ=this.value;monTick()" autocomplete="off"><div class="monf">'+F.map(function(f){return '<button type="button" class="'+(MONF==f[0]?"on":"")+'" onclick="MONF=\''+f[0]+'\';render()">'+f[1]+'</button>'}).join("")+'</div><div id="monl">'+monList()+'</div></div>'}
 function monTick(){var c=$("monc"),l=$("monl"),y=window.scrollY;if(c)c.innerHTML=monCounters();if(l)l.innerHTML=monList();if(Math.abs(window.scrollY-y)>2)window.scrollTo(0,y)}
 
@@ -1632,7 +1676,7 @@ return facialSyncCard("facres-dsp")+'<button class="b" style="margin:0 0 14px" o
 +'<input id="dspq" type="search" placeholder="Buscar por nome, tipo ou local…" value="'+esc(DSPQ)+'" oninput="DSPQ=this.value;dspList()" autocomplete="off">'
 +'<div class="monf">'+F.map(function(f){return '<button type="button" class="'+(DSPF==f[0]?"on":"")+'" onclick="DSPF=\''+f[0]+'\';render()">'+f[1]+'</button>'}).join("")+'</div>'
 +'<div id="dspl">'+tbl(["Dispositivo","Tipo","Local",l.u,"Status","Assinatura","Ações"],xs.map(row),'Nenhum dispositivo neste filtro. Cadastre facial, biometria, RFID/cartão, cancela, catraca, leitor, impressora…',"cols",[24,16,20,14,14,14,16])+'</div>'
-+'<button type="button" class="b g" onclick="facialEvBuscar(1)">🙂 Buscar eventos do facial</button><p class="lg" id="dspres"></p>'
++'<button type="button" class="b g" onclick="facialEvBuscar(1)">🙂 Buscar eventos do facial</button> <button type="button" class="b o" onclick="facialRelogio(1)">🕐 Sincronizar horário do facial</button><p class="lg" id="dspres"></p>'
 +'<p class="lg">Cadastro e gestão dos equipamentos do local ('+(l.emp?"empresa":"condomínio")+'). A leitura por foto (facial) vai rodar no <b>servidor local do condomínio</b>, não na nuvem: a foto cadastrada do morador é enviada ao servidor local, ele compara com o rosto no equipamento e o sistema registra a entrada. Cadastre aqui o equipamento (IP e usuário; a senha fica só neste aparelho) e o servidor em Configuração → Servidor local de reconhecimento. No cadastro de cada pessoa, informe o <b>ID no facial</b> para a leitura cair no perfil certo; aqui no equipamento escolha o modo <b>Alternado</b> (entrada/saída), <b>Somente entrada</b> ou <b>Somente saída</b>.</p></div>'}
 function dspList(){var o=$("dspl");if(!o)return;var keep=DSPQ;var h=dspHtml();var m=/<div id="dspl">([\s\S]*?)<\/div><p class="lg">/.exec(h);o.innerHTML=m?m[1]:h;DSPQ=keep}
 function fdsp(id){if(!soAdmin())return;var l=L(),x=id?(db.dsp||[]).filter(function(y){return y.id==id})[0]:null;window._dspId=x?x.id:null;
@@ -1708,7 +1752,7 @@ var m=segMos().filter(function(x){return casaId(x)||pid&&("mo-"+x.id==pid||x.id=
 if(m)return{tipo:"Morador",nome:m.nome,doc:m.cpf||"",un:m.un,mo:m.id,foto:m.foto||"",facialId:m.facialId||pid,ref:"mo:"+m.id};
 var r=(db.rcr||[]).concat(db.prea||[]).filter(function(x){return segUnId(x.un)&&(casaId(x)||pid&&x.id==pid||doc.length>=5&&dig(x.doc)==doc||!generico&&nome&&dupSame(nome,ev.documento,x.nome,x.doc))})[0];
 if(r)return{tipo:r.tipo||"Visitante",nome:r.nome,doc:r.doc||"",un:r.un,mo:r.mo||"",foto:r.foto||"",facialId:r.facialId||pid,ref:"cad:"+r.id};
-var v=(db.vi||[]).filter(function(x){return segUnId(x.un)&&(casaId(x)||doc.length>=5&&dig(x.doc)==doc||!generico&&nome&&dupSame(nome,ev.documento,x.nome,x.doc))}).sort(function(a,b){return(b.ent||0)-(a.ent||0)})[0];
+var v=(db.vi||[]).filter(function(x){return segUnId(x.un)&&!facialGenerico(x.nome)&&(casaId(x)||doc.length>=5&&dig(x.doc)==doc||!generico&&nome&&dupSame(nome,ev.documento,x.nome,x.doc))}).sort(function(a,b){return(b.ent||0)-(a.ent||0)})[0];
 if(v)return{tipo:v.tipo||"Visitante",nome:v.nome,doc:v.doc||"",un:v.un,mo:v.mo||"",foto:v.foto||"",facialId:v.facialId||pid,ref:v.pessoaRef||""};
 return{tipo:"Visitante",nome:generico||!nome?("Usuário "+(pid||"do facial")):nome,doc:ev.documento||"",un:"",mo:"",foto:"",facialId:pid,ref:""}}
 function logFacial(a,d,e,t,devNome){db.lg.unshift({id:uid(),t:t||Date.now(),a:a,d:d,e:e,seg:segAtual(),por:"Facial — "+devNome,perfil:"facial",turno:""})}
@@ -1725,8 +1769,9 @@ var aberto=db.vi.filter(function(x){if(x.sai||!segUnId(x.un))return false;
  if(pk&&x.origem=="facial"&&gm&&facialIdNorm(gm[1])==pk)return true;
  return dupSame(pes.nome,pes.doc,x.nome,x.doc)})[0];
 db.cfg.facialEvChaves.push(chave);if(db.cfg.facialEvChaves.length>600)db.cfg.facialEvChaves=db.cfg.facialEvChaves.slice(-600);
-var evInfo={n:pes.nome,t:pes.tipo,u:un(pes.un)};
-if(ev.tipo=="negado"){logFacial("Facial","Acesso negado no facial: "+pes.nome+" ("+ap.nome+")",evInfo,t,ap.nome);return 1}
+var evInfo={n:pes.nome,t:pes.tipo,u:un(pes.un),un:pes.un};
+var negado=ev.tipo=="negado"||(ev.erro_codigo!=null&&String(ev.erro_codigo)!==""&&String(ev.erro_codigo)!=="0")||/negad|denied|fail/i.test(String(ev.status_bruto||""));
+if(negado){logFacial("Facial","Acesso negado pelo facial: "+pes.nome+" ("+pes.tipo+(pes.un?" · "+un(pes.un):"")+") em "+ap.nome+(ev.motivo?" — "+ev.motivo:(ev.erro_codigo?" — código de erro "+ev.erro_codigo:"")),evInfo,t,ap.nome);return 1}
 var direcao=ap.modo=="entrada"?"entrada":ap.modo=="saida"?"saida":(aberto?"saida":"entrada");
 if(direcao=="saida"){
  if(aberto){aberto.sai=t;aberto.saiOrigem="facial";aberto.facialChaveSai=chave;aberto.assSai=ass;aberto.porSai=ass.nome;
@@ -1734,6 +1779,7 @@ if(direcao=="saida"){
  else db.vi.unshift({id:uid(),nome:pes.nome,doc:pes.doc,tipo:pes.tipo,un:pes.un,mo:pes.mo,ent:t,sai:t,origem:"facial",saiOrigem:"facial",facialChave:chave,facialPessoaId:pid,facialId:pes.facialId,pessoaRef:pes.ref,facialSoSaida:1,foto:pes.foto,ass:ass,assSai:ass,por:ass.nome,porSai:ass.nome});
  logFacial("Baixa",pes.nome+" → "+un(pes.un)+" ("+pes.tipo+") · saída pelo facial 🙂",evInfo,t,ap.nome);return 1}
 if(aberto){aberto.facialEm=t;aberto.facialChave=aberto.facialChave||chave;
+ if(pes.ref){aberto.nome=pes.nome;aberto.doc=pes.doc||aberto.doc;aberto.tipo=pes.tipo;aberto.un=pes.un;aberto.mo=pes.mo;aberto.pessoaRef=pes.ref;aberto.facialId=pes.facialId||aberto.facialId;if(pes.foto)aberto.foto=pes.foto}
  logFacial("Facial","Passagem pelo facial: "+pes.nome+" ("+ap.nome+") — já estava no local",evInfo,t,ap.nome);return 1}
 db.vi.unshift({id:uid(),nome:pes.nome,doc:pes.doc,tipo:pes.tipo,un:pes.un,mo:pes.mo,ent:t,sai:0,origem:"facial",facialChave:chave,facialPessoaId:pid,facialId:pes.facialId,pessoaRef:pes.ref,foto:pes.foto,ass:ass,por:ass.nome});
 logFacial("Entrada",pes.nome+" → "+un(pes.un)+" ("+pes.tipo+") · pelo facial 🙂",evInfo,t,ap.nome);return 1}
@@ -1747,19 +1793,40 @@ fetch("http://"+v.host+":"+v.porta+"/buscar-eventos",{method:"POST",headers:{"Co
 body:JSON.stringify({desde:desde,manual:!!manual,dispositivos:facialEvDispositivos()}),signal:ctl?ctl.signal:undefined})
 .then(function(resp){return resp.json().catch(function(){return{}}).then(function(j){clearTimeout(tm);FACEV_BUSCANDO=0;
 if(!resp.ok||j.ok===false)throw new Error(j.erro||("servidor respondeu "+resp.status));
-var novos=0,maior=desde;(j.eventos||[]).forEach(function(ev){if(ev.recebido_em&&ev.recebido_em>maior)maior=ev.recebido_em;novos+=facialEvAplicar(ev)});
+var novos=0,maior=desde;(j.eventos||[]).forEach(function(ev){if(ev.recebido_em&&ev.recebido_em>maior)maior=ev.recebido_em;novos+=facialEvAplicar(ev)});if(facialCorrigirDb(db)&&!novos){save();if(vv()=="mon")monTick();else if(vv()=="hist"&&$("hl"))hist();else if(vv()=="painel")render()}
 if(maior&&maior!=desde)db.cfg.facialEvDesde=maior;
 if(novos){save();toast("🙂 "+novos+" evento(s) do facial registrado(s) — veja no Monitoramento","ok");
  if(vv()=="mon")monTick();else if(vv()=="hist"&&$("hl"))hist();else if(vv()=="painel")render()}
 else if(maior!=desde)save();
-if(manual&&j.consulta_ok===undefined){facialEvStatus("🟡 O servidor local respondeu, mas é a versão antiga — atualize o servidor.py (v1.4.0) no computador da portaria para diagnosticar a consulta ao facial.")}
+if(manual&&j.consulta_ok===undefined){facialEvStatus("🟡 O servidor local respondeu, mas é a versão antiga — atualize o servidor.py (v1.5.0) no computador da portaria para diagnosticar a consulta ao facial.")}
 else if(j.consulta_ok===false){var mot=(j.mensagem||"consulta ao equipamento falhou");var tt=(j.tentativas||[]);facialEvStatus("🔴 "+mot.replace(/^🔴\s*/,"")+" Busca às "+fmt(Date.now())+(novos?" · "+novos+" evento(s) guardado(s) aplicado(s)":"")+(tt.length?" · "+tt.length+" rota(s) tentada(s), detalhe na janela preta do servidor.":""))}
 else facialEvStatus("🟢 Eventos do facial: consulta ao equipamento respondeu às "+fmt(Date.now())+(novos?" · "+novos+" novo(s) registrado(s)":" · nenhum evento novo no período")+".")})})
 .catch(function(e){clearTimeout(tm);FACEV_BUSCANDO=0;
-facialEvStatus("🔴 Não consegui buscar eventos do facial: "+(e&&e.message?e.message:"servidor local não respondeu")+" — confira o programa aberto no computador da portaria, a mesma rede, o token e se o servidor.py está atualizado (v1.4.0).")})}
+facialEvStatus("🔴 Não consegui buscar eventos do facial: "+(e&&e.message?e.message:"servidor local não respondeu")+" — confira o programa aberto no computador da portaria, a mesma rede, o token e se o servidor.py está atualizado (v1.5.0).")})}
 function vv(){return typeof v!="undefined"?v:""}
 setInterval(function(){if(facialSrv()&&secGetToken())facialEvBuscar(0)},20000);
 setTimeout(function(){if(facialSrv()&&secGetToken())facialEvBuscar(0)},4000);
+/* Relogio do facial: botao em Dispositivos + automatico a cada 10 min
+   (o servidor tenta de novo em 1 min quando falha). */
+var FACREL=0;
+function facialRelogio(manual){var v=facialSrv();var r=$("dspres");
+if(!v){if(manual&&r)r.textContent="🔴 Servidor local não cadastrado — salve em Configuração → Servidor local de reconhecimento.";return}
+var devs=facialEvDispositivos();
+if(!devs.length){if(manual&&r)r.textContent="🔴 Nenhum facial com IP cadastrado em Dispositivos para sincronizar o horário.";return}
+if(FACREL)return;FACREL=1;
+if(manual&&r)r.textContent="Sincronizando o horário do facial com o computador da portaria …";
+var ctl=("AbortController" in window)?new AbortController():null,tm=setTimeout(function(){if(ctl)ctl.abort()},60000);
+fetch("http://"+v.host+":"+v.porta+"/sincronizar-horario",{method:"POST",headers:{"Content-Type":"application/json","X-Token":secGetToken()},
+body:JSON.stringify({forcar:!!manual,dispositivos:devs}),signal:ctl?ctl.signal:undefined})
+.then(function(resp){return resp.json().catch(function(){return{}}).then(function(j){clearTimeout(tm);FACREL=0;
+var m=j.mensagem||(j.ok?"🟢 Horário do facial sincronizado.":"🔴 Horário do facial não sincronizado — atualize o servidor.py (v1.5.0) no computador da portaria.");
+window._facrelst=m;var o=$("dspres");if(o)o.textContent=m;
+if(manual){toast(m,j.ok?"ok":"er");log("Facial",m.replace(/^[🟢🔴]\s*/,""))}})})
+.catch(function(e){clearTimeout(tm);FACREL=0;
+var m="🔴 Não consegui sincronizar o horário do facial: servidor local não respondeu em "+v.host+":"+v.porta+" — confira o programa aberto no computador da portaria, a mesma rede, o token e o servidor.py atualizado (v1.5.0). A tentativa automática continua.";
+window._facrelst=m;var o=$("dspres");if(o)o.textContent=m;if(manual)toast(m,"er")})}
+setInterval(function(){if(facialSrv()&&secGetToken())facialRelogio(0)},600000);
+setTimeout(function(){if(facialSrv()&&secGetToken())facialRelogio(0)},30000);
 
 /* ===== Sincronizar cadastros+foto com o facial (via servidor local) ===== */
 var FACSYNC=0;
@@ -1779,11 +1846,13 @@ out.push(facialItem("vi",x,x.tipo||"Visitante"))});
 return out}
 function facialSrv(){var v=db.cfg.srv||{};return v.host?{host:v.host,porta:v.porta||"8765"}:null}
 function facialSyncUm(p){var v=facialSrv();if(!v)return Promise.reject(new Error("servidor local não cadastrado (Configuração → Servidor local de reconhecimento)"));
-var ctl=("AbortController" in window)?new AbortController():null,tm=setTimeout(function(){if(ctl)ctl.abort()},20000);
+var ctl=("AbortController" in window)?new AbortController():null,tm=setTimeout(function(){if(ctl)ctl.abort()},60000);
 return fetch("http://"+v.host+":"+v.porta+"/cadastro",{method:"POST",headers:{"Content-Type":"application/json","X-Token":secGetToken()},
-body:JSON.stringify({id:p.col+"-"+p.id,facial_id:p.facialId||"",nome:p.nome,tipo:p.tipo,documento:p.doc,unidade:p.unidade,foto:p.foto}),signal:ctl?ctl.signal:undefined})
+body:JSON.stringify({id:p.col+"-"+p.id,facial_id:p.facialId||"",nome:p.nome,tipo:p.tipo,documento:p.doc,unidade:p.unidade,foto:p.foto,dispositivos:facialEvDispositivos()}),signal:ctl?ctl.signal:undefined})
 .then(function(resp){return resp.json().catch(function(){return{}}).then(function(j){clearTimeout(tm);
-if(!resp.ok||j.ok===false)throw new Error(j.erro||("servidor respondeu "+resp.status));return j})})
+if(!resp.ok)throw new Error(j.erro||j.mensagem||("servidor respondeu "+resp.status+" — atualize o servidor.py (v1.5.0) no computador da portaria"));
+if(j.ok===false)throw new Error((j.mensagem||j.erro||"não gravado no equipamento").replace(/^🔴\s*/,""));
+return j})})
 .catch(function(e){clearTimeout(tm);
 if(e&&e.message&&!/fetch|abort|network/i.test(e.message))throw e;
 throw new Error("servidor local não respondeu em "+v.host+":"+v.porta+" — confira o programa aberto no computador da portaria, a mesma rede e o token")})}
@@ -1793,14 +1862,14 @@ var ctl=("AbortController" in window)?new AbortController():null,tm=setTimeout(f
 return fetch("http://"+v.host+":"+v.porta+"/remover-facial",{method:"POST",headers:{"Content-Type":"application/json","X-Token":secGetToken()},
 body:JSON.stringify({id:p.col+"-"+p.id,nome:p.nome,tipo:p.tipo,documento:p.doc,facial_id:p.facialId||"",dispositivos:facialEvDispositivos()}),signal:ctl?ctl.signal:undefined})
 .then(function(resp){return resp.json().catch(function(){return{}}).then(function(j){clearTimeout(tm);
-if(!resp.ok)throw new Error(j.erro||j.mensagem||("servidor respondeu "+resp.status+" — atualize o servidor.py (v1.4.0) no computador da portaria"));
+if(!resp.ok)throw new Error(j.erro||j.mensagem||("servidor respondeu "+resp.status+" — atualize o servidor.py (v1.5.0) no computador da portaria"));
 if(j.ok===false)throw new Error((j.mensagem||j.erro||"remoção do equipamento não confirmada").replace(/^🔴\s*/,""));
 return j})})
 .catch(function(e){clearTimeout(tm);
 if(e&&e.message&&!/fetch|abort|network/i.test(e.message))throw e;
-throw new Error("servidor local não respondeu em "+v.host+":"+v.porta+" — confira o programa aberto no computador da portaria, a mesma rede, o token e se o servidor.py está atualizado (v1.4.0); a remoção NÃO foi sincronizada")})}
+throw new Error("servidor local não respondeu em "+v.host+":"+v.porta+" — confira o programa aberto no computador da portaria, a mesma rede, o token e se o servidor.py está atualizado (v1.5.0); a remoção NÃO foi sincronizada")})}
 /* Remoção automática: foto removida ou desmarcado => sai do facial. */
-function facialRemoverAuto(col,rec){if(!rec||!temFacial())return;
+function facialRemoverAuto(col,rec){facialCorrigirDb(db);if(!rec||!temFacial())return;
 if(rec.foto&&rec.fotoFacial!==false){if(rec.fotoRemovida){rec.fotoRemovida=0;save()}return} if(!rec.foto)rec.fotoRemovida=1;
 var tipo=col=="mo"?L().m:col=="rcr"?(rec.tipo||"Visitante")+" recorrente":col=="prea"?(rec.tipo||"Visitante")+" pré-autorizado":(rec.tipo||"Visitante");
 var p=facialItem(col,rec,tipo);
@@ -1810,15 +1879,15 @@ log("Facial","Removido do facial: "+rec.nome);
 toast(j.mensagem||("🟢 "+rec.nome+" removido do facial — não será mais lido."),"ok")})
 .catch(function(e){log("Facial","Falha ao remover do facial: "+rec.nome+" — "+e.message);
 toast("🔴 "+e.message,"er")})}
-function facialSyncPessoa(col,id){var x=(db[col]||[]).filter(function(y){return y.id==id})[0];if(!x)return;
+function facialSyncPessoa(col,id){facialCorrigirDb(db);var x=(db[col]||[]).filter(function(y){return y.id==id})[0];if(!x)return;
 var tipo=col=="mo"?L().m:col=="rcr"?(x.tipo||"Visitante")+" recorrente":col=="prea"?(x.tipo||"Visitante")+" pré-autorizado":(x.tipo||"Visitante");
 var p=facialItem(col,x,tipo),r=$("facres-pessoa");
 if(!p.foto||!p.marcado){if(r)r.textContent="Removendo "+x.nome+" do facial (sem foto/desmarcado)…";
 facialRemoverUm(p).then(function(j){x.facialSyncEm=Date.now();x.facialRemovidoEm=Date.now();save();var m1=j.mensagem||("🟢 "+x.nome+" removido do facial.");if(r)r.textContent=m1;toast(m1,"ok")})
 .catch(function(e){var m2="🔴 "+e.message;if(r)r.textContent=m2;toast(m2,"er")});return}
 if(r)r.textContent="Sincronizando "+x.nome+" com o facial (servidor local) …";
-facialSyncUm(p).then(function(){x.facialSyncEm=Date.now();db.cfg.facialSyncEm=x.facialSyncEm;save();
-var m1="🟢 "+x.nome+" enviado ao servidor local do facial.";if(r)r.textContent=m1;toast(m1,"ok")})
+facialSyncUm(p).then(function(j){x.facialSyncEm=Date.now();db.cfg.facialSyncEm=x.facialSyncEm;save();
+var m1=(j&&j.mensagem)||("🟢 "+x.nome+" sincronizado com o facial.");if(r)r.textContent=m1;toast(m1,"ok")})
 .catch(function(e){var m2="🔴 "+x.nome+": "+e.message;if(r)r.textContent=m2;toast(m2,"er")})}
 function facialSyncGeral(resId){var r=$(resId);if(FACSYNC)return toast("Sincronização com o facial já em andamento","wa");
 var todos=facialPessoas(),enviar=todos.filter(function(p){return p.marcado&&p.foto});
@@ -1833,7 +1902,7 @@ log("Facial","Sincronização com o facial: "+ok+" ok, "+erros.length+" erro(s)"
 if(r)r.innerHTML="<b>Sincronização concluída: "+ok+" 🟢 · "+erros.length+" 🔴</b>"+(remover.length?"<br>🗑️ "+remover.length+" pessoa(s) sem foto/desmarcada(s) foram removidas do facial.":"")+"<br>"+linhas.join("<br>");
 toast("Facial: "+ok+" ok"+(erros.length?", "+erros.length+" erro(s)":""),erros.length?"wa":"ok");return}
 var p=lista[i];if(r)r.innerHTML="Sincronizando com o facial… "+(i+1)+" de "+lista.length+" — "+esc(p.nome)+"<br>"+linhas.join("<br>");
-(p.acao=="remover"?facialRemoverUm(p):facialSyncUm(p)).then(function(j){ok++;p.ref.facialSyncEm=Date.now();if(p.acao=="remover")p.ref.facialRemovidoEm=Date.now();linhas.push("🟢 "+esc(p.nome)+" ("+esc(p.tipo)+")"+(p.acao=="remover"?" — removido do facial":""))})
+(p.acao=="remover"?facialRemoverUm(p):facialSyncUm(p)).then(function(j){ok++;p.ref.facialSyncEm=Date.now();if(p.acao=="remover")p.ref.facialRemovidoEm=Date.now();linhas.push(j&&j.mensagem?esc(j.mensagem):("🟢 "+esc(p.nome)+" ("+esc(p.tipo)+")"+(p.acao=="remover"?" — removido do facial":"")))})
 .catch(function(e){erros.push(p.nome);linhas.push("🔴 "+esc(p.nome)+" ("+esc(p.tipo)+") — "+esc(e.message))})
 .then(function(){i++;passo()})};
 passo()}
