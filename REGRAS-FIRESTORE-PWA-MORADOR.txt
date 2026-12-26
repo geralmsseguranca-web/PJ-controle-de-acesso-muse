@@ -1,5 +1,5 @@
 PJ CONTROLE DE ACESSO — LOGIN SIMPLES, FIRESTORE E GITHUB
-Atualizado em 25/12/2026 (v1.27.0: PWA do morador — perfil Morador
+Atualizado em 26/12/2026 (v1.29.0: tela do morador profissional e sem alerta de administrador — regras SEM mudança em relação à v1.27.0; quem já republicou as regras da v1.27.0 NÃO precisa republicar. v1.27.0: PWA do morador — perfil Morador
 vinculado à unidade, leitura só de encomendas/recados/reservas/
 moradores da unidade dele e assinatura push em pushsubs; REPUBLIQUE
 as regras junto com o index v1.27.0, senão o Firebase nega criar
