@@ -1,0 +1,294 @@
+PJ CONTROLE DE ACESSO — LOGIN SIMPLES, FIRESTORE E GITHUB
+Atualizado em 25/12/2026 (v1.27.0: PWA do morador — perfil Morador
+vinculado à unidade, leitura só de encomendas/recados/reservas/
+moradores da unidade dele e assinatura push em pushsubs; REPUBLIQUE
+as regras junto com o index v1.27.0, senão o Firebase nega criar
+o perfil Morador). Antes, 21/12/2026 (v1.2.0: áreas comuns como tipo próprio
+na aba Unidades — porteiro cadastra/edita área comum igual unidade;
+a regra da unidade passou a liberar também o campo 'tipo' para o
+porteiro, então REPUBLIQUE as regras junto com o index v1.2.0).
+Antes: login simples + regras endurecidas + porteiro cadastra e
+EDITA morador/colaborador, unidade/setor, listas da Configuração
+e cadastro de chaves.
+Projeto Firebase do app: pj-controle-de-acesso-muse
+
+COMO FICOU
+- Administrador entra com e-mail + senha. Porteiro entra só com
+  USUÁRIO (login simples, ex.: pedro) + senha — sem e-mail.
+- Assinatura: consta o nome do usuário logado junto do turno
+  (ex.: "por Carlos — Porteiro Diurno"). Se o nome cadastrado for
+  só o rótulo do turno ("Porteiro Diurno/Noturno"), o nome sai
+  automaticamente do login (carlos → Carlos; carlos.silva →
+  Carlos Silva) — não precisa recadastrar nem editar nada. Nome
+  real cadastrado, quando existe, prevalece sobre o login.
+- Perfis: Administrador (tudo) e Porteiro (operação do dia a dia).
+  O porteiro tem acesso e EDIÇÃO a: aba Unidades/Setores (ver,
+  cadastrar, editar e "Ver moradores"), aba Moradores/Colaboradores
+  (cadastrar e editar) e Configuração → Listas e cadastros (empresas,
+  origens, transportes, descrições, parentesco, tipos de ocorrência,
+  áreas e cadastro de chaves), adicionando e editando pelo botão "＋".
+  Continuam só do administrador: EXCLUIR qualquer cadastro/unidade/
+  morador/item de lista/chave, Usuários, backup/restaurar/apagar tudo,
+  a configuração geral (nome do local, modo, estrutura, retenção,
+  permanência e segmento da unidade) e resolver pessoas duplicadas
+  (a resolução arquiva/apaga o cadastro repetido).
+- Primeiro acesso: "Criar conta do administrador". Depois disso o
+  cadastro público fecha; novos usuários só o administrador cria em
+  Menu ☰ → Usuários.
+- Porteiro já criado antes do login simples (com e-mail): em
+  Menu ☰ → Usuários, tocar em "Definir login", escolher o usuário e uma
+  nova senha inicial, e passar usuário + senha pra ele. O perfil e o
+  histórico são mantidos; o acesso antigo por e-mail deixa de funcionar.
+- A tela de entrar sempre abre limpa (usuário e senha apagados ao sair,
+  ao entrar e ao voltar pra tela). Se o navegador oferecer preencher
+  sozinho, é o gerenciador de senhas do aparelho — recusar/desativar
+  nele se não quiser.
+- Sem internet, quem já entrou no aparelho abre com a sessão salva e
+  sincroniza quando a conexão voltar.
+- A configuração do Firebase dentro do index.html é normal em app web e
+  não é senha. A proteção real é LOGIN + REGRAS abaixo.
+
+ORDEM CERTA (importante — seguir só esta ordem)
+1. Subir o index.html NOVO no GitHub.
+2. Publicar as regras novas abaixo no Firebase Console.
+   (As regras novas só AMPLIAM o que o porteiro pode fazer em relação
+   às anteriores, então publicar antes de testar não quebra o app
+   antigo em cache. O contrário quebra o teste: editar morador,
+   unidade ou lista como porteiro ANTES de publicar as regras novas
+   é negado pelas regras anteriores e a edição volta atrás.)
+3. Abrir o app como administrador e conferir que sincroniza. No
+   aparelho do porteiro, fechar e reabrir (ou atualizar a página)
+   para garantir que ele pegou o index novo, não o antigo em cache.
+4. Testar como porteiro: registrar entrada/saída fictícia, entregar
+   encomenda fictícia, retirar/devolver chave, cadastrar e EDITAR um
+   morador fictício, editar uma unidade e adicionar/editar um item
+   de lista na Configuração; voltar como administrador e conferir
+   que sincronizou. Unidades e Configuração (listas) aparecem para o
+   porteiro; Usuários, backup e botões de excluir, não.
+
+QUEM JÁ PUBLICOU AS REGRAS ANTERIORES
+- É só substituir o texto inteiro das regras pelas de baixo e tocar em
+  Publicar. Ninguém perde acesso: administrador e porteiros já criados
+  continuam entrando igual (porteiro com o usuário simples, se já
+  definido; senão, "Definir login" como acima).
+- O que muda: antes, qualquer usuário ativo podia, pelas regras,
+  alterar/apagar qualquer coleção e a configuração (mesmo sem botão na
+  tela). Agora o porteiro só cria/atualiza a operação do dia a dia
+  (entradas, encomendas, ocorrências, pré-autorizações, reservas,
+  recados, recorrentes, bloqueio novo, retirada/devolução de chave e
+  listas como origem/transporte/marca de veículo). NOVO: o porteiro
+  também cria e EDITA morador/colaborador e unidade/setor (sem trocar
+  o segmento), edita as listas da Configuração e cadastra/edita
+  chaves. NOVO (assinatura): toda ação grava quem fez (nome, perfil e
+  data/hora); as regras liberam o campo da assinatura (assEd) na
+  vaga e na unidade para o porteiro, sem abrir nenhum outro campo.
+  NOVO (veículos do morador): os veículos ficam dentro do
+  cadastro do morador (sem coleção nova); ao vincular o veículo a
+  uma vaga, o porteiro ATUALIZA a vaga existente só nos campos do
+  veículo (placa/marca/modelo/cor/responsável refletem nela; número
+  e unidade/setor da vaga ele não altera). Desvincular pelo cadastro
+  do morador libera a vaga. Criar/excluir vaga, apagar qualquer registro,
+  mexer em dispositivo, alterar a configuração principal, resolver
+  duplicados e gerenciar usuários é só do administrador.
+- A limpeza automática de registros antigos (retenção) agora roda
+  quando o administrador entra; no aparelho do porteiro ela não apaga
+  nada sozinha.
+
+PASSO A PASSO COMPLETO (instalação nova, nesta ordem)
+1. Firebase Console do projeto pj-controle-de-acesso-muse:
+   Authentication → método de login → ativar "E-mail/senha".
+2. Firestore Database → Regras → colar as regras abaixo → Publicar.
+3. Abrir o app e, NA MESMA HORA, "Criar conta do administrador" com
+   nome, e-mail e senha. Não divulgar o link antes disso: enquanto não
+   existe administrador, a primeira conta criada vira o administrador.
+4. Menu ☰ → Usuários → Novo usuário: nome, usuário (login simples),
+   senha inicial, perfil Porteiro. Passar só usuário + senha pra ele.
+5. Testar como porteiro (passo 3 da "Ordem certa" acima).
+6. Subir no GitHub só o index.html. Nunca subir backup .json com dados.
+
+ATENÇÃO
+- Desativar um usuário bloqueia a entrada quando o aparelho dele
+  conecta na internet. Se ele estiver offline com a sessão salva, o
+  app continua abrindo até conectar — desativar não apaga os dados já
+  baixados no aparelho dele.
+- Excluir um usuário remove o perfil e ele não entra mais, mas a conta
+  continua existindo no Authentication: o mesmo login não pode ser
+  recriado depois ("este usuário já existe"). Para reaproveitar o
+  login, excluir a conta também em Firebase Console → Authentication,
+  ou simplesmente criar outro login (ex.: pedro2).
+- Esqueceu a senha do porteiro? Menu ☰ → Usuários → "Trocar login":
+  definir um login novo com nova senha inicial (o mesmo login não
+  serve para só trocar a senha). Senha do administrador: Firebase
+  Console → Authentication → usuário → redefinir senha.
+- Se pular a ativação do e-mail/senha (passo 1), o app avisa. Se não
+  publicar as regras, o login funciona, mas a nuvem fica sem a
+  proteção completa.
+
+REGRAS DO FIRESTORE (Firestore Database → Regras → colar → Publicar)
+------------------------------------------------------------------
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function logado() {
+      return request.auth != null;
+    }
+    function meuDoc() {
+      return /databases/$(database)/documents/sites/principal/usuarios/$(request.auth.uid);
+    }
+    function temPerfil() {
+      return logado() && exists(meuDoc());
+    }
+    function ativo() {
+      return temPerfil() && get(meuDoc()).data.ativo == true;
+    }
+    function admin() {
+      return ativo() && get(meuDoc()).data.perfil == 'admin';
+    }
+    function porteiro() {
+      return ativo() && get(meuDoc()).data.perfil == 'porteiro';
+    }
+    function morador() {
+      return ativo() && get(meuDoc()).data.perfil == 'morador';
+    }
+    function minhaUnidade() {
+      return get(meuDoc()).data.un;
+    }
+    function bootstrap() {
+      return /databases/$(database)/documents/sites/principal/cfg/bootstrap;
+    }
+
+    // Marca de "já existe administrador". Leitura pública só deste doc
+    // (contém apenas um sim/não), para a tela saber se é o 1º acesso.
+    // Só o próprio administrador (perfil já criado) pode criá-la.
+    match /sites/principal/cfg/bootstrap {
+      allow get: if true;
+      allow create: if admin() && !exists(bootstrap());
+      allow update, delete: if admin();
+    }
+
+    // Configuração do sistema. O porteiro só altera as LISTAS que a
+    // operação usa (origem/transporte/descrição de encomenda, áreas,
+    // marcas/modelos de veículo etc., pelo botão "+" dos formulários).
+    // Nome do local, modo, retenção e permanência: só administrador.
+    match /sites/principal/cfg/main {
+      allow get: if ativo();
+      allow create: if admin() || porteiro();
+      allow update: if admin()
+        || (porteiro() && request.resource.data.diff(resource.data)
+              .affectedKeys().hasOnly(['etp', 'eor', 'etr', 'oct', 'emp',
+                'par', 'areas', 'dspt', 'cores', 'marcas', 'modelos',
+                'lstAss'])); // lstAss = assinatura de quem alterou a lista
+      allow delete: if admin();
+    }
+
+    // Perfis de usuários (porteiros e administradores)
+    match /sites/principal/usuarios/{uid} {
+      allow get: if logado() && (uid == request.auth.uid || admin());
+      allow list: if admin();
+      // 1º acesso: a própria pessoa cria o perfil de administrador,
+      // somente enquanto ainda não existe administrador.
+      // Depois, só administrador cria/altera/exclui perfis — e ninguém
+      // desativa, rebaixa ou exclui a si mesmo (evita ficar sem admin).
+      allow create: if (admin()
+            && request.resource.data.perfil in ['admin', 'porteiro', 'morador']
+            && request.resource.data.ativo is bool)
+        || (logado() && uid == request.auth.uid
+            && !exists(bootstrap())
+            && request.resource.data.perfil == 'admin'
+            && request.resource.data.ativo == true
+            && request.resource.data.email == request.auth.token.email);
+      allow update: if admin()
+        && request.resource.data.perfil in ['admin', 'porteiro', 'morador']
+        && request.resource.data.ativo is bool
+        && (uid != request.auth.uid
+            || (request.resource.data.ativo == true
+                && request.resource.data.perfil == 'admin'));
+      allow delete: if admin() && uid != request.auth.uid;
+    }
+
+    // Dados do sistema (coleções usadas pelo app)
+    // Leitura: qualquer usuário ativo (o app sincroniza tudo).
+    // Porteiro cria/atualiza a operação do dia a dia, cria e EDITA
+    // morador (mo, incluindo os veículos dele), unidade (un, sem
+    // trocar o segmento) e chave (chv, cadastro + retirada/devolução).
+    // Vaga (vag): porteiro só ATUALIZA vaga existente (vincular/
+    // desvincular veículo do morador); criar/excluir vaga, apagar
+    // qualquer registro e mexer em dispositivos (dsp): só admin.
+    // Bloqueio (bloq), histórico (lg) e histórico de chaves (chh):
+    // porteiro só cria, não altera.
+    match /sites/principal/{colecao}/{doc} {
+      allow get, list: if (admin() || porteiro())
+        && colecao in ['un', 'mo', 'vi', 'en', 'lg', 'oc', 'bloq', 'prea',
+                       'chv', 'chh', 'res', 'rec', 'rcr', 'dsp', 'vag']
+        // Morador (PWA): só lê a unidade dele — encomendas, reservas e
+        // moradores da unidade, recados para todos ou para a unidade,
+        // e o documento da própria unidade. Nada de outras unidades,
+        // visitantes, histórico, dispositivos ou chaves.
+        || (morador() && colecao in ['en', 'res', 'mo']
+            && resource.data.un == minhaUnidade())
+        || (morador() && colecao == 'rec'
+            && (resource.data.dest == 'todos'
+                || resource.data.dest == minhaUnidade()))
+        || (morador() && colecao == 'un' && doc == minhaUnidade());
+      allow create: if colecao in ['un', 'mo', 'vi', 'en', 'lg', 'oc',
+                       'bloq', 'prea', 'chv', 'chh', 'res', 'rec', 'rcr',
+                       'dsp', 'vag']
+        && (admin()
+            || (porteiro() && colecao in ['mo', 'un', 'vi', 'en', 'lg', 'oc',
+                                       'bloq', 'prea', 'chv', 'chh', 'res',
+                                       'rec', 'rcr']));
+      allow update: if colecao in ['un', 'mo', 'vi', 'en', 'lg', 'oc',
+                       'bloq', 'prea', 'chv', 'chh', 'res', 'rec', 'rcr',
+                       'dsp', 'vag']
+        && (admin()
+            || (porteiro() && colecao in ['mo', 'vi', 'en', 'oc', 'prea',
+                                       'res', 'rec', 'rcr', 'chv'])
+            // Vaga: porteiro só vincula/desvincula o veículo do
+            // morador (placa/marca/modelo/cor/responsável). Número e
+            // unidade/setor da vaga não mudam pela mão do porteiro.
+            || (porteiro() && colecao == 'vag'
+                && request.resource.data.diff(resource.data)
+                     .affectedKeys().hasOnly(['placa', 'marca', 'modelo',
+                                              'cor', 'mo', 'assEd']))
+            || (porteiro() && colecao == 'un'
+                && request.resource.data.diff(resource.data)
+                     .affectedKeys().hasOnly(['nome', 'g', 'n', 'tipo', 'assEd'])));
+      allow delete: if admin()
+        && colecao in ['un', 'mo', 'vi', 'en', 'lg', 'oc', 'bloq', 'prea',
+                       'chv', 'chh', 'res', 'rec', 'rcr', 'dsp', 'vag'];
+    }
+
+    // Assinatura Web Push do aparelho do morador (PWA). Cada um grava
+    // só a própria; o servidor de push lê com credencial de serviço
+    // (fora destas regras). A chave privada VAPID nunca vai no app.
+    match /sites/principal/pushsubs/{uid} {
+      allow get: if admin() || (logado() && uid == request.auth.uid);
+      allow list: if admin();
+      allow create, update: if morador() && uid == request.auth.uid
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.un == minhaUnidade();
+      allow delete: if admin() || (logado() && uid == request.auth.uid);
+    }
+
+    // Todo o resto fechado
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
+------------------------------------------------------------------
+
+CHECKLIST DO UPLOAD NO GITHUB
+[ ] Authentication e-mail/senha ativado
+[ ] index.html novo subido no GitHub
+[ ] Regras acima publicadas (antes de testar edição como porteiro;
+    porteiro antigo com "Definir login", se ainda não definido)
+[ ] App aberto como administrador sincronizando; aparelho do porteiro
+    fechado/reaberto para pegar o index novo
+[ ] Teste como porteiro: entrada/saída, encomenda, chave, cadastro e
+    edição de morador/unidade e item de lista na Configuração —
+    sincronizou; sem botão de excluir, backup ou Usuários; assinatura
+    ✍️ com o nome do porteiro (pelo login) + turno, e menu ☰ idem
+[ ] Subir somente o index.html (sem backup .json)
+[ ] Backup (arquivo) guardado fora do GitHub

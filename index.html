@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- PJ Controle de Acesso — versão 1.26.0 (2026-12-25). Arquivo para o GitHub: index.html. REGRA DE VERSÃO (Paulo, 2026-12-20): toda atualização entregue incrementa PJ_VERSAO — correção +0.0.1, função nova +0.1.0 — e o resumo da entrega informa a versão nova. -->
+<!-- PJ Controle de Acesso — versão 1.27.0 (2026-12-25). Arquivo para o GitHub: index.html. REGRA DE VERSÃO (Paulo, 2026-12-20): toda atualização entregue incrementa PJ_VERSAO — correção +0.0.1, função nova +0.1.0 — e o resumo da entrega informa a versão nova. -->
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" id="mtc" content="#0b2a5b">
@@ -9,6 +9,12 @@ var escuro=p=="dark"||(p=="auto"&&window.matchMedia&&matchMedia("(prefers-color-
 var r=document.documentElement;r.setAttribute("data-theme",escuro?"dark":"light");r.setAttribute("data-tema-pref",p);
 var m=document.getElementById("mtc");if(m)m.setAttribute("content",escuro?"#071b42":"#0b2a5b")}catch(e){}})();</script>
 <title>PJ Controle de Acesso</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PJ Morador">
+<link rel="apple-touch-icon" href="icon-192.png">
 <meta name="description" content="Controle de acesso para condomínios e empresas: portaria, monitoramento, moradores, encomendas, ocorrências e histórico.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpolygon points='24,2.5 43.5,13.5 43.5,34.5 24,45.5 4.5,34.5 4.5,13.5' fill='%230b2a5b' stroke='%2322d3ee' stroke-width='2.4'/%3E%3Ctext x='24' y='30' text-anchor='middle' font-family='monospace' font-weight='700' font-size='15' fill='%23f59e0b'%3EPJ%3C/text%3E%3C/svg%3E">
 <style>
@@ -352,6 +358,17 @@ body,nav,.c,#drw,#lgn .lcard{transition:background-color .25s,color .25s,border-
 @media(prefers-reduced-motion:reduce){.faclive .fldado.encdestaque{animation:none}}
 @media(max-width:900px){.faclive{grid-template-columns:170px 1fr}.faclive .flfoto{width:170px;min-height:170px}.faclive .fldados{grid-column:1/-1}}
 @media(max-width:640px){.faclive{gap:10px;grid-template-columns:150px 1fr}.faclive .flfoto{width:150px;min-height:150px}.faclive .flinfo b{font-size:17px}.faclive .fldados{grid-template-columns:1fr 1fr}.faclive .fldado span{font-size:13px}}
+
+/* ===== PWA do morador (v1.27.0) ===== */
+body.morador #hm,body.morador #bfb{display:none!important}
+.mora-hero{background:linear-gradient(135deg,var(--pr),#123f7d);color:#fff;border-radius:18px;padding:18px;margin-bottom:14px;box-shadow:0 10px 28px -14px rgba(11,42,91,.7)}
+.mora-hero h2{margin:0 0 4px;font-size:22px}.mora-hero p{margin:0;opacity:.92}
+.mora-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.mora-enc{border:2px solid #f59e0b;background:linear-gradient(180deg,rgba(245,158,11,.14),transparent)}
+.mora-enc h3{color:#b45309}:root[data-theme="dark"] .mora-enc h3{color:#fbbf24}
+.mora-item{padding:12px 0;border-bottom:1px solid var(--bd)}.mora-item:last-child{border-bottom:0}
+.mora-item b{display:block}.mora-item small{color:var(--mu)}
+.mora-alert{border:2px solid #f59e0b;background:rgba(245,158,11,.16);border-radius:14px;padding:14px;margin-bottom:14px;font-weight:650}
 </style></head><body>
 <header id="hd"><button id="hm" type="button" aria-label="Abrir menu" aria-haspopup="true" aria-expanded="false" aria-controls="drw" onclick="drwt()">☰</button><svg class="lg" viewBox="0 0 48 48" role="img" aria-label="PJ Tecnologia e Sistemas"><defs><linearGradient id="lgg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1e5fc4"/><stop offset="1" stop-color="#0a2250"/></linearGradient></defs><polygon points="24,2.5 43.5,13.5 43.5,34.5 24,45.5 4.5,34.5 4.5,13.5" fill="url(#lgg)" stroke="#22d3ee" stroke-width="2.4" stroke-linejoin="round"/><polygon points="24,8 38.8,16.3 38.8,31.7 24,40 9.2,31.7 9.2,16.3" fill="none" stroke="#f59e0b" stroke-width="1.2" opacity=".9"/><text x="24" y="29" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-weight="800" font-size="17" fill="#fff">P<tspan fill="#22d3ee">J</tspan></text><rect x="15" y="32" width="18" height="2.6" rx="1.3" fill="#f59e0b"/></svg><div class="ht"><b>PJ Controle de Acesso</b><small>Tecnologia e Sistemas<span id="cdot" class="cd local" onclick="cloudRefresh(1)" title="Toque para atualizar agora"></span><span id="csync" onclick="cloudRefresh(1)" title="Toque para atualizar agora">⚪ local</span></small></div><button class="thb" type="button" aria-label="Alternar tema dia/noite" title="Tema dia/noite" onclick="temaToggle()">🌙</button><button id="bfb" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="bl" aria-label="Buscar por nome, documento, placa ou unidade" onclick="bft()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>Buscar</button></header>
 <nav id="nv" aria-label="Acesso rápido"></nav><div id="calert" role="alert"></div><div id="drw2" onclick="drwc()"></div><aside id="drw" aria-label="Menu" aria-hidden="true"><div class="drwh"><div style="flex:1"><b>Menu</b><small>PJ Controle de Acesso</small></div><button id="drwx" type="button" aria-label="Fechar menu" onclick="drwc()">✕</button></div><div id="drwb"></div></aside><main id="mn"></main><div id="t" role="status" aria-live="polite"></div><div id="dv2" onclick="dgb()"></div><div id="dg" role="dialog" aria-modal="true" aria-hidden="true"></div>
@@ -386,7 +403,7 @@ body,nav,.c,#drw,#lgn .lcard{transition:background-color .25s,color .25s,border-
 </div></div>
 <script>
 /* Versão do sistema: incrementar a cada entrega (correção +0.0.1, função nova +0.1.0) e informar a versão nova no resumo. */
-var PJ_VERSAO="1.26.0";
+var PJ_VERSAO="1.27.0";
 /* ===== Tema dia/noite: claro (dia) / escuro (noite) / automático (segue o celular).
    Preferência em chave própria (pj_tema_v1): não apaga nem altera dados, login ou turno do porteiro. ===== */
 function temaPref(){try{var p=localStorage.getItem("pj_tema_v1");return(p=="light"||p=="dark")?p:"auto"}catch(e){return"auto"}}
@@ -428,11 +445,12 @@ function secStripDb(d){d=d||db;var ch=false;if(Array.isArray(d.dsp))d.dsp.forEac
 function secBackupJson(){var c=JSON.parse(JSON.stringify(db));(c.dsp||[]).forEach(function(x){delete x.senha});if(c.cfg&&c.cfg.srv)delete c.cfg.srv.token;return JSON.stringify(c)}
 /* ===== Login/perfis: estado e permissões ===== */
 var AU={user:null,prof:null,app:null,A:null,boot:null,offline:false};
-try{var _uc=JSON.parse(localStorage.getItem(KEY+"_usr")||"null");if(_uc&&_uc.ativo!==false&&(_uc.perfil=="admin"||_uc.perfil=="porteiro")){AU.prof=_uc;AU.offline=true}}catch(e){}
+try{var _uc=JSON.parse(localStorage.getItem(KEY+"_usr")||"null");if(_uc&&_uc.ativo!==false&&(_uc.perfil=="admin"||_uc.perfil=="porteiro"||_uc.perfil=="morador")){AU.prof=_uc;AU.offline=true}}catch(e){}
 function isAdmin(){return !!AU.prof&&AU.prof.perfil=="admin"&&AU.prof.ativo!==false}
+function isMorador(){return !!AU.prof&&AU.prof.perfil=="morador"&&AU.prof.ativo!==false}
 function usrNome(){return AU.prof?(AU.prof.nome||AU.prof.login||AU.prof.email||""):""}
 /* ===== Assinatura do usuário logado: quem fez cada registro/liberação ===== */
-function usrPerfilTxt(p){return p=="admin"?"Administrador":p=="porteiro"?"Porteiro":""}
+function usrPerfilTxt(p){return p=="admin"?"Administrador":p=="porteiro"?"Porteiro":p=="morador"?"Morador":""}
 function nomeGenerico(no){var n=String(no||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim();return /^(porteiro|portaria|admin|administrador|usuario|operador)(\s+(diurno|noturno|dia|noite|manha|tarde))?$/.test(n)||/(porteiro|portaria)\s+(diurno|noturno)/.test(n)}
 function turnoDeNome(no){var n=String(no||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");return /noturno|noite/.test(n)?"Noturno":/diurno|dia|manha/.test(n)?"Diurno":""}
 function usrTurno(u){u=u||AU.prof;if(!u)return "";return String(u.turno||"").trim()||turnoDeNome(u.nome)}
@@ -448,7 +466,7 @@ function assDe(x,campo,rot){return x?assHtml(x[campo||"ass"],rot):""}
 function assUlt(x){return x?(x.assEd||x.ass):null}
 function sigTxt(a,legNome,legT){var t=assTxt(a);if(t)return " · ✍️ "+t;return legNome?" · ✍️ por "+legNome+(legT?" · "+fmt(legT):""):""}
 function soAdmin(){if(isAdmin())return true;toast("Ação permitida só para o administrador","wa");return false}
-function aplicarPerfil(){document.body.classList.toggle("porteiro",!!AU.prof&&!isAdmin());var o=$("lgn");if(o)o.style.display=AU.prof?"none":"flex";if(typeof lgLimpar=="function")lgLimpar(1)}
+function aplicarPerfil(){document.body.classList.toggle("porteiro",!!AU.prof&&AU.prof.perfil=="porteiro");document.body.classList.toggle("morador",isMorador());var o=$("lgn");if(o)o.style.display=AU.prof?"none":"flex";if(typeof lgLimpar=="function")lgLimpar(1)}
 /* Nome real da pessoa em todo o sistema: leitura do facial casa com o
    cadastro pelo ID no facial, documento ou nome — nunca fica "Usuário do
    facial" quando existe vínculo. Registros antigos são corrigidos. */
@@ -708,7 +726,7 @@ function placaSug(c){var i=$("bq");if(i){i.value=c;bin();i.focus()}}
 function placaLimpar(){var i=$("bq");if(i){i.value="";bin();i.focus()}}
 function placaSai(id){bxa(id)}/* mesma confirmação do Monitoramento: toque acidental não dá saída; cancelar mantém a busca */
 function placaNova(id){var x=db.vi.filter(function(y){return y.id==id})[0];if(!x)return;pre({nome:x.nome,doc:x.doc,tipo:x.tipo,placa:x.placa,marca:x.marca,modelo:x.modelo,un:x.un,mo:x.mo,foto:x.foto})}
-function purge(){if(!isAdmin())return;var lim=Date.now()-db.cfg.ret*864e5;if(!db.cfg.ret)return;db.vi=db.vi.filter(function(x){return !x.sai||x.sai>lim});db.lg=db.lg.filter(function(x){return x.t>lim});save()}
+function purge(){if(!isAdmin()||isMorador())return;var lim=Date.now()-db.cfg.ret*864e5;if(!db.cfg.ret)return;db.vi=db.vi.filter(function(x){return !x.sai||x.sai>lim});db.lg=db.lg.filter(function(x){return x.t>lim});save()}
 var TABS=[["painel","Painel"],["mon","Monitoramento"],["portaria","Portaria"],["pre","Pré-autorizações"],["bloq","Bloqueio"],["mo",""],["un",""],["enc","Encomendas"],["chv","Chaves"],["dsp","Dispositivos"],["vag","Vagas"],["oc","Ocorrências"],["res","Reservas"],["rec","Recados"],["rcr","Recorrentes"],["hist","Histórico"],["cfg","Configuração"],["usr","Usuários"]];
 var MAIN=["painel","mon","portaria","mo"];
 var DRWG=[["Acesso",["pre","bloq","rcr","chv"]],["Cadastros",["un","vag","dsp"]],["Gestão",["oc","res","rec","enc","hist","cfg","usr"]]];
@@ -724,10 +742,10 @@ if(id=="dsp"&&b)return n+" · ⚠️"+b;
 if(id=="vag"&&vagSeg().length)return n+" · "+vagLivres().length+" livre(s)";
 return b?n+" · "+b:n}
 function tabOn(id){return pgOn()?id=="portaria":v==id}
-function nav(){var l=L(),h=MAIN.map(function(id){var on=tabOn(id);return '<button type="button" class="'+(on?"on":"")+'"'+(on?' aria-current="page"':"")+' onclick="go(\''+id+'\')">'+tabLabel(id,l)+'</button>'}).join("");
+function nav(){if(isMorador()){$("nv").innerHTML='<button type="button" class="on" aria-current="page" onclick="render()">🏠 Minha unidade</button><button type="button" onclick="lgSair()">Sair</button>';drwRender();return}var l=L(),h=MAIN.map(function(id){var on=tabOn(id);return '<button type="button" class="'+(on?"on":"")+'"'+(on?' aria-current="page"':"")+' onclick="go(\''+id+'\')">'+tabLabel(id,l)+'</button>'}).join("");
 if(MAIN.indexOf(v)<0&&v!="enc"&&!pgOn())h+='<button type="button" class="on" aria-current="page" onclick="drwo()">'+(TICO[v]||"📍")+" "+tabLabel(v,l)+'</button>';
 $("nv").innerHTML=h;drwRender(l)}
-function drwRender(l){var b=$("drwb");if(!b)return;l=l||L();
+function drwRender(l){var b=$("drwb");if(!b)return;if(isMorador()){b.innerHTML="<h4>Morador</h4><button type=\"button\" onclick=\"drwc();render()\">🏠 Minha unidade</button>"+temaDrawer()+(AU.prof?'<div class="drwp"><b>'+esc(usrNomeReal()||usrNome())+'</b><small>🏠 Morador · '+esc(un(AU.prof.un))+'</small><button type="button" class="b s r" onclick="lgSair()">Sair</button></div>':"");return}l=l||L();
 var ocultas=isAdmin()?[]:["vag","dsp","usr"];
 b.innerHTML=DRWG.map(function(g){var ids=g[1].filter(function(id){return ocultas.indexOf(id)<0});if(!ids.length)return "";return "<h4>"+g[0]+"</h4>"+ids.map(function(id){var on=tabOn(id),bd=tabBadge(id);return '<button type="button" class="'+(on?"on":"")+'"'+(on?' aria-current="page"':"")+' onclick="go(\''+id+'\')"><i aria-hidden="true">'+(TICO[id]||"•")+"</i><span>"+tabNome(id,l)+"</span>"+((bd||id=="enc"||id=="hist")?'<span class="dbdg">'+((id=="rcr"||id=="dsp")?"⚠️ ":"")+bd+"</span>":"")+"</button>"}).join("")}).join("")
 +'<h4>Sincronização</h4><div style="padding:2px 14px 6px"><small id="csync2" style="opacity:.85">'+esc(csyncTxt())+'</small></div><button type="button" onclick="drwc();cloudRefresh(1)"><i aria-hidden="true">🔄</i><span>Atualizar agora</span></button>'+temaDrawer()+'<div style="padding:10px 14px 4px;text-align:center"><small style="opacity:.75">PJ Controle de Acesso · <b>'+verTxt()+'</b></small></div>'
@@ -739,7 +757,7 @@ function drwo(){var d=$("drw");if(!d)return;drwRender();d.classList.add("on");$(
 function drwc(){var d=$("drw");if(!d||!d.classList.contains("on"))return;d.classList.remove("on");$("drw2").classList.remove("on");d.setAttribute("aria-hidden","true");var hm=$("hm");if(hm){hm.setAttribute("aria-expanded","false");hm.focus()}document.body.classList.remove("drwl")}
 function drwt(){drwOn()?drwc():drwo()}
 document.addEventListener("keydown",function(e){if(e.key=="Escape"&&drwOn())drwc()});
-function go(x,m){drwc();if(x=="baixa")x="mon";if(!isAdmin()&&["usr","vag","dsp"].indexOf(x)>-1){toast("Área permitida só para o administrador","wa");x="painel"}if(x=="portaria"){pgo(m);return}if(pgOn())pgc();v=x;render()}
+function go(x,m){drwc();if(isMorador()){v="morador";render();return}if(x=="baixa")x="mon";if(!isAdmin()&&["usr","vag","dsp"].indexOf(x)>-1){toast("Área permitida só para o administrador","wa");x="painel"}if(x=="portaria"){pgo(m);return}if(pgOn())pgc();v=x;render()}
 function opU(sel,comArea){var us=segUns().filter(function(u){return comArea||!isArea(u)}).slice();if(sel&&!us.some(function(u){return u.id==sel})){var k=unRec(sel);if(k)us.push(k)}us.sort(function(a,b){return String(a.nome).localeCompare(String(b.nome),"pt-BR",{numeric:true})});return '<option value="">Selecione…</option>'+us.map(function(u){return '<option value="'+u.id+'"'+(u.id==sel?" selected":"")+'>'+esc(isArea(u)?"🏛️ "+areaNome(u):u.nome)+'</option>'}).join("")}
 function opM(u,keep){if(!u)return '<option value="" disabled selected>Escolha o destino primeiro</option>';var r=db.mo.filter(function(m){return m.un==u&&(autz(m)||m.id==keep)});if(!r.length)return '<option value="" disabled selected>Nenhum '+L().m.toLowerCase()+' autorizante '+L().up+' '+L().u.toLowerCase()+'</option>';r.sort(function(a,b){return String(a.nome||"").localeCompare(String(b.nome||""),"pt-BR")});return '<option value="">Selecione…</option>'+r.map(function(m){return '<option value="'+esc(m.id)+'">'+esc(m.nome)+'</option>'}).join("")}
 function opMr(id,u){var s=$(id);if(!s)return;var v=s.value;s.innerHTML=opM(u,v);s.value=v}
@@ -857,8 +875,118 @@ if(c)c.textContent=r.length+" "+(r.length==1?"área comum":"áreas comuns")+(ati
 o.innerHTML=tbl([l.u,l.ms,"Vagas","Ações"],r.map(function(u){var q=db.mo.filter(function(m){return m.un==u.id}).length,vg=(db.vag||[]).filter(function(x){return x.un==u.id}),vgl=vg.filter(function(x){return !x.placa}).length;return "<tr class='clk' tabindex='0' title='Ver "+l.ms.toLowerCase()+"' onclick=\"moGoUn('"+u.id+"')\" onkeydown=\"if(event.key=='Enter'||event.key==' '){event.preventDefault();moGoUn('"+u.id+"')}\"><td><b>"+esc(u.nome)+"</b>"+assHtml(assUlt(u),u.assEd?"editada":"cadastrada")+"</td><td class='m'>"+q+(q==1?" "+l.m.toLowerCase():" "+l.ms.toLowerCase())+"</td><td class='m'>"+(vg.length?vg.length+" ("+vgl+" livre"+(vgl==1?"":"s")+")":"—")+"</td><td><button class='b s o' onclick=\"event.stopPropagation();moGoUn('"+u.id+"')\">Ver "+l.ms.toLowerCase()+"</button> <button class='b s' onclick=\"event.stopPropagation();edUn('"+u.id+"')\">Editar</button>"+(isAdmin()?" <button class='b s r' onclick=\"event.stopPropagation();del('un','"+u.id+"')\">Excluir</button>":"")+"</td></tr>"}),
 ativo?"Nenhum"+(l.emp?" setor":"a unidade")+" encontrado neste filtro.":(l.emp?"Nenhum setor cadastrado neste segmento.":"Nenhuma unidade cadastrada neste segmento."),"cols",[36,20,16,28]);
 if(c)c.textContent=r.length+" "+(r.length==1?l.u.toLowerCase():l.us.toLowerCase())+(ativo?" neste filtro":" cadastrad"+(r.length==1?l.ua:l.ua+"s"))+" · segmento "+(l.emp?"Empresa":"Condomínio")}
+
+/* ===== PWA do morador (v1.27.0) =====
+   Instalável pelo mesmo endereço do GitHub Pages (manifest.webmanifest + sw.js +
+   ícones na mesma pasta do index.html). O morador entra com login simples criado
+   pelo administrador em Usuários (perfil Morador, vinculado à unidade) e vê só
+   encomendas, recados e reservas da unidade dele — os ouvintes da nuvem dele
+   consultam filtrado por unidade e ele nunca envia alterações (cloudPush barrado).
+   Notificação: ao lançar encomenda, com o app aberto ou em segundo plano no
+   aparelho, a notificação local dispara na hora. Com o app fechado, só Web Push
+   de verdade avisa — isso exige um servidor de push com chave privada VAPID
+   (a chave privada NUNCA fica neste arquivo). A estrutura fica pronta: o admin
+   cola a chave PÚBLICA VAPID na Configuração, o aparelho do morador guarda a
+   assinatura em pushsubs/<uid> no Firestore e o servidor de push usa isso. */
+var PWA={prompt:null,reg:null};
+window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();PWA.prompt=e;if(isMorador())render()});
+window.addEventListener("appinstalled",function(){PWA.prompt=null;toast("Aplicativo instalado neste aparelho ✅","ok");if(isMorador())render()});
+function pwaInstalado(){try{return window.matchMedia&&matchMedia("(display-mode: standalone)").matches||navigator.standalone===true}catch(e){return false}}
+function pwaRegistrarSW(){if(!("serviceWorker" in navigator))return Promise.resolve(null);
+if(location.protocol!="https:"&&location.hostname!="localhost"&&location.hostname!="127.0.0.1")return Promise.resolve(null);
+return navigator.serviceWorker.register("sw.js").then(function(r){PWA.reg=r;return r}).catch(function(){return null})}
+pwaRegistrarSW();
+function pwaInstalar(){if(pwaInstalado())return toast("O aplicativo já está instalado neste aparelho ✅","ok");
+if(PWA.prompt){PWA.prompt.prompt();PWA.prompt.userChoice.then(function(c){if(c&&c.outcome=="accepted")PWA.prompt=null;render()});return}
+var ios=/iphone|ipad|ipod/i.test(navigator.userAgent||"");
+mbox({t:"in",title:"📱 Instalar o aplicativo",msg:ios?"No iPhone: toque em Compartilhar (quadrado com seta) e depois em “Adicionar à Tela de Início”.":"No Android/Chrome: toque no menu ⋮ do navegador e em “Instalar aplicativo” ou “Adicionar à tela inicial”. Se não aparecer, confirme que manifest.webmanifest, sw.js e os ícones foram enviados para a mesma pasta do index.html no GitHub.",ok:"Entendi",cancel:false})}
+function pwaCard(){if(!isAdmin())return "";
+return '<div class="c"><h3>📱 Aplicativo do morador (PWA)</h3>'
++'<p class="lg">O morador instala pelo <b>mesmo endereço</b> do sistema (GitHub Pages) e entra com login simples criado em <b>Menu ☰ → Usuários → Novo usuário → Perfil: Morador</b>, vinculado à unidade. Ele vê só <b>encomendas, recados e reservas da unidade dele</b>.</p>'
++'<p class="lg"><b>Para instalar funcionar</b>, envie para a mesma pasta do <b>index.html</b> no GitHub também: <b>manifest.webmanifest</b>, <b>sw.js</b>, <b>icon-192.png</b> e <b>icon-512.png</b> (vão no ZIP desta versão). E <b>republique as regras do Firestore</b> do arquivo <b>REGRAS-FIRESTORE-PWA-MORADOR.txt</b> do ZIP — sem isso o Firebase nega criar o perfil Morador e ele não lê a unidade dele.</p>'
++'<p class="lg"><b>Notificação de encomenda:</b> com o aplicativo aberto ou em segundo plano, o aviso aparece na hora. Com o aplicativo totalmente fechado, só <b>Web Push</b> avisa — e isso exige um <b>servidor de push</b> com chave privada VAPID (a privada nunca fica neste arquivo). A estrutura já está pronta: cole abaixo a chave <b>pública</b> VAPID do servidor de push e o aparelho do morador guarda a assinatura no Firestore (<b>pushsubs</b>) para o servidor enviar.</p>'
++'<label>Chave pública VAPID (opcional, só para Web Push)</label><input id="pwa-vapid" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Cole a chave pública VAPID" value="'+esc(db.cfg.pushVapid||"")+'">'
++'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="b s" onclick="pwaVapidSalvar()">Salvar chave pública</button><button type="button" class="b s o" onclick="pwaInstalar()">📱 Instalar neste aparelho</button></div></div>'}
+function pwaVapidSalvar(){if(!soAdmin())return;var v=$("pwa-vapid").value.trim();
+if(v&&!/^[A-Za-z0-9_-]{40,}$/.test(v))return toast("Chave pública VAPID inválida — confira e cole de novo (é a pública, nunca a privada)","wa");
+db.cfg.pushVapid=v;log("PWA morador",v?"Chave pública VAPID configurada":"Chave pública VAPID removida");save();toast(v?"Chave pública salva — moradores podem ativar o push":"Chave removida","ok");render()}
+function usrUnidadeOpts(sel){var us=segUnidades().filter(function(u){return !isArea(u)}).slice().sort(function(a,b){return String(a.nome).localeCompare(String(b.nome),"pt-BR",{numeric:true})});
+return '<option value="">Selecione a unidade…</option>'+us.map(function(u){return '<option value="'+esc(u.id)+'"'+(u.id==sel?" selected":"")+'>'+esc(u.nome)+'</option>'}).join("")}
+function usrMoradorOpts(sel){var ms=segMos().slice().sort(function(a,b){return String(a.nome).localeCompare(String(b.nome),"pt-BR")});
+return '<option value="">Selecione o morador…</option>'+ms.map(function(m){return '<option value="'+esc(m.id)+'" data-un="'+esc(m.un)+'"'+(m.id==sel?" selected":"")+'>'+esc(m.nome)+' · '+esc(un(m.un))+'</option>'}).join("")}
+function usrNovoPerfil(){var pf=$("usp").value,on=pf=="morador";$("usmor").style.display=on?"block":"none";$("usunw").style.display=on?"block":"none"}
+function usrNovoMorador(){var sel=$("usmo"),o=sel.options[sel.selectedIndex];if(!o||!o.value)return;$("usun").value=o.getAttribute("data-un")||"";var m=db.mo.filter(function(y){return y.id==sel.value})[0];if(m&&!$("usn").value.trim())$("usn").value=m.nome}
+function usrEditarPerfil(){var pf=$("unp").value,on=pf=="morador";$("unmor").style.display=on?"block":"none";$("ununw").style.display=on?"block":"none"}
+function usrEditarMorador(){var sel=$("unmo"),o=sel.options[sel.selectedIndex];if(o&&o.value)$("unun").value=o.getAttribute("data-un")||""}
+function moradorUnId(){return AU.prof?AU.prof.un||"":""}
+function moradorEncomendas(){var u=moradorUnId();return (db.en||[]).filter(function(e){return e.un==u}).sort(function(a,b){return b.t-a.t})}
+function moradorRecados(){var u=moradorUnId();return (db.rec||[]).filter(function(x){return !x.arq&&!recVencido(x)&&(x.dest=="todos"||x.dest==u)}).sort(function(a,b){return (b.fix?1:0)-(a.fix?1:0)||b.t-a.t})}
+function moradorReservas(){var u=moradorUnId(),h=hojeISO();return (db.res||[]).filter(function(x){return x.un==u&&!x.canc&&x.data>=h}).sort(function(a,b){return (a.data+a.ini).localeCompare(b.data+b.ini)})}
+function moradorVistasKey(){return "pj_morador_enc_v1_"+((AU.user&&AU.user.uid)||(AU.prof&&AU.prof.login)||moradorUnId())}
+function moradorVistas(){try{var o=JSON.parse(localStorage.getItem(moradorVistasKey())||"null");if(o&&Array.isArray(o.vistas))return o}catch(e){}return null}
+function moradorSalvarVistas(o){try{localStorage.setItem(moradorVistasKey(),JSON.stringify(o))}catch(e){}}
+function moradorNaoVistas(){var o=moradorVistas();if(!o)return[];var pend=moradorEncomendas().filter(function(e){return !e.ret});
+return pend.filter(function(e){return o.vistas.indexOf(e.id)<0})}
+function moradorMarcarVistas(){var o=moradorVistas()||{vistas:[]};moradorEncomendas().forEach(function(e){if(o.vistas.indexOf(e.id)<0)o.vistas.push(e.id)});o.vistas=o.vistas.slice(-300);moradorSalvarVistas(o);render()}
+function moradorNotificar(e){var titulo="📦 Encomenda na portaria",corpo=esum(e)+" · "+un(e.un)+" — toque para ver.";
+try{if(navigator.vibrate)navigator.vibrate([120,60,120])}catch(x){}
+var mostrar=function(){try{new Notification(titulo,{body:corpo,icon:"icon-192.png",tag:"enc-"+e.id})}catch(x){}};
+if(!("Notification" in window)||Notification.permission!="granted")return;
+pwaRegistrarSW().then(function(r){if(r&&r.showNotification)return r.showNotification(titulo,{body:corpo,icon:"icon-192.png",badge:"icon-192.png",tag:"enc-"+e.id,data:{url:location.href}});mostrar()}).catch(mostrar)}
+function moradorCheckEncomendas(){if(!isMorador())return;var pend=moradorEncomendas().filter(function(e){return !e.ret}),o=moradorVistas();
+if(!o){moradorSalvarVistas({vistas:pend.map(function(e){return e.id})});return} /* primeira abertura: o que já estava pendente aparece na tela, sem disparar aviso atrasado */
+var novas=pend.filter(function(e){return o.vistas.indexOf(e.id)<0});
+if(novas.length){novas.forEach(moradorNotificar);toast("📦 "+novas.length+" encomenda(s) nova(s) na portaria para a sua unidade","ok")}}
+function moradorNotifEstado(){if(!("Notification" in window))return "sem suporte neste navegador";
+return Notification.permission=="granted"?"ativadas ✅":Notification.permission=="denied"?"bloqueadas no navegador ⚠️":"ainda não ativadas"}
+function moradorAtivarNotif(){if(!("Notification" in window))return toast("Este navegador não suporta notificação — instale o aplicativo e tente de novo","wa");
+Notification.requestPermission().then(function(p){if(p!="granted"){toast("Notificação não autorizada — o aviso continua aparecendo dentro do aplicativo","wa");render();return}
+toast("Notificações ativadas ✅","ok");moradorPushAssinar();render()})}
+function urlBase64ToUint8Array(b64){var pad="=".repeat((4-b64.length%4)%4),s=(b64+pad).replace(/-/g,"+").replace(/_/g,"/"),raw=atob(s),out=new Uint8Array(raw.length);
+for(var i=0;i<raw.length;i++)out[i]=raw.charCodeAt(i);return out}
+function moradorPushAssinar(){var vapid=db.cfg&&db.cfg.pushVapid;if(!vapid||!("serviceWorker" in navigator)||!("PushManager" in window))return Promise.resolve(false);
+return pwaRegistrarSW().then(function(r){if(!r||!r.pushManager)return false;
+return r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlBase64ToUint8Array(vapid)}).then(function(sub){
+var dados={uid:AU.user?AU.user.uid:"",un:moradorUnId(),mo:AU.prof?AU.prof.mo||"":"",sub:JSON.parse(JSON.stringify(sub)),ua:navigator.userAgent||"",em:Date.now()};
+try{localStorage.setItem("pj_morador_push_v1",JSON.stringify(dados))}catch(e){}
+if(CL.fs&&AU.user)return CL.F.setDoc(CL.F.doc(CL.fs,SP+"pushsubs/"+AU.user.uid),dados).then(function(){return true}).catch(function(){return true});
+return true})}).catch(function(){return false})}
+function moradorHtml(){var u=moradorUnId(),nome=usrNomeReal()||usrNome(),ens=moradorEncomendas(),pend=ens.filter(function(e){return !e.ret}),ent=ens.filter(function(e){return e.ret}).slice(0,10),recs=moradorRecados(),ress=moradorReservas(),novas=moradorNaoVistas();
+var h='<div class="mora-hero"><h2>Olá, '+esc(nome)+' 🏠</h2><p>'+esc(db.cfg.nome||"PJ Controle de Acesso")+' · Unidade <b>'+esc(un(u))+'</b></p>'
++'<div class="mora-actions">'
++(pwaInstalado()?'<span class="tag ok">📱 Aplicativo instalado</span>':'<button type="button" class="b s" onclick="pwaInstalar()">📱 Instalar aplicativo</button>')
++((!("Notification" in window)||Notification.permission=="granted")?'<span class="tag ok">🔔 Notificações: '+esc(moradorNotifEstado())+'</span>':'<button type="button" class="b s" onclick="moradorAtivarNotif()">🔔 Ativar notificações</button>')
++'<button type="button" class="b s o" onclick="cloudRefresh(1)">🔄 Atualizar</button></div>'
++'<p style="margin-top:10px;font-size:13px">Com o aplicativo aberto ou em segundo plano, o aviso de encomenda chega na hora. Fechado de vez, só com servidor de push configurado pela administração.</p></div>';
+if(!u)h+='<div class="mora-alert">⚠️ Seu acesso ainda não está vinculado a uma unidade. Peça ao administrador para conferir em Usuários → seu cadastro → Morador/Unidade.</div>';
+if(novas.length)h+='<div class="mora-alert">📦 Você tem '+novas.length+' encomenda(s) nova(s) na portaria. <button type="button" class="b s" style="margin-left:8px" onclick="moradorMarcarVistas()">Entendi</button></div>';
+h+='<div class="c mora-enc"><h3>📦 Encomendas aguardando retirada ('+pend.length+')</h3>'
++(pend.length?pend.map(function(e){return '<div class="mora-item"><b>'+esc(esum(e)||"Encomenda")+'</b><small>Chegou '+fmt(e.t)+(enDestNome(e)?" · para "+esc(enDestNome(e)):"")+' · retire na portaria</small></div>'}).join(""):'<p class="lg">Nenhuma encomenda pendente para a sua unidade. 🎉</p>')+'</div>';
+h+='<div class="c"><h3>✅ Encomendas entregues</h3>'
++(ent.length?ent.map(function(e){return '<div class="mora-item"><b>'+esc(esum(e)||"Encomenda")+'</b><small>Chegou '+fmt(e.t)+' · retirada '+fmt(e.ret)+(e.por?" por "+esc(e.por):"")+'</small></div>'}).join(""):'<p class="lg">Nenhuma entrega registrada ainda.</p>')+'</div>';
+h+='<div class="c"><h3>📌 Recados</h3>'
++(recs.length?recs.map(function(x){return '<div class="mora-item"><b>'+(x.fix?"📌 ":"")+esc(x.tit)+'</b><small>'+esc(x.txt)+'<br>'+fmt(x.t)+(x.val?" · válido até "+dBR(x.val):"")+'</small></div>'}).join(""):'<p class="lg">Nenhum recado ativo.</p>')+'</div>';
+h+='<div class="c"><h3>📅 Reservas da sua unidade</h3>'
++(ress.length?ress.map(function(x){return '<div class="mora-item"><b>'+esc(x.area)+'</b><small>'+dBR(x.data)+' · '+esc(x.ini)+'–'+esc(x.fim)+(x.obs?" · "+esc(x.obs):"")+'</small></div>'}).join(""):'<p class="lg">Nenhuma reserva próxima da sua unidade.</p>')+'</div>';
+h+=verCard();return h}
+function moradorCloudStart(){cloudStop();CL.errd=0;CL.err="";var F=CL.F,u=moradorUnId();
+CL.cols.forEach(function(c){CL.SYN[c]={};CL.meta[c]={fc:false,pw:false}});CL.cfgS="";
+if(!F||!CL.fs){cst("local");render();return}
+if(!u){CL.err="Acesso de morador sem unidade vinculada.";cst("off");render();return}
+var ok=function(){CL.last=Date.now();CL.err="";cst("ok");if(!busy())render();else CL.pend=1};
+var ouvir=function(consulta,aplicar){CL.unsub.push(F.onSnapshot(consulta,{includeMetadataChanges:true},function(s){aplicar(s);ok()},cfail))};
+ouvir(F.query(F.collection(CL.fs,SP+"en"),F.where("un","==",u)),function(s){db.en=s.docs.map(function(d){var o=d.data();o.id=d.id;return o}).sort(function(a,b){return b.t-a.t});moradorCheckEncomendas()});
+var recMap={};var aplicarRec=function(s){s.docs.forEach(function(d){var o=d.data();o.id=d.id;recMap[o.id]=o});db.rec=Object.keys(recMap).map(function(k){return recMap[k]})};
+ouvir(F.query(F.collection(CL.fs,SP+"rec"),F.where("dest","==","todos")),aplicarRec);
+ouvir(F.query(F.collection(CL.fs,SP+"rec"),F.where("dest","==",u)),aplicarRec);
+ouvir(F.query(F.collection(CL.fs,SP+"res"),F.where("un","==",u)),function(s){db.res=s.docs.map(function(d){var o=d.data();o.id=d.id;return o})});
+ouvir(F.query(F.collection(CL.fs,SP+"mo"),F.where("un","==",u)),function(s){db.mo=s.docs.map(function(d){var o=d.data();o.id=d.id;return o})});
+ouvir(F.doc(CL.fs,SP+"un/"+u),function(s){if(s.exists()){var o=s.data();o.id=s.id;db.un=[o]}});
+ouvir(F.doc(CL.fs,SP+"cfg/main"),function(s){if(s.exists()){var sd=Object.assign({},db.cfg,s.data());secStripCfg(sd);db.cfg=sd;if(db.cfg.pushVapid&&("Notification" in window)&&Notification.permission=="granted")moradorPushAssinar()}});
+cst("pend");render()}
+
 function tbl(h,rows,empty,cls,ws,mw0){cls=cls||"cols";if(!ws){var n=h.length,act=h[n-1]===""||h[n-1]=="Ações"||h[n-1]=="Ação";ws=h.map(function(x,i){return act&&i==n-1?16:(act?84/(n-1):100/n)})}var soma=ws.reduce(function(a,b){return a+b},0)||100;ws=ws.map(function(w){return w*100/soma});var mw=mw0||Math.max(340,Math.min(620,h.length*78));return rows.length?'<div class="w"><table class="'+cls+'" style="min-width:'+mw+'px"><colgroup>'+ws.map(function(w){return '<col style="width:'+w+'%">'}).join("")+"</colgroup><tr>"+h.map(function(x){return "<th>"+x+"</th>"}).join("")+"</tr>"+rows.join("")+"</table></div>":'<div class="em">'+empty+"</div>"}
-function render(){nav();var l=L(),h="",hoje=new Date().setHours(0,0,0,0);
+function render(){nav();if(isMorador()){v="morador";$("mn").innerHTML=moradorHtml();return}var l=L(),h="",hoje=new Date().setHours(0,0,0,0);
 if(v=="painel"){var no=db.vi.filter(function(x){return !x.sai&&segUnId(x.un)}),nl=no.filter(late).length,pe=db.en.filter(function(x){return !x.ret&&segUnId(x.un)});
 h=facialLiveHtml()+'<h3 style="margin:4px 2px 8px">📊 Painel — resumo do dia</h3><div class="g g4"><div class="c st" role="button" tabindex="0" onclick="go(\'mon\')"><i>🚪</i><b>'+no.length+'</b><span>No local agora</span></div><div class="c st" role="button" tabindex="0" onclick="go(\'hist\')"><i>📥</i><b>'+db.vi.filter(function(x){return x.ent>=hoje&&segUnId(x.un)}).length+'</b><span>Entradas hoje</span></div><div class="c st" role="button" tabindex="0" onclick="go(\'enc\')"><i>📦</i><b>'+pe.length+'</b><span>Encomendas pendentes</span></div><div class="c st cat-morador" role="button" tabindex="0" onclick="go(\'mo\')"><i>'+(l.emp?"💼":"🏠")+'</i><b>'+segMos().length+'</b><span>'+l.ms+'</span></div></div>';
 h+=painelRecRes();h+='<div class="c"><h3>Últimos eventos</h3><p class="lg">Resumo rápido — o acompanhamento ao vivo fica no Monitoramento.</p>'+tbl(["Quando","Evento","Nome","Tipo",l.u],db.lg.filter(function(x){return (!x.seg||x.seg==segAtual())&&!/^Encomenda/.test(x.a)&&!/^Encomenda:/.test(x.d||"")}).slice(0,5).map(function(x){var e=evp(x);return "<tr><td class='m'>"+fmt(x.t)+"</td><td>"+esc(x.a)+(sentidoLog(x)?"<br>"+sentidoTag(sentidoLog(x)):"")+(x.por?"<br><small>✍️ por "+esc(porTxt(x.por,x.perfil,x.turno))+"</small>":"")+"</td>"+(e?"<td>"+esc(e.n)+"</td><td>"+catTag(e.t)+"</td><td>"+esc(e.u)+"</td>":"<td colspan='3'>"+esc(x.d)+(x.por?"<br><small>✍️ por "+esc(porTxt(x.por,x.perfil,x.turno))+" · "+fmt(x.t)+"</small>":"")+"</td>")+"</tr>"}),"Sem eventos.","cols",[17,23,27,17,16])+"</div>"}
@@ -886,7 +1014,7 @@ if(v=="hist"){h='<div class="c"><h3>Histórico de acessos</h3>'+hfm()+'<input id
 if(v=="pre"){var pp=preaPend(),ph=(db.prea||[]).filter(function(x){return segUnId(x.un)&&(x.usada||x.cancelada)}).sort(function(a,b){return (b.usada||b.cancelada)-(a.usada||a.cancelada)});h='<button class="b" style="margin:0 0 14px" onclick="fprea()">➕ Nova pré-autorização</button><div class="c"><h3>Visitas esperadas</h3>'+tbl(["Nome","Tipo","Data","Destino","Autorizado por","Situação","Assinatura","Ações"],pp.map(preaRow),'Nenhuma pré-autorização pendente.',"cols",[20,13,12,11,15,11,12,16])+"</div>"+(ph.length?'<div class="c"><h3>Utilizadas / canceladas</h3>'+tbl(["Nome","Tipo","Data","Destino","Autorizado por","Situação","Ações"],ph.slice(0,20).map(function(x){return "<tr><td>"+esc(x.nome)+"</td><td>"+catTag(x.tipo||"Visitante")+"</td><td class='m'>"+x.data.split("-").reverse().join("/")+(x.hora?" "+esc(x.hora):"")+"</td><td>"+esc(un(x.un))+"</td><td>"+esc(mo(x.mo))+"</td><td>"+(x.usada?"<span class='tag ok'>Utilizada</span>":"<span class='tag na'>Cancelada</span>")+assHtml(x.usada?x.assUsada:x.assCanc)+"</td><td><button class='b s r' onclick=\"del('prea','"+x.id+"')\">Excluir</button></td></tr>"}),"","cols",[22,14,14,12,16,14,10])+"</div>":"")}
 if(v=="bloq"){h='<button class="b r" style="margin:0 0 14px" onclick="fbloq()">⛔ Bloquear pessoa</button><div class="c"><h3>Lista de bloqueio</h3><p class="lg">Quem está aqui não consegue ter a entrada registrada: ao digitar o nome ou documento, o app mostra alerta vermelho e impede o registro.</p>'+tbl(["Nome","Documento","Motivo","Desde","Assinatura","Ações"],(db.bloq||[]).map(function(b){return "<tr><td>"+esc(b.nome)+"</td><td class='m'>"+esc(b.doc||"—")+"</td><td>"+esc(b.motivo||"—")+"</td><td class='m'>"+fmt(b.t)+"</td><td>"+assHtml(b.ass)+"</td><td><button class='b s' onclick=\"delBloq('"+b.id+"')\">Remover</button></td></tr>"}),"Ninguém na lista de bloqueio.<br><button type='button' class='b r' onclick=\"fbloq()\">⛔ Bloquear pessoa</button>","cols",[24,16,24,14,14,12])+"</div>"}
 if(v=="usr"){h=isAdmin()?usrHtml():""}
-if(v=="cfg"){h=(isAdmin()?('<div class="c"><h3>Configuração</h3><div class="g g2"><div><label>Nome do local</label><input id="cn" value="'+esc(db.cfg.nome)+'"></div><div><label>Modo</label><select id="cm" onchange="cfgSync(\'m\')"><option value="condominio"'+(!effEmp()?" selected":"")+'>Condomínio</option><option value="empresa"'+(effEmp()?" selected":"")+'>Empresa</option></select></div><div><label>Retenção de registros (dias, 0 = manter)</label><input id="cr" type="number" min="0" value="'+db.cfg.ret+'"></div><div><label>Permanência máxima (minutos)</label><input id="cp" type="number" min="10" value="'+(db.cfg.perm||240)+'"></div><div><label>Estrutura dos endereços</label><select id="ce" onchange="cfgSync(\'e\')">'+opE()+'</select></div><p class="lg">Torre/Quadra = <b>Moradores</b> e <b>Unidades</b> (com titular e parentesco). Lista única = <b>Colaboradores</b> e <b>Setores</b>. Ao salvar, os nomes mudam em todo o sistema na hora, sem apagar dados.</p></div><button class="b" onclick="cfg()">Salvar</button></div>'+ccard()+srvCard()+dupCard()+cfgLists()+'<div class="c"><h3>Dados e LGPD</h3><p class="lg">Os dados ficam neste aparelho e, com a nuvem conectada, também no Firebase. Registros de saída antigos são apagados após o prazo de retenção. A foto da pessoa é opcional, comprimida no aparelho e usada só para identificação na portaria; biometria não é coletada aqui. Foto e demais dados pessoais exigem base legal e deliberação da administração/assembleia — colete só com essa autorização.</p><button class="b s" onclick="bk()">Copiar backup (JSON)</button> <button class="b s" onclick="bkpDl()">Baixar backup (arquivo)</button> <button class="b s o" onclick="rest()">Restaurar backup</button> <button class="b s r" onclick="zera()">Apagar tudo</button></div>'):('<div class="c"><h3>Configuração</h3><p class="lg">Você pode <b>adicionar e editar</b> as listas e cadastros abaixo (empresas, origens, transportes, descrições, parentesco, tipos de ocorrência, áreas e chaves) pelo botão <b>＋</b>. Nome do local, modo, estrutura, retenção, backup e exclusões são só do <b>administrador</b>.</p></div>'+ccard()+dupCard()+cfgLists()))+verCard()}
+if(v=="cfg"){h=(isAdmin()?('<div class="c"><h3>Configuração</h3><div class="g g2"><div><label>Nome do local</label><input id="cn" value="'+esc(db.cfg.nome)+'"></div><div><label>Modo</label><select id="cm" onchange="cfgSync(\'m\')"><option value="condominio"'+(!effEmp()?" selected":"")+'>Condomínio</option><option value="empresa"'+(effEmp()?" selected":"")+'>Empresa</option></select></div><div><label>Retenção de registros (dias, 0 = manter)</label><input id="cr" type="number" min="0" value="'+db.cfg.ret+'"></div><div><label>Permanência máxima (minutos)</label><input id="cp" type="number" min="10" value="'+(db.cfg.perm||240)+'"></div><div><label>Estrutura dos endereços</label><select id="ce" onchange="cfgSync(\'e\')">'+opE()+'</select></div><p class="lg">Torre/Quadra = <b>Moradores</b> e <b>Unidades</b> (com titular e parentesco). Lista única = <b>Colaboradores</b> e <b>Setores</b>. Ao salvar, os nomes mudam em todo o sistema na hora, sem apagar dados.</p></div><button class="b" onclick="cfg()">Salvar</button></div>'+ccard()+pwaCard()+srvCard()+dupCard()+cfgLists()+'<div class="c"><h3>Dados e LGPD</h3><p class="lg">Os dados ficam neste aparelho e, com a nuvem conectada, também no Firebase. Registros de saída antigos são apagados após o prazo de retenção. A foto da pessoa é opcional, comprimida no aparelho e usada só para identificação na portaria; biometria não é coletada aqui. Foto e demais dados pessoais exigem base legal e deliberação da administração/assembleia — colete só com essa autorização.</p><button class="b s" onclick="bk()">Copiar backup (JSON)</button> <button class="b s" onclick="bkpDl()">Baixar backup (arquivo)</button> <button class="b s o" onclick="rest()">Restaurar backup</button> <button class="b s r" onclick="zera()">Apagar tudo</button></div>'):('<div class="c"><h3>Configuração</h3><p class="lg">Você pode <b>adicionar e editar</b> as listas e cadastros abaixo (empresas, origens, transportes, descrições, parentesco, tipos de ocorrência, áreas e chaves) pelo botão <b>＋</b>. Nome do local, modo, estrutura, retenção, backup e exclusões são só do <b>administrador</b>.</p></div>'+ccard()+dupCard()+cfgLists()))+verCard()}
 $("mn").innerHTML=h;if(v=="cfg")cst(CL.st);if(v=="usr"&&isAdmin())usrLoad();if(v=="enc")encr();if(v=="hist")hist();if(v=="mo")moList();if(v=="un")unList();}
 function pgOn(){var b=$("pgb");return !!b&&b.classList.contains("on")}
 /* ===== Marca e modelo de veículos (Brasil) ===== */
@@ -1546,10 +1674,10 @@ function busy(){var a=document.activeElement,g=function(i){var e=$(i);return e&&
 function cloudRender(){if(busy()){CL.pend=1;return}CL.pend=0;if(v=="hist")hist();else if(v=="cfg")cst(CL.st);else render()}
 setInterval(function(){if(CL.pend)cloudRender()},2500);
 function cfail(e){CL.err=e&&e.code=="permission-denied"?"Sem permissão na nuvem: as regras do Firestore estão negando leitura/escrita. Publique as regras atualizadas e toque em Atualizar agora.":e&&e.code=="unavailable"?"Sem conexão com a nuvem no momento.":"Erro ao sincronizar com a nuvem"+(e&&e.code?" ("+e.code+")":"")+".";cst("off");if(!CL.errd){CL.errd=1;toast("🔴 "+CL.err,"er")}clearTimeout(CL.retry);CL.retry=setTimeout(function(){cloudRefresh(1)},30000)}
-function ccard(){return '<div class="c"><h3>Nuvem (Firebase)</h3><p class="lg" id="cst"></p><button type="button" class="b s" onclick="cloudRefresh(1)">🔄 Atualizar agora</button><p class="lg">Login obrigatório: só usuários cadastrados pelo administrador (porteiros e administradores) acessam os dados. Gerencie em Menu ☰ → Usuários.</p></div>'}
-function cloudStop(){CL.cols.forEach(function(c){if(CL.SYN[c])CL.P[c]=CL.SYN[c]});if(CL.cfgS!==null&&CL.cfgS!==undefined)CL.cfgP=CL.cfgS;cpers();CL.unsub.forEach(function(f){try{f()}catch(e){}});CL.unsub=[];CL.SYN={};CL.meta={};CL.cfgS=null;clearTimeout(CL.tm)}
+function ccard(){return '<div class="c"><h3>Nuvem (Firebase)</h3><p class="lg" id="cst"></p><button type="button" class="b s" onclick="cloudRefresh(1)">🔄 Atualizar agora</button><p class="lg">Login obrigatório: só usuários cadastrados pelo administrador (administradores, porteiros e moradores vinculados a uma unidade) acessam os dados. Gerencie em Menu ☰ → Usuários.</p></div>'}
+function cloudStop(){if(isMorador()){CL.unsub.forEach(function(f){try{f()}catch(e){}});CL.unsub=[];CL.SYN={};CL.meta={};CL.cfgS=null;clearTimeout(CL.tm);return}CL.cols.forEach(function(c){if(CL.SYN[c])CL.P[c]=CL.SYN[c]});if(CL.cfgS!==null&&CL.cfgS!==undefined)CL.cfgP=CL.cfgS;cpers();CL.unsub.forEach(function(f){try{f()}catch(e){}});CL.unsub=[];CL.SYN={};CL.meta={};CL.cfgS=null;clearTimeout(CL.tm)}
 function cloudRefresh(manual){var agora=Date.now();if(!manual&&agora-CL.lastRef<8000){cloudRender();return}CL.lastRef=agora;if(!navigator.onLine){CL.err="Aparelho sem internet.";cst("off");return}if(!CL.fs){cloudInit();return}if(!CL.user){cst(CL.err?"off":"local");return}CL.err="";CL.errd=0;cst("pend");cloudStart();cloudPush();if(manual)toast("🔄 Buscando atualizações da nuvem…","in")}
-function cloudStart(){cloudStop();CL.errd=0;CL.err="";var F=CL.F;CL.cols.forEach(function(c){CL.SYN[c]=null;CL.unsub.push(F.onSnapshot(F.collection(CL.fs,SP+c),{includeMetadataChanges:true},function(s){cloudSnap(c,s)},cfail))});
+function cloudStart(){if(isMorador())return moradorCloudStart();cloudStop();CL.errd=0;CL.err="";var F=CL.F;CL.cols.forEach(function(c){CL.SYN[c]=null;CL.unsub.push(F.onSnapshot(F.collection(CL.fs,SP+c),{includeMetadataChanges:true},function(s){cloudSnap(c,s)},cfail))});
 CL.unsub.push(F.onSnapshot(F.doc(CL.fs,SP+"cfg/main"),function(s){cloudCfg(s)},cfail));cst("pend")}
 function csort(c){var f={vi:function(a,b){return b.ent-a.ent},lg:function(a,b){return b.t-a.t},en:function(a,b){return b.t-a.t},oc:function(a,b){return b.t-a.t},bloq:function(a,b){return b.t-a.t},prea:function(a,b){return b.t-a.t},chh:function(a,b){return b.t-a.t},res:function(a,b){return (b.t||0)-(a.t||0)},rec:function(a,b){return (b.t||0)-(a.t||0)},rcr:function(a,b){return (b.t||0)-(a.t||0)},chv:function(a,b){return String(a.nome||"").localeCompare(String(b.nome||""),"pt-BR")},dsp:function(a,b){return String(a.nome||"").localeCompare(String(b.nome||""),"pt-BR")},vag:function(a,b){return String(a.num||"").localeCompare(String(b.num||""),"pt-BR",{numeric:true})},mo:function(a,b){return String(a.id).localeCompare(b.id)},un:function(a,b){return String(a.id).localeCompare(b.id)}}[c];if(f)db[c].sort(f)}
 function cloudSnap(c,s){var S=CL.SYN[c],P=CL.P[c]||{};if(S===undefined)return;CL.meta[c]={fc:s.metadata.fromCache,pw:s.metadata.hasPendingWrites};if(!s.metadata.fromCache){CL.last=Date.now();CL.err=""}
@@ -1571,8 +1699,8 @@ function cloudCfg(s){var D={modo:"condominio",nome:"",ret:180,perm:240};if(s.met
 if(CL.cfgS===null){if(!s.exists())CL.cfgS="";else{var sd=Object.assign({},D,s.data()),sh=chs(sd),P=CL.cfgP;secStripCfg(sd);var sdLimpo=chs(sd);secStripCfg(db.cfg);var lh=chs(db.cfg);if(lh==sdLimpo){CL.cfgS=isAdmin()?sh:sdLimpo;CL.cfgP=CL.cfgS}else if(P!==undefined&&lh!=P&&sh==P)CL.cfgS=(!isAdmin()&&lh==sdLimpo)?lh:sh;else{db.cfg=sd;CL.cfgS=isAdmin()?sh:sdLimpo;CL.cfgP=CL.cfgS}}}
 else if(s.exists()){var _sd=Object.assign({},D,s.data()),_sh=chs(_sd);secStripCfg(_sd);secStripCfg(db.cfg);if(chs(db.cfg)!=CL.cfgS&&(_sh==CL.cfgS||chs(_sd)==CL.cfgS)){/* eco: mantém edição local */}else{db.cfg=_sd;CL.cfgS=isAdmin()?_sh:chs(_sd);CL.cfgP=CL.cfgS}}
 lsave();cpers();cloudPush();cstat();cloudRender()}
-function cloudPush(){if(!CL||!CL.fs||!CL.user)return;clearTimeout(CL.tm);CL.tm=setTimeout(cloudFlush,400)}
-function cloudFlush(){if(!CL||!CL.fs||!CL.user)return;if(CL.flushing){CL.again=1;return}secStripDb(db);var F=CL.F,ops=[];
+function cloudPush(){if(isMorador()||!CL||!CL.fs||!CL.user)return;clearTimeout(CL.tm);CL.tm=setTimeout(cloudFlush,400)}
+function cloudFlush(){if(isMorador()||!CL||!CL.fs||!CL.user)return;if(CL.flushing){CL.again=1;return}secStripDb(db);var F=CL.F,ops=[];
 CL.cols.forEach(function(c){var S=CL.SYN[c];if(S===null||S===undefined)return;var cur={};db[c].forEach(function(x){if(!x.id)return;cur[x.id]=1;var h=chs(x);if(S[x.id]!==h){var adm=c=="dsp"||(c=="vag"&&S[x.id]===undefined)||((c=="bloq"||c=="lg"||c=="chh")&&S[x.id]!==undefined);ops.push(["s",c,x.id,cclone(x),adm?"adm":"op",S[x.id]!==undefined,h])}});Object.keys(S).forEach(function(id){if(!cur[id])ops.push(["d",c,id,null,"del",true,null])})});
 var hc=chs(db.cfg);if(CL.cfgS!==null&&CL.cfgS!==hc)ops.push(["c",null,null,cclone(db.cfg),"cfg",CL.cfgS!=="",hc]);
 if(!ops.length){cstat();return}CL.flushing=1;
@@ -2155,10 +2283,11 @@ return F.setDoc(F.doc(CL.fs,SP+"usuarios/"+user.uid),prof).then(function(){
 return F.setDoc(F.doc(CL.fs,SP+"cfg/bootstrap"),{adminCriado:true,em:Date.now()})
 }).then(function(){AU.boot=true;lgAplicar(user,prof)})}
 function lgAplicar(user,prof){AU.user=user;AU.prof=prof;AU.offline=false;CL.user=user;
-prof.login=lgLoginDoUser(prof);try{localStorage.setItem(KEY+"_usr",JSON.stringify({uid:user.uid,nome:prof.nome,turno:prof.turno||"",login:prof.login,email:prof.email,emailAuth:prof.emailAuth||user.email,perfil:prof.perfil,ativo:true}))}catch(e){}
+prof.login=lgLoginDoUser(prof);try{localStorage.setItem(KEY+"_usr",JSON.stringify({uid:user.uid,nome:prof.nome,turno:prof.turno||"",login:prof.login,email:prof.email,emailAuth:prof.emailAuth||user.email,perfil:prof.perfil,un:prof.un||"",mo:prof.mo||"",ativo:true}))}catch(e){}
+if(prof.perfil=="morador"){v="morador";CL.P={};CL.cfgP=undefined}
 aplicarPerfil();if(isAdmin()){mig();purge();var _F=CL.F;_F.getDoc(_F.doc(CL.fs,SP+"cfg/bootstrap")).then(function(b){if(!b.exists())return _F.setDoc(_F.doc(CL.fs,SP+"cfg/bootstrap"),{adminCriado:true,em:Date.now()})}).catch(function(){})}
 cloudStart();render();
-lgLimpar();toast("Bem-vindo(a), "+(usrNomeReal(prof)||prof.nome||prof.login||prof.email)+" ("+(prof.perfil=="admin"?"Administrador":"Porteiro")+")","ok")}
+lgLimpar();toast("Bem-vindo(a), "+(usrNomeReal(prof)||prof.nome||prof.login||prof.email)+" ("+(prof.perfil=="admin"?"Administrador":prof.perfil=="morador"?"Morador":"Porteiro")+")","ok")}
 function lgAuthMudou(user){
 if(!user){CL.user=null;cloudStop();
 if(AU.prof&&AU.offline&&!navigator.onLine)return; /* sessão salva offline: mantém aberto */
@@ -2179,13 +2308,13 @@ if(AU.prof&&AU.prof.uid==user.uid){AU.user=user;CL.user=user;AU.offline=true;apl
 lgBotoesReset();lgErro(lgMsgErro(e))})}
 function lgSair(){ask("Sair do sistema neste aparelho? Para voltar, será preciso entrar com usuário e senha.",function(){
 drwc();AU.offline=false;
-var fim=function(){AU.prof=null;AU.user=null;CL.user=null;cloudStop();try{localStorage.removeItem(KEY+"_usr")}catch(e){}v="painel";lgTela("entrar");aplicarPerfil();lgLimpar();render();lgChecarPrimeiro()};
+var eraMorador=isMorador();var fim=function(){if(eraMorador){try{localStorage.removeItem(KEY+"_usr")}catch(e){}location.reload();return}AU.prof=null;AU.user=null;CL.user=null;cloudStop();try{localStorage.removeItem(KEY+"_usr")}catch(e){}v="painel";lgTela("entrar");aplicarPerfil();lgLimpar();render();lgChecarPrimeiro()};
 if(AU.auth)AU.A.signOut(AU.auth).then(fim).catch(fim);else fim();
 },"Sair","Sair do sistema")}
 /* --- Tela de usuários (só administrador) --- */
 var USERS=null;
 function usrHtml(){return '<button class="b" style="margin:0 0 14px" onclick="usrNovo()">➕ Novo usuário</button>'
-+'<div class="c"><h3>Usuários do sistema</h3><p class="lg"><b>Administrador</b>: acesso total. <b>Porteiro</b>: operação do dia a dia, cadastra e edita morador/colaborador, unidade/setor, listas da Configuração e chaves; sem excluir cadastros, sem backup e sem Usuários. O porteiro entra só com o <b>usuário (login)</b> e a senha — sem precisar de e-mail. Desativar bloqueia a entrada na hora.</p><div id="usrl"><div class="em">Carregando usuários…</div></div></div>'}
++'<div class="c"><h3>Usuários do sistema</h3><p class="lg"><b>Administrador</b>: acesso total. <b>Porteiro</b>: operação do dia a dia, cadastra e edita morador/colaborador, unidade/setor, listas da Configuração e chaves; sem excluir cadastros, sem backup e sem Usuários. <b>Morador</b>: entra no aplicativo PWA e vê só encomendas, recados e reservas da unidade dele. Porteiro e morador entram só com o <b>usuário (login)</b> e a senha — sem precisar de e-mail. Desativar bloqueia a entrada na hora.</p><div id="usrl"><div class="em">Carregando usuários…</div></div></div>'}
 function usrLoad(){if(!isAdmin()||!CL.fs)return;var F=CL.F;
 F.getDocs(F.collection(CL.fs,SP+"usuarios")).then(function(s){USERS=[];s.forEach(function(d){var o=d.data();o.uid=d.id;o.login=lgLoginDoUser(o);USERS.push(o)});
 USERS.sort(function(a,b){return String(a.nome||a.login||a.email).localeCompare(String(b.nome||b.login||b.email),"pt-BR")});usrLista()})
@@ -2198,7 +2327,7 @@ function usrUltimoAdmin(u){return u&&u.perfil=="admin"&&u.ativo!==false&&usrAdmi
 function usrLista(){var o=$("usrl");if(!o||!USERS)return;
 o.innerHTML='<p class="lg">👆 Toque na linha do usuário (ou em <b>✏️ Editar</b>) para abrir o cadastro e editar nome, perfil, turno e situação.</p>'
 +tbl(["Nome","Perfil","Login","Situação","Ações"],USERS.map(function(u){var eu=AU.user&&u.uid==AU.user.uid,lg=lgLoginDoUser(u);
-return '<tr class="clk" tabindex="0" title="Toque para editar" onclick="usrEditar(\''+u.uid+'\')" onkeydown="if(event.key==\'Enter\')usrEditar(\''+u.uid+'\')"><td><b>'+esc(usrNomeReal(u)||u.nome||lg||u.email)+"</b>"+(eu?' <span class="tag">você</span>':"")+(!usrNomeReal(u)?' <span class="tag na">falta o nome real</span>':"")+"</td><td>"+'<span class="tag '+(u.perfil=="admin"?"p":"ok")+'">'+(u.perfil=="admin"?"🛡️ ":"🚪 ")+esc(usrRotulo(u))+"</span></td><td>"+(lg?"<b>"+esc(lg)+"</b>":'<span class="tag na">sem login simples</span>')+"</td><td>"+(u.ativo===false?'<span class="tag na">Desativado</span>':'<span class="tag ok">Ativo</span>')+"</td><td>"
+return '<tr class="clk" tabindex="0" title="Toque para editar" onclick="usrEditar(\''+u.uid+'\')" onkeydown="if(event.key==\'Enter\')usrEditar(\''+u.uid+'\')"><td><b>'+esc(usrNomeReal(u)||u.nome||lg||u.email)+"</b>"+(eu?' <span class="tag">você</span>':"")+(!usrNomeReal(u)?' <span class="tag na">falta o nome real</span>':"")+"</td><td>"+'<span class="tag '+(u.perfil=="admin"?"p":"ok")+'">'+(u.perfil=="admin"?"🛡️ ":u.perfil=="morador"?"🏠 ":"🚪 ")+esc(usrRotulo(u))+(u.perfil=="morador"&&u.un?" · "+esc(un(u.un)):"")+"</span></td><td>"+(lg?"<b>"+esc(lg)+"</b>":'<span class="tag na">sem login simples</span>')+"</td><td>"+(u.ativo===false?'<span class="tag na">Desativado</span>':'<span class="tag ok">Ativo</span>')+"</td><td>"
 +'<button type="button" class="b s" onclick="event.stopPropagation();usrEditar(\''+u.uid+'\')">✏️ Editar</button>'
 +"</td></tr>"}),'Nenhum usuário encontrado.',"cols",[30,22,18,14,16])}
 function usrValidaLogin(bruto,excetoUid){var lg=lgNormLogin(bruto);
@@ -2212,10 +2341,13 @@ function usrNovo(){if(!soAdmin())return;
 fgo("Novo usuário",'<div class="g g2"><div><label>Nome do usuário (nome real)*</label><input id="usn" autocomplete="off" placeholder="Ex.: Carlos Silva"></div><div>'+usrTurnoFld("ust","")+'</div>'
 +'<div><label>Usuário (login)*</label><input id="usl" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Ex.: carlos"></div>'
 +'<div><label>Senha inicial* (mín. 6)</label><input id="uss" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Senha que ele vai usar"></div>'
-+'<div><label>Perfil*</label><select id="usp"><option value="porteiro">🚪 Porteiro</option><option value="admin">🛡️ Administrador</option></select></div>'
++'<div><label>Perfil*</label><select id="usp" onchange="usrNovoPerfil()"><option value="porteiro">🚪 Porteiro</option><option value="morador">🏠 Morador (aplicativo PWA)</option><option value="admin">🛡️ Administrador</option></select></div>'
++'<div id="usmor" style="display:none"><label>Morador cadastrado*</label><select id="usmo" onchange="usrNovoMorador()">'+usrMoradorOpts("")+'</select><small class="lg">O acesso fica vinculado à unidade deste morador.</small></div>'
++'<div id="usunw" style="display:none"><label>Unidade*</label><select id="usun">'+usrUnidadeOpts("")+'</select></div>'
 +'<div><label>E-mail (opcional)</label><input id="use" type="email" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Só se a pessoa tiver"></div></div>'
 +'<p class="lg">A <b>assinatura</b> mostra o <b>nome real</b> junto do turno: “por Carlos Silva — Porteiro Diurno”. O <b>usuário (login)</b> é só para entrar. Passe para a pessoa o usuário e a senha inicial, sem e-mail. Você continua logado como administrador.</p>',"Criar usuário",usrCriar)}
-function usrCriar(){if(!soAdmin())return false;var no=$("usn").value.trim(),tu=usrTurnoVal("ust"),se=$("uss").value,pf=$("usp").value,em=$("use").value.trim().toLowerCase();
+function usrCriar(){if(!soAdmin())return false;var no=$("usn").value.trim(),tu=usrTurnoVal("ust"),se=$("uss").value,pf=$("usp").value,em=$("use").value.trim().toLowerCase(),unId=pf=="morador"?$("usun").value:"",moId=pf=="morador"?$("usmo").value:"";
+if(pf=="morador"){var _mm=db.mo.filter(function(y){return y.id==moId})[0];if(!_mm||!unId||_mm.un!=unId)return toast("Selecione o morador cadastrado para vincular o acesso à unidade dele","wa");no=no||_mm.nome;tu=""}
 if(!no)return toast("Informe o nome do usuário (nome real)","wa");
 if(nomeGenerico(no))return toast("“"+no+"” é o turno, não o nome: informe o nome real da pessoa e escolha o turno no campo ao lado","wa");
 var vl=usrValidaLogin($("usl").value);if(vl.erro)return toast(vl.erro,"wa");
@@ -2228,10 +2360,10 @@ var sa=AU.A.getAuth(sec);
 AU.A.createUserWithEmailAndPassword(sa,emAuth,se).then(function(cred){
 novoUser=cred.user;var uid2=cred.user.uid;
 return AU.A.updateProfile(cred.user,{displayName:no}).catch(function(){}).then(function(){
-return F.setDoc(F.doc(CL.fs,SP+"usuarios/"+uid2),{nome:no,turno:tu,login:vl.login,email:em,emailAuth:emAuth,perfil:pf,ativo:true,criadoEm:Date.now()})})
+return F.setDoc(F.doc(CL.fs,SP+"usuarios/"+uid2),{nome:no,turno:tu,login:vl.login,email:em,emailAuth:emAuth,perfil:pf,un:unId,mo:moId,ativo:true,criadoEm:Date.now()})})
 }).then(function(){concluido=true;return AU.A.signOut(sa).catch(function(){})})
 .then(function(){try{AU.mApp.deleteApp(sec)}catch(e){}
-log("Usuário","Criado: "+no+" ("+(pf=="admin"?"Administrador":"Porteiro")+")");
+log("Usuário","Criado: "+no+" ("+(pf=="admin"?"Administrador":pf=="morador"?"Morador · "+un(unId):"Porteiro")+")");
 toast("Usuário "+vl.login+" criado — passe o login e a senha para a pessoa","ok");fgc();usrLoad()})
 .catch(function(e){var fim=function(){try{AU.mApp.deleteApp(sec)}catch(x){}toast(lgMsgErro(e,"login"),"er")};if(novoUser&&!concluido&&AU.A.deleteUser)AU.A.deleteUser(novoUser).then(fim,fim);else fim()});
 return false}
@@ -2274,8 +2406,10 @@ var senhaHtml=eu?(emReal?'<p class="lg"><b>Senha:</b> para trocar a sua senha, e
 :'<p class="lg"><b>Senha:</b> para redefinir a senha desta pessoa, defina um novo login com nova senha inicial (o perfil e o histórico são mantidos).</p><button type="button" class="b s" onclick="usrLogin(\''+uid2+'\')">'+(lg?"🔑 Trocar login / redefinir senha":"🔑 Definir login e senha")+'</button>';
 fgo(eu?"Editar meu cadastro de administrador":"Editar usuário",'<p class="lg" style="margin-top:0">A <b>assinatura</b> mostra o <b>nome real</b> junto do turno. Registros antigos mantêm a assinatura da época; as mudanças valem dos próximos procedimentos em diante.</p>'
 +'<div class="g g2"><div><label>Nome de exibição (nome real)*</label><input id="une" autocomplete="off" placeholder="Ex.: Carlos Silva" value="'+esc(real)+'"></div><div>'+usrTurnoFld("unt",tu)+'</div>'
-+'<div><label>Perfil*</label><select id="unp"'+(eu?" disabled":"")+'><option value="porteiro"'+(u.perfil!="admin"?" selected":"")+'>🚪 Porteiro</option><option value="admin"'+(u.perfil=="admin"?" selected":"")+'>🛡️ Administrador</option></select>'+(eu?'<p class="lg">Você não pode mudar o seu próprio perfil.</p>':"")+'</div>'
++'<div><label>Perfil*</label><select id="unp" onchange="usrEditarPerfil()"'+(eu?" disabled":"")+'><option value="porteiro"'+(u.perfil=="porteiro"?" selected":"")+'>🚪 Porteiro</option><option value="morador"'+(u.perfil=="morador"?" selected":"")+'>🏠 Morador (aplicativo PWA)</option><option value="admin"'+(u.perfil=="admin"?" selected":"")+'>🛡️ Administrador</option></select>'+(eu?'<p class="lg">Você não pode mudar o seu próprio perfil.</p>':"")+'</div>'
 +'<div><label>Situação*</label><select id="uns"'+(eu?" disabled":"")+'><option value="1"'+(u.ativo!==false?" selected":"")+'>Ativo</option><option value="0"'+(u.ativo===false?" selected":"")+'>Inativo (sem acesso)</option></select>'+(eu?'<p class="lg">Você não pode desativar a si mesmo.</p>':"")+'</div>'
++'<div id="unmor" style="display:'+(u.perfil=="morador"?"block":"none")+'"><label>Morador cadastrado*</label><select id="unmo" onchange="usrEditarMorador()">'+usrMoradorOpts(u.mo||"")+'</select></div>'
++'<div id="ununw" style="display:'+(u.perfil=="morador"?"block":"none")+'"><label>Unidade*</label><select id="unun">'+usrUnidadeOpts(u.un||"")+'</select></div>'
 +'<div><label>Usuário (login)</label><input value="'+esc(lg||"— entra pelo e-mail")+'" disabled></div>'
 +'<div><label>E-mail</label><input value="'+esc(emReal||"—")+'" disabled></div></div>'
 +senhaHtml
@@ -2287,17 +2421,18 @@ if(!AU.A||!AU.A.sendPasswordResetEmail||!AU.auth)return toast("Conectando… agu
 AU.A.sendPasswordResetEmail(AU.auth,em).then(function(){toast("Link de redefinição enviado para o seu e-mail","ok")}).catch(function(e){toast(lgMsgErro(e),"er")})}
 function usrEditarSalvar(uid2){if(!soAdmin())return false;var u=usrAcha(uid2);if(!u)return false;
 var no=$("une").value.trim(),tu=usrTurnoVal("unt"),eu=AU.user&&uid2==AU.user.uid;
-var pf=eu?u.perfil:$("unp").value,ativo=eu?u.ativo!==false:$("uns").value=="1";
+var pf=eu?u.perfil:$("unp").value,ativo=eu?u.ativo!==false:$("uns").value=="1",unId=pf=="morador"?$("unun").value:"",moId=pf=="morador"?$("unmo").value:"";
+if(pf=="morador"){var _mm2=db.mo.filter(function(y){return y.id==moId})[0];if(!_mm2||!unId||_mm2.un!=unId){toast("Selecione o morador cadastrado para vincular o acesso à unidade dele","wa");return false}tu=""}
 if(!no){toast("Informe o nome de exibição (nome real)","wa");return false}
 if(nomeGenerico(no)){toast("“"+no+"” é o turno, não o nome: informe o nome real da pessoa e mantenha o turno no campo ao lado","wa");return false}
 if(eu&&(pf!=u.perfil||ativo!==(u.ativo!==false))){toast("Você não pode se rebaixar nem se desativar","wa");return false}
 if(u.perfil=="admin"&&u.ativo!==false&&(pf!="admin"||!ativo)&&usrAdminsAtivos(uid2)==0){toast("Não dá para rebaixar/desativar: é o único administrador ativo do sistema. Promova outro usuário a administrador antes.","wa");return false}
 var F=CL.F;
-F.updateDoc(F.doc(CL.fs,SP+"usuarios/"+uid2),{nome:no,turno:tu,perfil:pf,ativo:ativo}).then(function(){
-u.nome=no;u.turno=tu;u.perfil=pf;u.ativo=ativo;
+F.updateDoc(F.doc(CL.fs,SP+"usuarios/"+uid2),{nome:no,turno:tu,perfil:pf,un:unId,mo:moId,ativo:ativo}).then(function(){
+u.nome=no;u.turno=tu;u.perfil=pf;u.un=unId;u.mo=moId;u.ativo=ativo;
 if(eu){AU.prof.nome=no;AU.prof.turno=tu;AU.prof.perfil=pf;AU.prof.ativo=ativo;try{var _c=JSON.parse(localStorage.getItem(KEY+"_usr")||"null");if(_c){_c.nome=no;_c.turno=tu;_c.perfil=pf;_c.ativo=ativo;localStorage.setItem(KEY+"_usr",JSON.stringify(_c))}}catch(e){}
 if(AU.A&&AU.A.updateProfile&&AU.user)AU.A.updateProfile(AU.user,{displayName:no}).catch(function(){})}
-log("Usuário","Cadastro atualizado: "+porTxt(no,pf,tu)+(ativo?"":" (inativo)"));toast("Salvo — assinatura: "+porTxt(no,pf,tu),"ok");fgc();usrLoad();render()})
+log("Usuário","Cadastro atualizado: "+porTxt(no,pf,tu)+(ativo?"":" (inativo)"));toast(pf=="morador"?"Salvo — morador vinculado à unidade "+un(unId):"Salvo — assinatura: "+porTxt(no,pf,tu),"ok");fgc();usrLoad();render()})
 .catch(function(e){toast(lgMsgErro(e),"er")});
 return false}
 function usrToggle(uid2){if(!soAdmin())return;var u=usrAcha(uid2);if(!u)return;
@@ -2307,7 +2442,7 @@ usrGrava(uid2,{ativo:u.ativo===false},(u.ativo===false?"Ativado: ":"Desativado: 
 function usrPerfil(uid2,pf){if(!soAdmin())return;var u=usrAcha(uid2);if(!u)return;
 if(AU.user&&uid2==AU.user.uid)return toast("Você não pode mudar o seu próprio perfil","wa");
 if(pf!="admin"&&usrUltimoAdmin(u))return toast("Não dá para rebaixar: é o único administrador ativo do sistema. Promova outro usuário a administrador antes.","wa");
-usrGrava(uid2,{perfil:pf},"Perfil de "+(u.nome||lgLoginDoUser(u)||u.email)+" agora é "+(pf=="admin"?"Administrador":"Porteiro"))}
+usrGrava(uid2,{perfil:pf},"Perfil de "+(u.nome||lgLoginDoUser(u)||u.email)+" agora é "+usrPerfilTxt(pf))}
 function usrDel(uid2){if(!soAdmin())return;var u=usrAcha(uid2);if(!u)return;
 if(AU.user&&uid2==AU.user.uid)return toast("Você não pode excluir a si mesmo","wa");
 if(usrUltimoAdmin(u))return toast("Não dá para excluir: é o único administrador ativo do sistema","wa");
