@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- PJ Controle de Acesso — versão 1.24.0 (2026-12-25). Arquivo para o GitHub: index.html. REGRA DE VERSÃO (Paulo, 2026-12-20): toda atualização entregue incrementa PJ_VERSAO — correção +0.0.1, função nova +0.1.0 — e o resumo da entrega informa a versão nova. -->
+<!-- PJ Controle de Acesso — versão 1.25.0 (2026-12-25). Arquivo para o GitHub: index.html. REGRA DE VERSÃO (Paulo, 2026-12-20): toda atualização entregue incrementa PJ_VERSAO — correção +0.0.1, função nova +0.1.0 — e o resumo da entrega informa a versão nova. -->
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" id="mtc" content="#0b2a5b">
@@ -341,6 +341,15 @@ body,nav,.c,#drw,#lgn .lcard{transition:background-color .25s,color .25s,border-
 .faclive .fldado small{display:block;color:var(--mu);font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
 .faclive .fldado span{display:block;font-size:14px;font-weight:700;line-height:1.3;overflow-wrap:anywhere}
 .faclive .fldado.alerta{border-color:#f59e0b}.faclive .fldado.clk{cursor:pointer}.faclive .fldado.clk:hover{border-color:var(--pr)}.faclive .fldado.clk:focus-visible{outline:3px solid var(--pr);outline-offset:2px}
+/* v1.25.0: quadradinhos com cores por situação — leitura rápida pro porteiro */
+.faclive .fldado.verde{background:#dcfce7;border:2px solid #16a34a}.faclive .fldado.verde small{color:#166534}.faclive .fldado.verde span{color:#14532d}
+.faclive .fldado.laranja{background:#ffedd5;border:2px solid #ea580c}.faclive .fldado.laranja small{color:#9a3412}.faclive .fldado.laranja span{color:#7c2d12}
+.faclive .fldado.vermelho{background:#fee2e2;border:2px solid #dc2626}.faclive .fldado.vermelho small{color:#991b1b}.faclive .fldado.vermelho span{color:#7f1d1d}
+.faclive .fldado.cinza{background:var(--bg);border:1px solid var(--bd);opacity:.85}
+.faclive .fldado.encdestaque{background:#fef3c7;border:3px solid #f59e0b;box-shadow:0 0 0 3px rgba(245,158,11,.35);animation:encpulso 1.6s ease-in-out infinite}
+.faclive .fldado.encdestaque small{color:#92400e}.faclive .fldado.encdestaque span{color:#78350f;font-size:15px}
+@keyframes encpulso{0%,100%{box-shadow:0 0 0 2px rgba(245,158,11,.25)}50%{box-shadow:0 0 0 6px rgba(245,158,11,.45)}}
+@media(prefers-reduced-motion:reduce){.faclive .fldado.encdestaque{animation:none}}
 @media(max-width:900px){.faclive{grid-template-columns:170px 1fr}.faclive .flfoto{width:170px;min-height:170px}.faclive .fldados{grid-column:1/-1}}
 @media(max-width:640px){.faclive{gap:10px;grid-template-columns:150px 1fr}.faclive .flfoto{width:150px;min-height:150px}.faclive .flinfo b{font-size:17px}.faclive .fldados{grid-template-columns:1fr 1fr}.faclive .fldado span{font-size:13px}}
 </style></head><body>
@@ -377,7 +386,7 @@ body,nav,.c,#drw,#lgn .lcard{transition:background-color .25s,color .25s,border-
 </div></div>
 <script>
 /* Versão do sistema: incrementar a cada entrega (correção +0.0.1, função nova +0.1.0) e informar a versão nova no resumo. */
-var PJ_VERSAO="1.24.0";
+var PJ_VERSAO="1.25.0";
 /* ===== Tema dia/noite: claro (dia) / escuro (noite) / automático (segue o celular).
    Preferência em chave própria (pj_tema_v1): não apaga nem altera dados, login ou turno do porteiro. ===== */
 function temaPref(){try{var p=localStorage.getItem("pj_tema_v1");return(p=="light"||p=="dark")?p:"auto"}catch(e){return"auto"}}
@@ -748,7 +757,7 @@ if(!veis.length){var vr=regs.filter(function(y){return y.placa}).sort(function(a
 var enc=unId?(db.en||[]).filter(function(e){return !e.ret&&e.un==unId}).length:null;
 var sit=aberto?("🟢 No local · permanência "+fd(Date.now()-aberto.ent)):(u.sentido=="negado"?"⛔ Não entrou (negado)":"⚪ Fora do local");
 var itens=[];
-var add=function(rot,val,alerta){if(val!==null&&val!==undefined&&val!=="")itens.push('<div class="fldado'+(alerta?" alerta":"")+'"><small>'+rot+'</small><span>'+val+'</span></div>')};
+var add=function(rot,val,cls){if(val!==null&&val!==undefined&&val!=="")itens.push('<div class="fldado'+(cls?" "+cls:"")+'"><small>'+rot+'</small><span>'+val+'</span></div>')};
 add(L().u,unId?esc(un(unId)):"—");
 if(m&&m.par)add("Vínculo",esc(m.par));
 if(!m&&x.mo)add(L().m+" responsável",esc(mo(x.mo)));
@@ -756,13 +765,13 @@ if(x.emp)add("Empresa",esc(x.emp));
 add("Telefone",tel?esc(tel):"não informado");
 add("Documento",doc?esc(mask(doc)):"não informado");
 add("Veículo",veis.length?"🚗 "+esc(veis.join(" · ")):"Pedestre / sem veículo");
-add("Situação",sit);
-add("Última entrada",ultEnt?fmt(ultEnt.ent):"—");
-add("Última saída",ultSai?fmt(ultSai.sai):(aberto?"ainda no local":"—"));
+add("Situação",sit,aberto?"verde":(u.sentido=="negado"?"vermelho":"cinza"));
+add("Última entrada",ultEnt?"⬆ "+fmt(ultEnt.ent):"—",ultEnt?"verde":"cinza");
+add("Última saída",ultSai?"⬇ "+fmt(ultSai.sai):(aberto?"ainda no local":"—"),ultSai?"laranja":"cinza");
 if(enc!==null){var rot="Encomendas "+L().up+" "+L().u.toLowerCase();
-if(enc>0)itens.push('<div class="fldado alerta clk" role="button" tabindex="0" title="Toque para dar baixa/entrega" onclick="facialEnc(\''+unId+'\',\''+(m?m.id:"")+'\')" onkeydown="if(event.key==\'Enter\'||event.key==\' \'){event.preventDefault();facialEnc(\''+unId+'\',\''+(m?m.id:"")+'\')}"><small>'+rot+'</small><span>📦 '+enc+" pendente"+(enc>1?"s":"")+' · toque para entregar ›</span></div>');
-else add(rot,"nenhuma pendente")}
-if(m)add("Autoriza visitas e entregas",autz(m)?"✅ Sim":"🚫 Não");
+if(enc>0)itens.push('<div class="fldado encdestaque clk" role="button" tabindex="0" title="Toque para dar baixa/entrega" onclick="facialEnc(\''+unId+'\',\''+(m?m.id:"")+'\')" onkeydown="if(event.key==\'Enter\'||event.key==\' \'){event.preventDefault();facialEnc(\''+unId+'\',\''+(m?m.id:"")+'\')}"><small>'+rot+'</small><span>📦 '+enc+" pendente"+(enc>1?"s":"")+' · toque para entregar ›</span></div>');
+else add(rot,"nenhuma pendente","cinza")}
+if(m)add("Autoriza visitas e entregas",autz(m)?"✅ Sim":"🚫 Não",autz(m)?"verde":"vermelho");
 return '<div class="fldados">'+itens.join("")+'</div>'}
 /* v1.24.0: quadradinho Encomendas clicável — abre DIRETO a janela de baixa (quem está retirando);
    se houver mais de uma pendente na unidade, lista só as dela para escolher e já abre a baixa da escolhida.
