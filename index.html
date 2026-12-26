@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- PJ Controle de Acesso — versão 1.35.0 (2026-12-26). Arquivo para o GitHub: index.html. REGRA DE VERSÃO (Paulo, 2026-12-20): toda atualização entregue incrementa PJ_VERSAO — correção +0.0.1, função nova +0.1.0 — e o resumo da entrega informa a versão nova. -->
+<!-- PJ Controle de Acesso — versão 1.35.1 (2026-12-26). Arquivo para o GitHub: index.html. REGRA DE VERSÃO (Paulo, 2026-12-20): toda atualização entregue incrementa PJ_VERSAO — correção +0.0.1, função nova +0.1.0 — e o resumo da entrega informa a versão nova. -->
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" id="mtc" content="#0b2a5b">
@@ -438,7 +438,7 @@ body.morador #hd .syncpill{margin-left:0}
 </div></div>
 <script>
 /* Versão do sistema: incrementar a cada entrega (correção +0.0.1, função nova +0.1.0) e informar a versão nova no resumo. */
-var PJ_VERSAO="1.35.0";
+var PJ_VERSAO="1.35.1";
 /* ===== Tema dia/noite: claro (dia) / escuro (noite) / automático (segue o celular).
    Preferência em chave própria (pj_tema_v1): não apaga nem altera dados, login ou turno do porteiro. ===== */
 function temaPref(){try{var p=localStorage.getItem("pj_tema_v1");return(p=="light"||p=="dark")?p:"auto"}catch(e){return"auto"}}
@@ -1168,7 +1168,7 @@ function parAdd(u){var i=$(u+"pni"),v=i.value.trim().replace(/\s+/g," ");if(!v)r
 var PMOD="pedestre";
 function pmod(m,foco){PMOD=m=="veiculo"?"veiculo":"pedestre";var bp=$("pmp"),bv=$("pmv"),w=$("pvei");if(bp){bp.classList.toggle("on",PMOD=="pedestre");bp.setAttribute("aria-pressed",PMOD=="pedestre")}if(bv){bv.classList.toggle("on",PMOD=="veiculo");bv.setAttribute("aria-pressed",PMOD=="veiculo")}if(w)w.style.display=PMOD=="veiculo"?"contents":"none";if(PMOD=="pedestre"){if($("pp"))$("pp").value="";if($("pvm"))vset("p","","")}if(foco){var t=(!$("pn").value.trim()||PMOD=="pedestre")?$("pn"):$("pp");if(t)t.focus()}}
 function pform(){var l=L();return '<div class="ph"><b>Registrar entrada</b><button id="pgx" type="button" aria-label="Fechar" onclick="pgc()">✕</button></div><div class="pby"><div class="pmod" role="group" aria-label="Tipo de entrada"><button type="button" id="pmp" class="b g" aria-pressed="true" onclick="pmod(\'pedestre\',1)"><span class="bic" aria-hidden="true">🚶</span><span>Entrada pedestre</span></button><button type="button" id="pmv" class="b" aria-pressed="false" onclick="pmod(\'veiculo\',1)"><span class="bic" aria-hidden="true">🚗</span><span>Entrada com veículo</span></button></div><div class="g g2"><div><label>Nome completo*</label><input id="pn" autocomplete="off" oninput="phr();bloqCheck();rcrCheck();fotoAuto()"></div><div><label>Documento (RG/CPF)*</label><input id="pd" autocomplete="off" oninput="phr();bloqCheck();rcrCheck();fotoAuto()"></div><div><label>Tipo*</label><select id="pt"><option>Visitante</option><option>Prestador</option><option>Terceirizado</option><option>Entregador</option></select></div><div id="pvei" style="display:none">'+vform("p")+'<div><label>Placa (obrigatória se informar veículo)</label><input id="pp" maxlength="8" autocomplete="off"></div></div><div><label>Empresa (opcional)</label><select id="pe">'+empOpts()+'</select></div><div><label>'+l.u+' de destino*</label>'+selU("pu","opMr('pm',this.value);autr()")+'</div><div><label>'+l.m+' responsável*</label><select id="pm" onchange="autr()">'+opM()+'</select></div>'+facialIdFld("pfid","")+valFld("p",0)+'</div>'+fotoFld("p")+'<div id="prc" class="blqa" role="alert" style="display:none"></div><div id="pblq" class="blqa" role="alert"></div><div id="perr" class="blqa" role="alert" style="display:none"></div><input type="checkbox" id="pa" hidden><div id="pas" class="pas" aria-live="polite"></div><div class="pbt"><button type="button" class="b g" id="pab" onclick="autq()">Confirmar autorização do '+l.m.toLowerCase()+'</button><button type="button" class="b" id="preg" onclick="entra()">Registrar entrada</button></div><div id="phx" class="phx"></div><p class="pnt">Coleta mínima conforme a LGPD: nome, documento e destino. Foto é opcional, só para identificação na portaria. Sem vínculo com '+l.m.toLowerCase()+' e autorização confirmada, o acesso não é registrado.</p></div>'}
-function pgo(m){var b=$("pgb");b.innerHTML=pform();b.setAttribute("aria-hidden","false");void b.offsetWidth;b.classList.add("on");$("pgv").classList.add("on");nav();
+function pgo(m){if($("dg")&&$("dg").classList.contains("on"))dgx();var b=$("pgb");b.innerHTML=pform();b.setAttribute("aria-hidden","false");void b.offsetWidth;b.classList.add("on");$("pgv").classList.add("on");nav();
 var q=pf;pf=null;window._preaId=q&&q.prea?q.prea:null;window._preaMo=q&&q.prea?q.mo:null;if(q){$("pn").value=q.nome||"";$("pd").value=q.doc||"";$("pp").value=q.placa||"";vset("p",q.marca,q.modelo);if(q.tipo)$("pt").value=q.tipo;if(q.valAte&&q.valAte>Date.now()){$("pvalsel").value="custom";$("pval").value=dtLocal(q.valAte);valSelChg("p")}setU("pu",q.un);$("pm").innerHTML=opM(q.un);$("pm").value=q.mo||""}
 pmod(m||(q&&(q.placa||q.marca||q.modelo)?"veiculo":"pedestre"));
 if(q&&q.aut&&q.mo&&autz(db.mo.filter(function(y){return y.id==q.mo})[0])){$("pa").checked=true;$("pas").innerHTML="<span>✔</span>Pré-autorizado por "+esc(mo(q.mo))+" — é só tocar em Registrar entrada";$("pab").style.display="none"}fotoInit("p",(q&&q.foto)||(q?fotoDe(q.nome,q.doc):""),q?q.nome:"",q?q.fotoFacial:undefined);setTimeout(function(){var t=(q&&q.nome&&PMOD=="veiculo")?$("pp"):$("pn");if(t)t.focus()},380);phr();bloqCheck();rcrCheck()}
@@ -1218,7 +1218,7 @@ function sai(id,placaSai,modo){var x=db.vi.filter(function(y){return y.id==id})[
 /* ===== Balão de cadastro ===== */
 var FG=null;
 function fgi(){if($("fgb"))return;document.body.insertAdjacentHTML("beforeend",'<div id="fgv" onclick="fgbk()"></div><div id="fgb" role="dialog" aria-modal="true" aria-hidden="true"></div>')}
-function fgo(t,h,ok,fn){fgi();var b=$("fgb");FG=fn;b.innerHTML='<div class="ph"><b>'+esc(t)+'</b><button id="fgx" type="button" aria-label="Fechar" onclick="fgc()">✕</button></div><div class="pby">'+h+'<div id="fge" class="fge" role="alert"></div><div class="pbt"><button type="button" class="b" onclick="fgs()">'+esc(ok)+'</button></div></div>';b.setAttribute("aria-hidden","false");void b.offsetWidth;b.classList.add("on");$("fgv").classList.add("on");var f=b.querySelector("input,select,textarea");if(f)setTimeout(function(){f.focus()},380)}
+function fgo(t,h,ok,fn){fgi();if($("dg")&&$("dg").classList.contains("on"))dgx();var b=$("fgb");FG=fn;b.innerHTML='<div class="ph"><b>'+esc(t)+'</b><button id="fgx" type="button" aria-label="Fechar" onclick="fgc()">✕</button></div><div class="pby">'+h+'<div id="fge" class="fge" role="alert"></div><div class="pbt"><button type="button" class="b" onclick="fgs()">'+esc(ok)+'</button></div></div>';b.setAttribute("aria-hidden","false");void b.offsetWidth;b.classList.add("on");$("fgv").classList.add("on");var f=b.querySelector("input,select,textarea");if(f)setTimeout(function(){f.focus()},380)}
 function fgs(){capAll($("fgb"));if(FG)FG()}
 function fgc(){window._afterUn=null;var _ek=window._encAfterMo;if(_ek){window._encAfterMo=null;setTimeout(function(){fen(_ek)},60)}var b=$("fgb");if(!b)return;b.classList.remove("on");$("fgv").classList.remove("on");b.setAttribute("aria-hidden","true");FG=null}
 function fgOn(){var b=$("fgb");return !!b&&b.classList.contains("on")}
@@ -1888,8 +1888,8 @@ if(dest!="todos"&&!segUnId(dest))return toast("Destino é de outro segmento (Con
 if(window._recId){var x=db.rec.filter(function(y){return y.id==window._recId})[0];if(x){x.tit=tit;x.txt=txt;x.dest=dest;x.val=val;x.fix=fix;x.seg=segAtual();x.assEd=assina()}log("Recado","Atualizado: "+tit);toast("Recado atualizado")}
 else{db.rec.unshift({id:uid(),tit:tit,txt:txt,dest:dest,val:val,fix:fix,lido:0,arq:0,seg:segAtual(),t:Date.now(),ass:assina()});log("Recado",tit);toast("Recado publicado")}
 window._recId=null;save();fgc();render()}
-function recLido(id){var x=(db.rec||[]).filter(function(y){return y.id==id})[0];if(!x)return;x.lido=1;x.assEd=assina();save();render()}
-function recArq(id){var x=(db.rec||[]).filter(function(y){return y.id==id})[0];if(!x)return;x.arq=1;x.assEd=assina();save();toast("Recado arquivado");render()}
+function recLido(id){var x=(db.rec||[]).filter(function(y){return y.id==id})[0];if(!x)return;x.lido=1;x.assEd=assina();save();if($("dg")&&$("dg").classList.contains("on"))dgx();render()}
+function recArq(id){var x=(db.rec||[]).filter(function(y){return y.id==id})[0];if(!x)return;x.arq=1;x.assEd=assina();save();if($("dg")&&$("dg").classList.contains("on"))dgx();toast("Recado arquivado");render()}
 /* --- Visitantes recorrentes / autorizados --- */
 var RCRD=["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"];
 function rcrDiasTxt(x){if(!x.dias||!x.dias.length)return "todos os dias";return x.dias.slice().sort().map(function(d){return RCRD[d]}).join(", ")}
@@ -1941,6 +1941,7 @@ b.style.display="none";b.innerHTML=""}
 
 /* ===== v1.35.0: linha clicável abre card claro de detalhe em todos os módulos ===== */
 function detBtns(h){return '<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">'+h+'</div>'}
+function resGo(id){if(isMorador()){go("reservas");return}go("res");resCard(id)}
 function resCard(id){var x=(db.res||[]).filter(function(y){return y.id==id})[0];if(!x)return;var h=hojeISO(),sit=x.canc?"⛔ Cancelada":x.data<h?"Realizada / passada":x.data==h?"🟢 Hoje":"Agendada";
 var b='<div class="bxinfo">'+evRw("Área comum","📅 "+esc(x.area))+evRw("Data",dBR(x.data))+evRw("Horário",esc(x.ini)+"–"+esc(x.fim))+evRw(L().u,esc(un(x.un)))+evRw("Responsável",esc(mo(x.mo)))+evRw("Situação",sit)+(x.obs?evRw("Observação",esc(x.obs)):"")+evRw("✍️ Assinatura",esc(assTxt(x.canc?x.assCanc:assUlt(x))||"—"))+(x.assEd&&!x.canc?evRw("✍️ Editada",esc(assTxt(x.assEd))):"")+'</div>';
 if(!x.canc&&x.data>=h)b+=detBtns('<button type="button" class="b" onclick="fres(\''+x.id+'\')">✏️ Editar</button><button type="button" class="b r" onclick="cancRes(\''+x.id+'\')">Cancelar reserva</button>');
@@ -1979,7 +1980,7 @@ function painelRecRes(){var at=recAtivos(),hj=resHoje();if(!at.length&&!hj.lengt
 var h='<div class="c"><h3>📌 Recados e reservas</h3>';
 if(at.length)h+=tbl(["Recado","Texto","Situação","Ação"],at.slice(0,3).map(function(x){return "<tr class='rowtap' role='button' tabindex='0' title='Toque para ver os detalhes' onclick=\"recCard('"+x.id+"')\"><td><b>"+(x.fix?"📌 ":"")+esc(x.tit)+"</b></td><td>"+esc(x.txt)+"</td><td>"+(x.lido?'<span class="tag">Lido</span>':'<span class="tag ok">Novo</span>')+"</td><td>"+'<button type="button" class="b s o" onclick="event.stopPropagation();recCard(\''+x.id+'\')">Detalhes</button>'+"</td></tr>"}),"","cols",[28,42,14,16]);
 if(at.length>3)h+='<p class="lg">+ '+(at.length-3)+' recado(s) ativo(s) na aba Recados.</p>';
-if(hj.length)h+=tbl(["Área comum","Horário",L().u,"Responsável","Ação"],hj.map(function(x){return "<tr class='rowtap' role='button' tabindex='0' title='Toque para ver os detalhes' onclick=\"resCard('"+x.id+"')\"><td><b>📅 "+esc(x.area)+"</b></td><td class='m'>"+esc(x.ini)+"–"+esc(x.fim)+"</td><td>"+esc(un(x.un))+"</td><td>"+esc(mo(x.mo))+"</td><td>"+'<button type="button" class="b s o" onclick="event.stopPropagation();resCard(\''+x.id+'\')">Detalhes</button>'+"</td></tr>"}),"","cols",[28,18,16,24,16]);
+if(hj.length)h+=tbl(["Área comum","Horário",L().u,"Responsável","Ação"],hj.map(function(x){return "<tr class='rowtap' role='button' tabindex='0' title='Toque para ver os detalhes' onclick=\"resGo('"+x.id+"')\"><td><b>📅 "+esc(x.area)+"</b></td><td class='m'>"+esc(x.ini)+"–"+esc(x.fim)+"</td><td>"+esc(un(x.un))+"</td><td>"+esc(mo(x.mo))+"</td><td>"+'<button type="button" class="b s o" onclick="event.stopPropagation();resGo(\''+x.id+'\')">Detalhes</button>'+"</td></tr>"}),"","cols",[28,18,16,24,16]);
 return h+'</div>'}
 
 /* ===== Foto da pessoa (opcional, comprimida no aparelho) ===== */
