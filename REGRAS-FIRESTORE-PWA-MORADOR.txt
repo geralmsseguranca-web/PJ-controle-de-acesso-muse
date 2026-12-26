@@ -1,5 +1,11 @@
 PJ CONTROLE DE ACESSO — LOGIN SIMPLES, FIRESTORE E GITHUB
-Atualizado em 26/12/2026 (v1.30.0: aba lateral do morador com módulos
+Atualizado em 26/12/2026 (v1.42.0: usuário com VÁRIOS perfis
+habilitados no mesmo login — ex.: porteiro+morador sem criar outro
+usuário; ele troca de perfil no menu ☰. REPUBLIQUE as regras junto
+com o index v1.42.0, senão as regras antigas só reconhecem o
+perfil principal e o segundo perfil é negado pelo Firebase. Quem tem dois perfis tem, nas
+regras, as permissões dos dois somadas — habilite só para quem pode.
+Antes, v1.30.0: aba lateral do morador com módulos
 e LIBERAÇÃO DE VISITAS — o morador pré-cadastra a visita e ela cai em
 Pré-autorizações da portaria. REPUBLIQUE as regras junto com o index
 v1.30.0: sem isso o pré-cadastro do morador é recusado pelo Firebase
@@ -150,14 +156,23 @@ service cloud.firestore {
     function ativo() {
       return temPerfil() && get(meuDoc()).data.ativo == true;
     }
-    function admin() {
-      return ativo() && get(meuDoc()).data.perfil == 'admin';
+    // v1.42.0: 'perfil' é o principal; 'perfis' (lista) são todos os
+    // habilitados no mesmo login. Vale qualquer um dos dois.
+    function temPerfilX(p) {
+      return ativo() && (get(meuDoc()).data.perfil == p
+        || ('perfis' in get(meuDoc()).data
+            && get(meuDoc()).data.perfis is list
+            && p in get(meuDoc()).data.perfis));
     }
-    function porteiro() {
-      return ativo() && get(meuDoc()).data.perfil == 'porteiro';
-    }
-    function morador() {
-      return ativo() && get(meuDoc()).data.perfil == 'morador';
+    function admin() { return temPerfilX('admin'); }
+    function porteiro() { return temPerfilX('porteiro'); }
+    function morador() { return temPerfilX('morador'); }
+    function perfisValidos(d) {
+      return !('perfis' in d)
+        || (d.perfis is list && d.perfis.size() >= 1
+            && d.perfis.size() <= 3
+            && d.perfis.hasOnly(['admin', 'porteiro', 'morador'])
+            && d.perfil in d.perfis);
     }
     function minhaUnidade() {
       return get(meuDoc()).data.un;
@@ -200,6 +215,7 @@ service cloud.firestore {
       // desativa, rebaixa ou exclui a si mesmo (evita ficar sem admin).
       allow create: if (admin()
             && request.resource.data.perfil in ['admin', 'porteiro', 'morador']
+            && perfisValidos(request.resource.data)
             && request.resource.data.ativo is bool)
         || (logado() && uid == request.auth.uid
             && !exists(bootstrap())
@@ -208,6 +224,7 @@ service cloud.firestore {
             && request.resource.data.email == request.auth.token.email);
       allow update: if admin()
         && request.resource.data.perfil in ['admin', 'porteiro', 'morador']
+        && perfisValidos(request.resource.data)
         && request.resource.data.ativo is bool
         && (uid != request.auth.uid
             || (request.resource.data.ativo == true
@@ -333,6 +350,9 @@ CHECKLIST DO UPLOAD NO GITHUB
     porteiro antigo com "Definir login", se ainda não definido)
 [ ] App aberto como administrador sincronizando; aparelho do porteiro
     fechado/reaberto para pegar o index novo
+[ ] Teste multi-perfil (v1.42.0): em Usuários → Editar o porteiro →
+    marcar "Habilitar também: Morador" + morador/unidade → salvar;
+    ele entra com o MESMO login e troca Porteiro/Morador no menu ☰
 [ ] Teste como morador (v1.30.0): aba lateral ☰ com os módulos;
     liberar visita de teste e conferir em Pré-autorizações da
     portaria; cancelar pelo app do morador
