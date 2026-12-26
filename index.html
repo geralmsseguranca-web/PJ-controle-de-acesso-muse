@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- PJ Controle de Acesso — versão 1.41.4 (2026-12-26). Arquivo para o GitHub: index.html. REGRA DE VERSÃO (Paulo, 2026-12-20): toda atualização entregue incrementa PJ_VERSAO — correção +0.0.1, função nova +0.1.0 — e o resumo da entrega informa a versão nova. -->
+<!-- PJ Controle de Acesso — versão 1.41.5 (2026-12-26). Arquivo para o GitHub: index.html. REGRA DE VERSÃO (Paulo, 2026-12-20): toda atualização entregue incrementa PJ_VERSAO — correção +0.0.1, função nova +0.1.0 — e o resumo da entrega informa a versão nova. -->
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" id="mtc" content="#0b2a5b">
@@ -446,6 +446,12 @@ body.morador-celular #hd{gap:7px;padding:10px 12px}
 body.morador-celular #hd .lg{width:38px;height:38px}
 body.morador-celular .c{padding:14px}
 body.morador-celular #dg,body.morador-celular #bl{width:min(94vw,560px)}
+/* v1.41.5: anula também as regras de laptop (min-width:900px) que o modo
+   "site para computador" (~980px) ativava no celular do morador */
+body.morador-celular header,body.morador-celular nav{padding-left:12px;padding-right:12px}
+body.morador-celular table{font-size:12px}
+body.morador-celular .g{gap:12px}
+body.morador-celular #mn{margin:0 auto}
 </style></head><body>
 <header id="hd"><button id="hm" type="button" aria-label="Abrir menu" aria-haspopup="true" aria-expanded="false" aria-controls="drw" onclick="drwt()">☰</button><svg class="lg" viewBox="0 0 100 110" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo PJ Tecnologia e Sistemas"><defs><linearGradient id="hexGradH" x1="0" y1="0" x2="100" y2="110" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#0d3878"/><stop offset="100%" stop-color="#051225"/></linearGradient><linearGradient id="hexStrokeH" x1="0" y1="0" x2="100" y2="110" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#00eaff"/><stop offset="50%" stop-color="#0088cc"/><stop offset="100%" stop-color="#00c8f8"/></linearGradient></defs><polygon points="50,4 96,28 96,82 50,106 4,82 4,28" fill="url(#hexGradH)" stroke="url(#hexStrokeH)" stroke-width="2.5"/><polygon points="50,12 88,33 88,78 50,98 12,78 12,33" fill="none" stroke="rgba(0,200,248,0.18)" stroke-width="1"/><circle cx="50" cy="4" r="2.5" fill="#00eaff" opacity=".8"/><circle cx="96" cy="28" r="2.5" fill="#00eaff" opacity=".8"/><circle cx="96" cy="82" r="2.5" fill="#00eaff" opacity=".8"/><circle cx="50" cy="106" r="2.5" fill="#00eaff" opacity=".8"/><circle cx="4" cy="82" r="2.5" fill="#00eaff" opacity=".8"/><circle cx="4" cy="28" r="2.5" fill="#00eaff" opacity=".8"/><text x="50" y="58" text-anchor="middle" dominant-baseline="central" font-family="Orbitron,sans-serif" font-size="34" font-weight="900" letter-spacing="-2"><tspan fill="#eef4ff">P</tspan><tspan fill="#00eaff">J</tspan></text></svg><div class="ht"><b>PJ Controle de Acesso</b><small>Tecnologia e Sistemas<span id="csync" class="syncpill local" onclick="cloudRefresh(1)" title="Toque para atualizar agora"><span class="sd"></span><span class="stx">Local</span><span class="sric" aria-hidden="true">↻</span></span></small></div><button id="bfb" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="bl" aria-label="Buscar por nome, documento, placa ou unidade" onclick="bft()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>Buscar</button></header>
 <nav id="nv" aria-label="Acesso rápido"></nav><div id="calert" role="alert"></div><div id="drw2" onclick="drwc()"></div><aside id="drw" aria-label="Menu" aria-hidden="true"><div class="drwh"><svg class="drwlogo" viewBox="0 0 100 110" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo PJ Tecnologia e Sistemas"><defs><linearGradient id="hexGradD" x1="0" y1="0" x2="100" y2="110" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#0d3878"/><stop offset="100%" stop-color="#051225"/></linearGradient><linearGradient id="hexStrokeD" x1="0" y1="0" x2="100" y2="110" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#00eaff"/><stop offset="50%" stop-color="#0088cc"/><stop offset="100%" stop-color="#00c8f8"/></linearGradient></defs><polygon points="50,4 96,28 96,82 50,106 4,82 4,28" fill="url(#hexGradD)" stroke="url(#hexStrokeD)" stroke-width="2.5"/><polygon points="50,12 88,33 88,78 50,98 12,78 12,33" fill="none" stroke="rgba(0,200,248,0.18)" stroke-width="1"/><circle cx="50" cy="4" r="2.5" fill="#00eaff" opacity=".8"/><circle cx="96" cy="28" r="2.5" fill="#00eaff" opacity=".8"/><circle cx="96" cy="82" r="2.5" fill="#00eaff" opacity=".8"/><circle cx="50" cy="106" r="2.5" fill="#00eaff" opacity=".8"/><circle cx="4" cy="82" r="2.5" fill="#00eaff" opacity=".8"/><circle cx="4" cy="28" r="2.5" fill="#00eaff" opacity=".8"/><text x="50" y="58" text-anchor="middle" dominant-baseline="central" font-family="Orbitron,sans-serif" font-size="34" font-weight="900" letter-spacing="-2"><tspan fill="#eef4ff">P</tspan><tspan fill="#00eaff">J</tspan></text></svg><div style="flex:1"><b>Menu</b><small>PJ Controle de Acesso</small></div><button id="drwx" type="button" aria-label="Fechar menu" onclick="drwc()">✕</button></div><div id="drwb"></div></aside><main id="mn"></main><div id="t" role="status" aria-live="polite"></div><div id="dv2" onclick="dgb()"></div><div id="dg" role="dialog" aria-modal="true" aria-hidden="true"></div>
@@ -480,7 +486,7 @@ body.morador-celular #dg,body.morador-celular #bl{width:min(94vw,560px)}
 </div></div>
 <script>
 /* Versão do sistema: incrementar a cada entrega (correção +0.0.1, função nova +0.1.0) e informar a versão nova no resumo. */
-var PJ_VERSAO="1.41.4";
+var PJ_VERSAO="1.41.5";
 /* ===== Tema dia/noite: claro (dia) / escuro (noite) / automático (segue o celular).
    Preferência em chave própria (pj_tema_v1): não apaga nem altera dados, login ou turno do porteiro. ===== */
 function temaPref(){try{var p=localStorage.getItem("pj_tema_v1");return(p=="light"||p=="dark")?p:"auto"}catch(e){return"auto"}}
@@ -551,11 +557,19 @@ function soAdmin(){if(isAdmin())return true;toast("Ação permitida só para o a
    Laptop (mesmo com tela sensível ao toque, tem trackpad) não entra. */
 var _morZoomT=0;
 function ehCelular(){try{
+/* v1.41.5: a tela física (screen) não muda com "site para computador" —
+   o visualViewport vira ~980px nesse modo e a detecção antiga (<=600)
+   falhava justamente nele. Celular = lado menor da tela de celular +
+   toque; laptop de verdade tem tela maior e continua responsivo. */
+var sw=(window.screen&&screen.width)||0,sh=(window.screen&&screen.height)||0;
+var menorTela=Math.min(sw,sh);
+var toque=(navigator.maxTouchPoints||0)>0;
 var coarse=window.matchMedia&&matchMedia("(pointer:coarse)").matches;
-var fino=window.matchMedia&&matchMedia("(any-pointer:fine)").matches;
-var vv=window.visualViewport,vw=vv?vv.width:window.innerWidth,vh=vv?vv.height:window.innerHeight;
 var ua=navigator.userAgent||"",uaMobile=/Android.*Mobile|iPhone|iPod/i.test(ua)||!!(navigator.userAgentData&&navigator.userAgentData.mobile);
-return (uaMobile||(coarse&&!fino&&(navigator.maxTouchPoints||0)>0))&&Math.min(vw,vh)<=600;
+if(menorTela>0&&menorTela<=600&&(toque||coarse||uaMobile))return true;
+var vv=window.visualViewport,vw=vv?vv.width:window.innerWidth,vh=vv?vv.height:window.innerHeight;
+var fino=window.matchMedia&&matchMedia("(any-pointer:fine)").matches;
+return (uaMobile||(coarse&&!fino&&toque))&&Math.min(vw,vh)<=600;
 }catch(e){return false}}
 function aplicarLayoutMorador(){try{
 var cel=isMorador()&&ehCelular();
@@ -563,11 +577,15 @@ document.body.classList.toggle("morador-celular",cel);
 var raiz=document.documentElement;
 if(!cel){if(raiz.style.zoom)raiz.style.zoom="";return}
 var vv=window.visualViewport,vw=vv?vv.width:0,vh=vv?vv.height:0;
-var alvo=vw>0?Math.min(vw,vw>vh?820:480):0;
+var sw=(window.screen&&screen.width)||0,sh=(window.screen&&screen.height)||0;
+var paisagem=vw>vh||sw>sh;
+var alvoTela=sw>0?(paisagem?Math.min(Math.max(sw,sh),820):Math.min(sw,sh)):0;
+var alvo=alvoTela>0?alvoTela:(vw>0?Math.min(vw,vw>vh?820:480):0);
 if(vw>0&&window.innerWidth>alvo*1.25){var z=Math.min(3,window.innerWidth/alvo);if(Math.abs((parseFloat(raiz.style.zoom)||1)-z)>.02){raiz.style.zoom=z.toFixed(3);_morZoomT=Date.now()}}
 else if(raiz.style.zoom&&Date.now()-_morZoomT>1200)raiz.style.zoom="";
 }catch(e){}}
 try{window.addEventListener("orientationchange",function(){setTimeout(aplicarLayoutMorador,350)});
+window.addEventListener("resize",function(){if(Date.now()-_morZoomT>1200)aplicarLayoutMorador()});
 if(window.visualViewport)visualViewport.addEventListener("resize",function(){if(Date.now()-_morZoomT>1200)aplicarLayoutMorador()})}catch(e){}
 function aplicarPerfil(){document.body.classList.toggle("porteiro",!!AU.prof&&AU.prof.perfil=="porteiro");document.body.classList.toggle("morador",isMorador());aplicarLayoutMorador();var o=$("lgn");if(o)o.style.display=AU.prof?"none":"flex";if(typeof lgLimpar=="function")lgLimpar(1)}
 /* Nome real da pessoa em todo o sistema: leitura do facial casa com o
