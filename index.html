@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- PJ Controle de Acesso — versão 1.29.0 (2026-12-26). Arquivo para o GitHub: index.html. REGRA DE VERSÃO (Paulo, 2026-12-20): toda atualização entregue incrementa PJ_VERSAO — correção +0.0.1, função nova +0.1.0 — e o resumo da entrega informa a versão nova. -->
+<!-- PJ Controle de Acesso — versão 1.30.0 (2026-12-26). Arquivo para o GitHub: index.html. REGRA DE VERSÃO (Paulo, 2026-12-20): toda atualização entregue incrementa PJ_VERSAO — correção +0.0.1, função nova +0.1.0 — e o resumo da entrega informa a versão nova. -->
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" id="mtc" content="#0b2a5b">
@@ -360,8 +360,12 @@ body,nav,.c,#drw,#lgn .lcard{transition:background-color .25s,color .25s,border-
 @media(max-width:640px){.faclive{gap:10px;grid-template-columns:150px 1fr}.faclive .flfoto{width:150px;min-height:150px}.faclive .flinfo b{font-size:17px}.faclive .fldados{grid-template-columns:1fr 1fr}.faclive .fldado span{font-size:13px}}
 
 /* ===== PWA do morador (v1.27.0) ===== */
-/* v1.29.0: tela do morador padrão profissional — sem aba lateral, sem menu do sistema */
-body.morador #hm,body.morador #bfb,body.morador #drw,body.morador #drw2,body.morador #nv,body.morador #calert{display:none!important}
+/* v1.30.0: aba lateral do morador igual à da portaria — ☰ no canto superior
+   esquerdo com os módulos dele (Minha unidade, Encomendas, Liberação de
+   visitas, Reservas, Recados). Busca do sistema, abas do topo e alerta de
+   sincronização de administrador continuam ocultos pro morador. */
+body.morador #bfb,body.morador #nv,body.morador #calert{display:none!important}
+.mora-form .g{margin-bottom:2px}.mora-visita-acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 body.morador #mn{max-width:1180px;margin:0 auto;padding:16px;width:100%;box-sizing:border-box}
 .mora-hero{background:linear-gradient(135deg,var(--pr),#123f7d);color:#fff;border-radius:18px;padding:20px 22px;margin-bottom:16px;box-shadow:0 10px 28px -14px rgba(11,42,91,.7)}
 .mora-top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}
@@ -413,7 +417,7 @@ body.morador #mn{max-width:1180px;margin:0 auto;padding:16px;width:100%;box-sizi
 </div></div>
 <script>
 /* Versão do sistema: incrementar a cada entrega (correção +0.0.1, função nova +0.1.0) e informar a versão nova no resumo. */
-var PJ_VERSAO="1.29.0";
+var PJ_VERSAO="1.30.0";
 /* ===== Tema dia/noite: claro (dia) / escuro (noite) / automático (segue o celular).
    Preferência em chave própria (pj_tema_v1): não apaga nem altera dados, login ou turno do porteiro. ===== */
 function temaPref(){try{var p=localStorage.getItem("pj_tema_v1");return(p=="light"||p=="dark")?p:"auto"}catch(e){return"auto"}}
@@ -752,10 +756,16 @@ if(id=="dsp"&&b)return n+" · ⚠️"+b;
 if(id=="vag"&&vagSeg().length)return n+" · "+vagLivres().length+" livre(s)";
 return b?n+" · "+b:n}
 function tabOn(id){return pgOn()?id=="portaria":v==id}
-function nav(){if(isMorador()){$("nv").innerHTML="";drwc();return}var l=L(),h=MAIN.map(function(id){var on=tabOn(id);return '<button type="button" class="'+(on?"on":"")+'"'+(on?' aria-current="page"':"")+' onclick="go(\''+id+'\')">'+tabLabel(id,l)+'</button>'}).join("");
+function nav(){if(isMorador()){$("nv").innerHTML="";drwRender();return}var l=L(),h=MAIN.map(function(id){var on=tabOn(id);return '<button type="button" class="'+(on?"on":"")+'"'+(on?' aria-current="page"':"")+' onclick="go(\''+id+'\')">'+tabLabel(id,l)+'</button>'}).join("");
 if(MAIN.indexOf(v)<0&&v!="enc"&&!pgOn())h+='<button type="button" class="on" aria-current="page" onclick="drwo()">'+(TICO[v]||"📍")+" "+tabLabel(v,l)+'</button>';
 $("nv").innerHTML=h;drwRender(l)}
-function drwRender(l){var b=$("drwb");if(!b)return;if(isMorador()){b.innerHTML="<h4>Morador</h4><button type=\"button\" onclick=\"drwc();render()\">🏠 Minha unidade</button>"+temaDrawer()+(AU.prof?'<div class="drwp"><b>'+esc(usrNomeReal()||usrNome())+'</b><small>🏠 Morador · '+esc(un(AU.prof.un))+'</small><button type="button" class="b s r" onclick="lgSair()">Sair</button></div>':"");return}l=l||L();
+function drwRender(l){var b=$("drwb");if(!b)return;if(isMorador()){var _pend=moradorEncomendas().filter(function(e){return !e.ret}).length,_vis=moradorPrea().filter(function(x){return !x.usada&&!x.cancelada&&x.data>=hojeISO()}).length,_rec=moradorRecados().length,_res=moradorReservas().length;
+var _mods=[["unidade","🏠","Minha unidade",0],["encomendas","📦","Encomendas",_pend],["visitas","🗓️","Liberação de visitas",_vis],["reservas","📅","Reservas",_res],["recados","📌","Recados",_rec]];
+b.innerHTML="<h4>Morador</h4>"+_mods.map(function(m){var on=MV==m[0];return '<button type="button" class="'+(on?"on":"")+'"'+(on?' aria-current="page"':"")+' onclick="go(\''+m[0]+'\')"><i aria-hidden="true">'+m[1]+'</i><span>'+m[2]+'</span>'+(m[3]?'<span class="dbdg">'+m[3]+"</span>":"")+"</button>"}).join("")
++'<h4>Sincronização</h4><div style="padding:2px 14px 6px"><small style="opacity:.85">'+esc(csyncTxt())+'</small></div><button type="button" onclick="drwc();cloudRefresh(1)"><i aria-hidden="true">🔄</i><span>Atualizar agora</span></button>'
++temaDrawer()+'<div style="padding:10px 14px 4px;text-align:center"><small style="opacity:.75">PJ Controle de Acesso · <b>'+verTxt()+'</b></small></div>'
++(AU.prof?'<div class="drwp"><b>'+esc(usrNomeReal()||usrNome())+'</b><small>🏠 Morador · Unidade '+esc(un(AU.prof.un))+'</small><button type="button" class="b s r" onclick="lgSair()">Sair</button></div>':"");
+var _hm=$("hm");if(_hm)_hm.innerHTML="☰"+(_pend?'<span class="hbdg" aria-label="'+_pend+' encomenda(s) aguardando retirada">'+_pend+"</span>":"");return}l=l||L();
 var ocultas=isAdmin()?[]:["vag","dsp","usr"];
 b.innerHTML=DRWG.map(function(g){var ids=g[1].filter(function(id){return ocultas.indexOf(id)<0});if(!ids.length)return "";return "<h4>"+g[0]+"</h4>"+ids.map(function(id){var on=tabOn(id),bd=tabBadge(id);return '<button type="button" class="'+(on?"on":"")+'"'+(on?' aria-current="page"':"")+' onclick="go(\''+id+'\')"><i aria-hidden="true">'+(TICO[id]||"•")+"</i><span>"+tabNome(id,l)+"</span>"+((bd||id=="enc"||id=="hist")?'<span class="dbdg">'+((id=="rcr"||id=="dsp")?"⚠️ ":"")+bd+"</span>":"")+"</button>"}).join("")}).join("")
 +'<h4>Sincronização</h4><div style="padding:2px 14px 6px"><small id="csync2" style="opacity:.85">'+esc(csyncTxt())+'</small></div><button type="button" onclick="drwc();cloudRefresh(1)"><i aria-hidden="true">🔄</i><span>Atualizar agora</span></button>'+temaDrawer()+'<div style="padding:10px 14px 4px;text-align:center"><small style="opacity:.75">PJ Controle de Acesso · <b>'+verTxt()+'</b></small></div>'
@@ -767,7 +777,7 @@ function drwo(){var d=$("drw");if(!d)return;drwRender();d.classList.add("on");$(
 function drwc(){var d=$("drw");if(!d||!d.classList.contains("on"))return;d.classList.remove("on");$("drw2").classList.remove("on");d.setAttribute("aria-hidden","true");var hm=$("hm");if(hm){hm.setAttribute("aria-expanded","false");hm.focus()}document.body.classList.remove("drwl")}
 function drwt(){drwOn()?drwc():drwo()}
 document.addEventListener("keydown",function(e){if(e.key=="Escape"&&drwOn())drwc()});
-function go(x,m){drwc();if(isMorador()){v="morador";render();return}if(x=="baixa")x="mon";if(!isAdmin()&&["usr","vag","dsp"].indexOf(x)>-1){toast("Área permitida só para o administrador","wa");x="painel"}if(x=="portaria"){pgo(m);return}if(pgOn())pgc();v=x;render()}
+function go(x,m){drwc();if(isMorador()){if(["unidade","encomendas","visitas","reservas","recados"].indexOf(x)>-1)MV=x;v="morador";render();window.scrollTo(0,0);return}if(x=="baixa")x="mon";if(!isAdmin()&&["usr","vag","dsp"].indexOf(x)>-1){toast("Área permitida só para o administrador","wa");x="painel"}if(x=="portaria"){pgo(m);return}if(pgOn())pgc();v=x;render()}
 function opU(sel,comArea){var us=segUns().filter(function(u){return comArea||!isArea(u)}).slice();if(sel&&!us.some(function(u){return u.id==sel})){var k=unRec(sel);if(k)us.push(k)}us.sort(function(a,b){return String(a.nome).localeCompare(String(b.nome),"pt-BR",{numeric:true})});return '<option value="">Selecione…</option>'+us.map(function(u){return '<option value="'+u.id+'"'+(u.id==sel?" selected":"")+'>'+esc(isArea(u)?"🏛️ "+areaNome(u):u.nome)+'</option>'}).join("")}
 function opM(u,keep){if(!u)return '<option value="" disabled selected>Escolha o destino primeiro</option>';var r=db.mo.filter(function(m){return m.un==u&&(autz(m)||m.id==keep)});if(!r.length)return '<option value="" disabled selected>Nenhum '+L().m.toLowerCase()+' autorizante '+L().up+' '+L().u.toLowerCase()+'</option>';r.sort(function(a,b){return String(a.nome||"").localeCompare(String(b.nome||""),"pt-BR")});return '<option value="">Selecione…</option>'+r.map(function(m){return '<option value="'+esc(m.id)+'">'+esc(m.nome)+'</option>'}).join("")}
 function opMr(id,u){var s=$(id);if(!s)return;var v=s.value;s.innerHTML=opM(u,v);s.value=v}
@@ -889,9 +899,11 @@ if(c)c.textContent=r.length+" "+(r.length==1?l.u.toLowerCase():l.us.toLowerCase(
 /* ===== PWA do morador (v1.27.0) =====
    Instalável pelo mesmo endereço do GitHub Pages (manifest.webmanifest + sw.js +
    ícones na mesma pasta do index.html). O morador entra com login simples criado
-   pelo administrador em Usuários (perfil Morador, vinculado à unidade) e vê só
-   encomendas, recados e reservas da unidade dele — os ouvintes da nuvem dele
-   consultam filtrado por unidade e ele nunca envia alterações (cloudPush barrado).
+   pelo administrador em Usuários (perfil Morador, vinculado à unidade) e vê só os módulos dele na aba lateral ☰ (Minha unidade, Encomendas,
+   Liberação de visitas, Reservas, Recados), sempre da unidade dele — os
+   ouvintes da nuvem consultam filtrado por unidade e o cloudPush geral
+   continua barrado; a única escrita do morador é o pré-cadastro de visita,
+   gravado direto em prea/<id> e limitado pelas regras à unidade dele.
    Notificação: ao lançar encomenda, com o app aberto ou em segundo plano no
    aparelho, a notificação local dispara na hora. Com o app fechado, só Web Push
    de verdade avisa — isso exige um servidor de push com chave privada VAPID
@@ -912,8 +924,8 @@ var ios=/iphone|ipad|ipod/i.test(navigator.userAgent||"");
 mbox({t:"in",title:"📱 Instalar o aplicativo",msg:ios?"No iPhone: toque em Compartilhar (quadrado com seta) e depois em “Adicionar à Tela de Início”.":"No Android/Chrome: toque no menu ⋮ do navegador e em “Instalar aplicativo” ou “Adicionar à tela inicial”. Se não aparecer, confirme que manifest.webmanifest, sw.js e os ícones foram enviados para a mesma pasta do index.html no GitHub.",ok:"Entendi",cancel:false})}
 function pwaCard(){if(!isAdmin())return "";
 return '<div class="c"><h3>📱 Aplicativo do morador (PWA)</h3>'
-+'<p class="lg">O morador instala pelo <b>mesmo endereço</b> do sistema (GitHub Pages) e entra com login simples criado em <b>Menu ☰ → Usuários → Novo usuário → Perfil: Morador</b>, vinculado à unidade. Ele vê só <b>encomendas, recados e reservas da unidade dele</b>.</p>'
-+'<p class="lg"><b>Para instalar funcionar</b>, envie para a mesma pasta do <b>index.html</b> no GitHub também: <b>manifest.webmanifest</b>, <b>sw.js</b>, <b>icon-192.png</b> e <b>icon-512.png</b> (vão no ZIP desta versão). E <b>republique as regras do Firestore</b> do arquivo <b>REGRAS-FIRESTORE-PWA-MORADOR.txt</b> do ZIP — sem isso o Firebase nega criar o perfil Morador e ele não lê a unidade dele.</p>'
++'<p class="lg">O morador instala pelo <b>mesmo endereço</b> do sistema (GitHub Pages) e entra com login simples criado em <b>Menu ☰ → Usuários → Novo usuário → Perfil: Morador</b>, vinculado à unidade. Ele vê só os módulos dele na aba lateral ☰ — <b>Minha unidade, Encomendas, Liberação de visitas (pré-cadastro que cai em Pré-autorizações da portaria), Reservas e Recados</b> — sempre da unidade dele.</p>'
++'<p class="lg"><b>Para instalar funcionar</b>, envie para a mesma pasta do <b>index.html</b> no GitHub também: <b>manifest.webmanifest</b>, <b>sw.js</b>, <b>icon-192.png</b> e <b>icon-512.png</b> (vão no ZIP desta versão). E <b>republique as regras do Firestore</b> do arquivo <b>REGRAS-FIRESTORE-PWA-MORADOR.txt</b> do ZIP — sem isso o Firebase nega criar o perfil Morador, ele não lê a unidade dele e o pré-cadastro de visita dele é recusado (v1.30.0 exige republicar as regras).</p>'
 +'<p class="lg"><b>Notificação de encomenda:</b> com o aplicativo aberto ou em segundo plano, o aviso aparece na hora. Com o aplicativo totalmente fechado, só <b>Web Push</b> avisa — e isso exige um <b>servidor de push</b> com chave privada VAPID (a privada nunca fica neste arquivo). A estrutura já está pronta: cole abaixo a chave <b>pública</b> VAPID do servidor de push e o aparelho do morador guarda a assinatura no Firestore (<b>pushsubs</b>) para o servidor enviar.</p>'
 +'<label>Chave pública VAPID (opcional, só para Web Push)</label><input id="pwa-vapid" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Cole a chave pública VAPID" value="'+esc(db.cfg.pushVapid||"")+'">'
 +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="b s" onclick="pwaVapidSalvar()">Salvar chave pública</button><button type="button" class="b s o" onclick="pwaInstalar()">📱 Instalar neste aparelho</button></div></div>'}
@@ -961,6 +973,37 @@ var dados={uid:AU.user?AU.user.uid:"",un:moradorUnId(),mo:AU.prof?AU.prof.mo||""
 try{localStorage.setItem("pj_morador_push_v1",JSON.stringify(dados))}catch(e){}
 if(CL.fs&&AU.user)return CL.F.setDoc(CL.F.doc(CL.fs,SP+"pushsubs/"+AU.user.uid),dados).then(function(){return true}).catch(function(){return true});
 return true})}).catch(function(){return false})}
+
+/* ===== v1.30.0: módulos do morador na aba lateral + pré-cadastro de visita ===== */
+var MV="unidade"; /* módulo aberto do morador: unidade|encomendas|visitas|reservas|recados */
+function moradorPrea(){var u=moradorUnId();return (db.prea||[]).filter(function(x){return x.un==u}).sort(function(a,b){return (a.data+(a.hora||"")).localeCompare(b.data+(b.hora||""))||(b.t||0)-(a.t||0)})}
+function moradorVisitaForm(){if(!moradorUnId())return toast("Seu acesso ainda não está vinculado a uma unidade — peça ao administrador para conferir","wa");
+fgo("🗓️ Liberar visita",'<p class="lg">Pré-cadastre quem vai te visitar: cai direto em <b>Pré-autorizações</b> da portaria, já autorizado por você para a sua unidade.</p><div class="g g2"><div><label>Nome da visita*</label><input id="mvn" autocomplete="off" maxlength="120" placeholder="Nome completo"></div><div><label>Documento (RG/CPF, opcional)</label><input id="mvd" autocomplete="off" maxlength="30"></div><div><label>Tipo*</label><select id="mvt"><option>Visitante</option><option>Prestador</option><option>Terceirizado</option><option>Entregador</option></select></div><div><label>Data da visita*</label><input id="mvda" type="date" min="'+hojeISO()+'" value="'+hojeISO()+'"></div><div><label>Horário previsto (opcional)</label><input id="mvh" type="time"></div></div><label>Observação (opcional)</label><textarea id="mvo" maxlength="300" placeholder="Ex.: vem buscar documentos"></textarea>',"Enviar para a portaria",moradorVisitaSalvar)}
+function moradorVisitaSalvar(){var n=$("mvn").value.trim(),doc=$("mvd").value.trim(),tipo=$("mvt").value,data=$("mvda").value,hora=$("mvh").value,obs=$("mvo").value.trim(),u=moradorUnId();
+if(!n)return toast("Informe o nome da visita","wa");
+if(!data)return toast("Informe a data da visita","wa");
+if(data<hojeISO())return toast("A data da visita já passou — escolha hoje ou uma data futura","wa");
+if(moradorPrea().some(function(x){return !x.usada&&!x.cancelada&&x.data==data&&dupSame(n,doc,x.nome,x.doc)}))return toast("Essa visita já está pré-cadastrada para esta data","wa");
+if(!CL.fs||!CL.user)return toast("Sem conexão com a nuvem agora — conecte e tente de novo","er");
+var rec={id:uid(),nome:n,doc:doc,tipo:tipo,data:data,hora:hora,un:u,mo:(AU.prof&&AU.prof.mo)||"",obs:obs,foto:"",fotoFacial:false,facialId:"",origem:"morador",t:Date.now(),ass:assina()};
+db.prea=db.prea||[];db.prea.unshift(rec);render();
+var feito=false;
+var ok=function(){if(feito)return;feito=true;fgc();toast("🗓️ Visita pré-cadastrada — a portaria já vê em Pré-autorizações ✅","ok");MV="visitas";render()};
+var falhou=function(e){if(feito)return;feito=true;db.prea=db.prea.filter(function(x){return x.id!=rec.id});render();toast("Não foi possível enviar: "+(e&&e.code=="permission-denied"?"as regras do Firestore ainda não liberam o pré-cadastro do morador — peça ao administrador para republicar as regras da v1.30.0":"sem conexão com a nuvem, tente de novo"),"er")};
+try{CL.F.setDoc(CL.F.doc(CL.fs,SP+"prea/"+rec.id),rec).then(ok,falhou)}catch(e){falhou(e);return}
+setTimeout(function(){if(!feito){feito=true;fgc();toast("🗓️ Visita salva neste aparelho — sincroniza com a portaria quando a conexão voltar","wa");MV="visitas";render()}},4000)}
+function moradorVisitaCancelar(id){var x=moradorPrea().filter(function(y){return y.id==id})[0];if(!x||x.usada||x.cancelada)return;
+ask("Cancelar a liberação de "+x.nome+" ("+dBR(x.data)+")? A portaria não vai mais esperar essa visita.",function(){
+var antes={cancelada:x.cancelada,assCanc:x.assCanc};x.cancelada=Date.now();x.assCanc=assina();render();
+if(!CL.fs||!CL.user){toast("Cancelamento salvo neste aparelho — sincroniza quando conectar","wa");return}
+CL.F.updateDoc(CL.F.doc(CL.fs,SP+"prea/"+id),{cancelada:x.cancelada,assCanc:x.assCanc}).then(function(){toast("Liberação cancelada","ok")},function(e){x.cancelada=antes.cancelada;x.assCanc=antes.assCanc;render();toast("Não foi possível cancelar: "+(e&&e.code=="permission-denied"?"as regras do Firestore ainda não liberam — peça ao administrador para republicar as regras da v1.30.0":"sem conexão, tente de novo"),"er")});
+},"Cancelar liberação","Cancelar visita")}
+function moradorVisitasHtml(){var lista=moradorPrea(),h=hojeISO(),pend=lista.filter(function(x){return !x.usada&&!x.cancelada&&x.data>=h}),hist=lista.filter(function(x){return x.usada||x.cancelada||x.data<h}).slice(0,15);
+var item=function(x,acoes){var sit=x.usada?'<span class="tag ok">Entrada registrada</span>':x.cancelada?'<span class="tag na">Cancelada</span>':x.data<h?'<span class="tag na">Vencida</span>':x.data==h?'<span class="tag ok">Esperada hoje</span>':'<span class="tag">Agendada</span>';
+return '<div class="mora-item"><b>'+esc(x.nome)+' '+sit+'</b><small>'+esc(x.tipo||"Visitante")+' · '+dBR(x.data)+(x.hora?" às "+esc(x.hora):"")+(x.obs?" · "+esc(x.obs):"")+(x.origem=="morador"?" · pré-cadastrada por você":" · autorizada pela portaria")+'</small>'+(acoes?'<div class="mora-visita-acoes"><button type="button" class="b s r" onclick="moradorVisitaCancelar(\''+x.id+'\')">Cancelar liberação</button></div>':"")+'</div>'};
+return '<div class="c"><h3>🗓️ Liberação de visitas</h3><p class="lg">Pré-cadastre sua visita e ela cai direto em <b>Pré-autorizações</b> da portaria, já autorizada por você. Na chegada, o porteiro confere e dá a entrada.</p><button type="button" class="b" style="margin:4px 0 12px" onclick="moradorVisitaForm()">➕ Liberar nova visita</button>'
++(pend.length?pend.map(function(x){return item(x,1)}).join(""):'<p class="lg">Nenhuma visita liberada no momento.</p>')+'</div>'
++(hist.length?'<div class="c"><h3>Visitas anteriores</h3>'+hist.map(function(x){return item(x,0)}).join("")+'</div>':"")}
 function moradorHtml(){var u=moradorUnId(),nome=usrNomeReal()||usrNome(),ens=moradorEncomendas(),pend=ens.filter(function(e){return !e.ret}),ent=ens.filter(function(e){return e.ret}).slice(0,10),recs=moradorRecados(),ress=moradorReservas(),novas=moradorNaoVistas();
 var pendentes=(pwaInstalado()?'':'<button type="button" class="b s" onclick="pwaInstalar()">📱 Instalar aplicativo</button>')
 +((!("Notification" in window)||Notification.permission=="granted")?'':'<button type="button" class="b s" onclick="moradorAtivarNotif()">🔔 Ativar notificações</button>');
@@ -969,17 +1012,19 @@ var h='<div class="mora-hero"><div class="mora-top"><div><h2>Olá, '+esc(nome)+'
 +(pendentes?'<div class="mora-actions">'+pendentes+'</div>':"")+'</div>';
 if(!u)h+='<div class="mora-alert">⚠️ Seu acesso ainda não está vinculado a uma unidade. Peça ao administrador para conferir em Usuários → seu cadastro → Morador/Unidade.</div>';
 if(novas.length)h+='<div class="mora-alert">📦 Você tem '+novas.length+' encomenda(s) nova(s) na portaria. <button type="button" class="b s" style="margin-left:8px" onclick="moradorMarcarVistas()">Entendi</button></div>';
-h+='<div class="mora-grid"><div class="mora-col">'
-+'<div class="c mora-enc"><h3>📦 Encomendas aguardando retirada ('+pend.length+')</h3>'
-+(pend.length?pend.map(function(e){return '<div class="mora-item"><b>'+esc(esum(e)||"Encomenda")+'</b><small>Chegou '+fmt(e.t)+(enDestNome(e)?" · para "+esc(enDestNome(e)):"")+' · retire na portaria</small></div>'}).join(""):'<p class="lg">Nenhuma encomenda pendente para a sua unidade. 🎉</p>')+'</div>'
-+'<div class="c"><h3>✅ Encomendas entregues</h3>'
-+(ent.length?ent.map(function(e){return '<div class="mora-item"><b>'+esc(esum(e)||"Encomenda")+'</b><small>Chegou '+fmt(e.t)+' · retirada '+fmt(e.ret)+(e.por?" por "+esc(e.por):"")+'</small></div>'}).join(""):'<p class="lg">Nenhuma entrega registrada ainda.</p>')+'</div>'
-+'</div><div class="mora-col">'
-+'<div class="c"><h3>📌 Recados</h3>'
-+(recs.length?recs.map(function(x){return '<div class="mora-item"><b>'+(x.fix?"📌 ":"")+esc(x.tit)+'</b><small>'+esc(x.txt)+'<br>'+fmt(x.t)+(x.val?" · válido até "+dBR(x.val):"")+'</small></div>'}).join(""):'<p class="lg">Nenhum recado ativo.</p>')+'</div>'
-+'<div class="c"><h3>📅 Reservas da sua unidade</h3>'
-+(ress.length?ress.map(function(x){return '<div class="mora-item"><b>'+esc(x.area)+'</b><small>'+dBR(x.data)+' · '+esc(x.ini)+'–'+esc(x.fim)+(x.obs?" · "+esc(x.obs):"")+'</small></div>'}).join(""):'<p class="lg">Nenhuma reserva próxima da sua unidade.</p>')+'</div>'
-+'</div></div>';
+var encPend='<div class="c mora-enc"><h3>📦 Encomendas aguardando retirada ('+pend.length+')</h3>'
++(pend.length?pend.map(function(e){return '<div class="mora-item"><b>'+esc(esum(e)||"Encomenda")+'</b><small>Chegou '+fmt(e.t)+(enDestNome(e)?" · para "+esc(enDestNome(e)):"")+' · retire na portaria</small></div>'}).join(""):'<p class="lg">Nenhuma encomenda pendente para a sua unidade. 🎉</p>')+'</div>';
+var encEnt='<div class="c"><h3>✅ Encomendas entregues</h3>'
++(ent.length?ent.map(function(e){return '<div class="mora-item"><b>'+esc(esum(e)||"Encomenda")+'</b><small>Chegou '+fmt(e.t)+' · retirada '+fmt(e.ret)+(e.por?" por "+esc(e.por):"")+'</small></div>'}).join(""):'<p class="lg">Nenhuma entrega registrada ainda.</p>')+'</div>';
+var recCard='<div class="c"><h3>📌 Recados</h3>'
++(recs.length?recs.map(function(x){return '<div class="mora-item"><b>'+(x.fix?"📌 ":"")+esc(x.tit)+'</b><small>'+esc(x.txt)+'<br>'+fmt(x.t)+(x.val?" · válido até "+dBR(x.val):"")+'</small></div>'}).join(""):'<p class="lg">Nenhum recado ativo.</p>')+'</div>';
+var resCard='<div class="c"><h3>📅 Reservas da sua unidade</h3>'
++(ress.length?ress.map(function(x){return '<div class="mora-item"><b>'+esc(x.area)+'</b><small>'+dBR(x.data)+' · '+esc(x.ini)+'–'+esc(x.fim)+(x.obs?" · "+esc(x.obs):"")+'</small></div>'}).join(""):'<p class="lg">Nenhuma reserva próxima da sua unidade.</p>')+'</div>';
+if(MV=="encomendas")h+='<div class="mora-grid"><div class="mora-col">'+encPend+'</div><div class="mora-col">'+encEnt+'</div></div>';
+else if(MV=="visitas")h+='<div class="mora-col">'+moradorVisitasHtml()+'</div>';
+else if(MV=="reservas")h+='<div class="mora-col">'+resCard+'</div>';
+else if(MV=="recados")h+='<div class="mora-col">'+recCard+'</div>';
+else h+='<div class="mora-grid"><div class="mora-col">'+encPend+encEnt+'</div><div class="mora-col">'+recCard+resCard+'</div></div>';
 h+=verCard();return h}
 function moradorCloudStart(){cloudStop();var gen=CL.gen=(CL.gen||0)+1;CL.errd=0;CL.err="";var F=CL.F,u=moradorUnId();
 CL.cols.forEach(function(c){CL.SYN[c]={};CL.meta[c]={fc:false,pw:false}});CL.cfgS="";
@@ -993,6 +1038,7 @@ var recMap={};var aplicarRec=function(s){s.docs.forEach(function(d){var o=d.data
 ouvir(F.query(F.collection(CL.fs,SP+"rec"),F.where("dest","==","todos")),aplicarRec);
 ouvir(F.query(F.collection(CL.fs,SP+"rec"),F.where("dest","==",u)),aplicarRec);
 ouvir(F.query(F.collection(CL.fs,SP+"res"),F.where("un","==",u)),function(s){db.res=s.docs.map(function(d){var o=d.data();o.id=d.id;return o})});
+ouvir(F.query(F.collection(CL.fs,SP+"prea"),F.where("un","==",u)),function(s){db.prea=s.docs.map(function(d){var o=d.data();o.id=d.id;return o})});
 ouvir(F.query(F.collection(CL.fs,SP+"mo"),F.where("un","==",u)),function(s){db.mo=s.docs.map(function(d){var o=d.data();o.id=d.id;return o})});
 ouvir(F.doc(CL.fs,SP+"un/"+u),function(s){if(s.exists()){var o=s.data();o.id=s.id;db.un=[o]}});
 ouvir(F.doc(CL.fs,SP+"cfg/main"),function(s){if(s.exists()){var sd=Object.assign({},db.cfg,s.data());secStripCfg(sd);db.cfg=sd;if(db.cfg.pushVapid&&("Notification" in window)&&Notification.permission=="granted")moradorPushAssinar()}});

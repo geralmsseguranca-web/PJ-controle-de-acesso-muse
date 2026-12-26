@@ -1,5 +1,13 @@
 PJ CONTROLE DE ACESSO — LOGIN SIMPLES, FIRESTORE E GITHUB
-Atualizado em 26/12/2026 (v1.29.0: tela do morador profissional e sem alerta de administrador — regras SEM mudança em relação à v1.27.0; quem já republicou as regras da v1.27.0 NÃO precisa republicar. v1.27.0: PWA do morador — perfil Morador
+Atualizado em 26/12/2026 (v1.30.0: aba lateral do morador com módulos
+e LIBERAÇÃO DE VISITAS — o morador pré-cadastra a visita e ela cai em
+Pré-autorizações da portaria. REPUBLIQUE as regras junto com o index
+v1.30.0: sem isso o pré-cadastro do morador é recusado pelo Firebase
+(o resto continua funcionando). O morador só cria pré-autorização da
+própria unidade, com os campos do formulário, e só cancela a dele
+ainda não utilizada — não altera nem apaga mais nada. v1.29.0: tela
+do morador profissional e sem alerta de administrador — regras sem
+mudança em relação à v1.27.0. v1.27.0: PWA do morador — perfil Morador
 vinculado à unidade, leitura só de encomendas/recados/reservas/
 moradores da unidade dele e assinatura push em pushsubs; REPUBLIQUE
 as regras junto com o index v1.27.0, senão o Firebase nega criar
@@ -225,7 +233,7 @@ service cloud.firestore {
         // moradores da unidade, recados para todos ou para a unidade,
         // e o documento da própria unidade. Nada de outras unidades,
         // visitantes, histórico, dispositivos ou chaves.
-        || (morador() && colecao in ['en', 'res', 'mo']
+        || (morador() && colecao in ['en', 'res', 'mo', 'prea']
             && resource.data.un == minhaUnidade())
         || (morador() && colecao == 'rec'
             && (resource.data.dest == 'todos'
@@ -237,7 +245,36 @@ service cloud.firestore {
         && (admin()
             || (porteiro() && colecao in ['mo', 'un', 'vi', 'en', 'lg', 'oc',
                                        'bloq', 'prea', 'chv', 'chh', 'res',
-                                       'rec', 'rcr']));
+                                       'rec', 'rcr'])
+            // Morador (v1.30.0): pré-cadastro de visita SÓ da própria
+            // unidade, só com os campos do formulário dele. Cai em
+            // Pré-autorizações da portaria já autorizado por ele.
+            || (morador() && colecao == 'prea'
+                && request.resource.data.un == minhaUnidade()
+                && request.resource.data.origem == 'morador'
+                && request.resource.data.keys().hasOnly(
+                     ['id', 'nome', 'doc', 'tipo', 'data', 'hora', 'un',
+                      'mo', 'obs', 'foto', 'fotoFacial', 'facialId',
+                      'origem', 't', 'ass'])
+                && request.resource.data.nome is string
+                && request.resource.data.nome.size() > 0
+                && request.resource.data.nome.size() <= 120
+                && request.resource.data.doc is string
+                && request.resource.data.doc.size() <= 30
+                && request.resource.data.tipo in
+                     ['Visitante', 'Prestador', 'Terceirizado', 'Entregador']
+                && request.resource.data.data is string
+                && request.resource.data.data.matches(
+                     '^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+                && request.resource.data.hora is string
+                && request.resource.data.obs is string
+                && request.resource.data.obs.size() <= 300
+                && request.resource.data.mo is string
+                && request.resource.data.foto == ''
+                && request.resource.data.fotoFacial == false
+                && request.resource.data.facialId == ''
+                && request.resource.data.t is number
+                && request.resource.data.ass is map));
       allow update: if colecao in ['un', 'mo', 'vi', 'en', 'lg', 'oc',
                        'bloq', 'prea', 'chv', 'chh', 'res', 'rec', 'rcr',
                        'dsp', 'vag']
@@ -253,7 +290,17 @@ service cloud.firestore {
                                               'cor', 'mo', 'assEd']))
             || (porteiro() && colecao == 'un'
                 && request.resource.data.diff(resource.data)
-                     .affectedKeys().hasOnly(['nome', 'g', 'n', 'tipo', 'assEd'])));
+                     .affectedKeys().hasOnly(['nome', 'g', 'n', 'tipo', 'assEd']))
+            // Morador (v1.30.0): só CANCELA pré-autorização da própria
+            // unidade ainda não utilizada nem cancelada (mexe só em
+            // cancelada/assCanc, sem trocar unidade nem nenhum campo).
+            || (morador() && colecao == 'prea'
+                && resource.data.un == minhaUnidade()
+                && request.resource.data.un == minhaUnidade()
+                && !('usada' in resource.data)
+                && !('cancelada' in resource.data)
+                && request.resource.data.diff(resource.data)
+                     .affectedKeys().hasOnly(['cancelada', 'assCanc'])));
       allow delete: if admin()
         && colecao in ['un', 'mo', 'vi', 'en', 'lg', 'oc', 'bloq', 'prea',
                        'chv', 'chh', 'res', 'rec', 'rcr', 'dsp', 'vag'];
@@ -286,6 +333,9 @@ CHECKLIST DO UPLOAD NO GITHUB
     porteiro antigo com "Definir login", se ainda não definido)
 [ ] App aberto como administrador sincronizando; aparelho do porteiro
     fechado/reaberto para pegar o index novo
+[ ] Teste como morador (v1.30.0): aba lateral ☰ com os módulos;
+    liberar visita de teste e conferir em Pré-autorizações da
+    portaria; cancelar pelo app do morador
 [ ] Teste como porteiro: entrada/saída, encomenda, chave, cadastro e
     edição de morador/unidade e item de lista na Configuração —
     sincronizou; sem botão de excluir, backup ou Usuários; assinatura
