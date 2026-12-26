@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- PJ Controle de Acesso — versão 1.38.0 (2026-12-26). Arquivo para o GitHub: index.html. REGRA DE VERSÃO (Paulo, 2026-12-20): toda atualização entregue incrementa PJ_VERSAO — correção +0.0.1, função nova +0.1.0 — e o resumo da entrega informa a versão nova. -->
+<!-- PJ Controle de Acesso — versão 1.39.0 (2026-12-26). Arquivo para o GitHub: index.html. REGRA DE VERSÃO (Paulo, 2026-12-20): toda atualização entregue incrementa PJ_VERSAO — correção +0.0.1, função nova +0.1.0 — e o resumo da entrega informa a versão nova. -->
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" id="mtc" content="#0b2a5b">
@@ -458,7 +458,7 @@ body.morador-celular #dg,body.morador-celular #bl{width:min(94vw,560px)}
 </div></div>
 <script>
 /* Versão do sistema: incrementar a cada entrega (correção +0.0.1, função nova +0.1.0) e informar a versão nova no resumo. */
-var PJ_VERSAO="1.38.0";
+var PJ_VERSAO="1.39.0";
 /* ===== Tema dia/noite: claro (dia) / escuro (noite) / automático (segue o celular).
    Preferência em chave própria (pj_tema_v1): não apaga nem altera dados, login ou turno do porteiro. ===== */
 function temaPref(){try{var p=localStorage.getItem("pj_tema_v1");return(p=="light"||p=="dark")?p:"auto"}catch(e){return"auto"}}
@@ -993,7 +993,7 @@ function pwaCard(){if(!isAdmin())return "";
 return '<div class="c"><h3>📱 Aplicativo do morador (PWA)</h3>'
 +'<p class="lg">O morador instala pelo <b>mesmo endereço</b> do sistema (GitHub Pages) e entra com login simples criado em <b>Menu ☰ → Usuários → Novo usuário → Perfil: Morador</b>, vinculado à unidade. Ele vê só os módulos dele na aba lateral ☰ — <b>Minha unidade, Encomendas, Liberação de visitas (pré-cadastro que cai em Pré-autorizações da portaria), Reservas e Recados</b> — sempre da unidade dele.</p>'
 +'<p class="lg"><b>Para instalar funcionar</b>, envie para a mesma pasta do <b>index.html</b> no GitHub também: <b>manifest.webmanifest</b>, <b>sw.js</b>, <b>icon-192.png</b> e <b>icon-512.png</b> (vão no ZIP desta versão). E <b>republique as regras do Firestore</b> do arquivo <b>REGRAS-FIRESTORE-PWA-MORADOR.txt</b> do ZIP — sem isso o Firebase nega criar o perfil Morador, ele não lê a unidade dele e o pré-cadastro de visita dele é recusado (v1.30.0 exige republicar as regras).</p>'
-+'<p class="lg"><b>Notificações (encomendas, reservas, recados e visitas):</b> com o aplicativo aberto ou em segundo plano, o aviso aparece na hora. Com o aplicativo totalmente fechado, só <b>Web Push</b> avisa — e isso exige um <b>servidor de push</b> com chave privada VAPID (a privada nunca fica neste arquivo). A estrutura já está pronta: cole abaixo a chave <b>pública</b> VAPID do servidor de push e o aparelho do morador guarda a assinatura no Firestore (<b>pushsubs</b>) para o servidor enviar.</p>'
++'<p class="lg"><b>Notificações (encomendas, reservas, recados e visitas):</b> com o aplicativo aberto ou em segundo plano, o aviso aparece na hora. Com o aplicativo totalmente fechado, o aviso chega pelo <b>servidor de push</b> (Cloud Functions no Firebase, plano Blaze — no fluxo normal, custo zero). Cole abaixo a chave <b>pública</b> VAPID do pacote push-firebase (a privada nunca fica neste arquivo) e o aparelho do morador assina automaticamente ao ativar as notificações.</p>'
 +'<label>Chave pública VAPID (opcional, só para Web Push)</label><input id="pwa-vapid" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Cole a chave pública VAPID" value="'+esc(db.cfg.pushVapid||"")+'">'
 +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="b s" onclick="pwaVapidSalvar()">Salvar chave pública</button><button type="button" class="b s o" onclick="pwaInstalar()">📱 Instalar neste aparelho</button></div></div>'}
 function pwaVapidSalvar(){if(!soAdmin())return;var v=$("pwa-vapid").value.trim();
