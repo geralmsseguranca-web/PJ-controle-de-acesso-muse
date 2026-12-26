@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- PJ Controle de Acesso — versão 1.17.0 (2026-12-25). Arquivo para o GitHub: index.html. REGRA DE VERSÃO (Paulo, 2026-12-20): toda atualização entregue incrementa PJ_VERSAO — correção +0.0.1, função nova +0.1.0 — e o resumo da entrega informa a versão nova. -->
+<!-- PJ Controle de Acesso — versão 1.19.0 (2026-12-25). Arquivo para o GitHub: index.html. REGRA DE VERSÃO (Paulo, 2026-12-20): toda atualização entregue incrementa PJ_VERSAO — correção +0.0.1, função nova +0.1.0 — e o resumo da entrega informa a versão nova. -->
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" id="mtc" content="#0b2a5b">
@@ -24,7 +24,7 @@ nav{display:flex;gap:8px;overflow-x:auto;padding:10px 12px 14px;background:var(-
 nav button{border:0;background:var(--bg);color:var(--mu);padding:9px 14px;border-radius:10px;font:600 14px inherit;white-space:nowrap;cursor:pointer;box-shadow:0 3px 0 var(--bd),0 7px 8px -4px rgba(0,0,0,.3);transition:transform .08s,box-shadow .08s}
 nav button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--bd)}
 nav button.on{background:var(--pr);color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.35),0 7px 8px -4px rgba(0,0,0,.35)}
-main{max-width:980px;margin:0 auto;padding:14px}
+main{width:100%;max-width:none;margin:0;padding:14px}
 .g{display:grid;gap:12px}.g4{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.g2{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
 .c{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 1px 0 rgba(255,255,255,.12) inset,0 8px 24px -12px rgba(11,42,91,.35)}
 .g{perspective:1000px}
@@ -67,7 +67,14 @@ th{text-align:left;color:var(--mu);font-size:11px;text-transform:uppercase;paddi
 .al{color:var(--er);font-weight:700}tr.late td{background:color-mix(in srgb,var(--er) 14%,transparent)}
 textarea{width:100%;padding:10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit;min-height:80px;resize:vertical}
 @media(max-width:640px){main{padding:10px}.g4{grid-template-columns:1fr 1fr}input,select,textarea{font-size:16px;min-height:44px}.b{min-height:44px;width:100%}.b.s{width:auto;min-height:36px}header{padding:10px 12px}.st b{font-size:28px}table{font-size:12px}}
-@media(min-width:1100px){main{max-width:1180px}}
+/* v1.18.0: tela cheia no laptop/desktop (canto a canto) + selo de sentido do facial */
+.tag.sent-ent{background:#16a34a;color:#fff}.tag.sent-sai{background:#b45309;color:#fff}
+@media(min-width:900px){main{padding:18px 22px 28px}header,nav{padding-left:22px;padding-right:22px}
+.c{padding:20px}.g{gap:16px}.g4{grid-template-columns:repeat(4,1fr)}.g2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+table{font-size:14px}table.cols td{padding:10px}table.cols th{padding:10px}
+#dg{width:min(720px,calc(100vw - 40px))}#bl{width:min(760px,calc(100vw - 40px))}
+#pgb,#fgb{width:min(860px,calc(100vw - 40px))}.pgt{font-size:26px}}
+@media(min-width:1500px){main{padding:22px 32px 34px}table{font-size:15px}}
 /* v1.8.1: tabelas cabem no celular sem cortar a direita */
 table.cols td.wr{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:1.25}
 @media(max-width:640px){table.cols{min-width:0!important;font-size:11px}table.cols th{font-size:9.5px;padding:6px 4px 5px;letter-spacing:.02em;white-space:normal;line-height:1.2}table.cols td{padding:6px 4px}table.cols td small{font-size:10px}.tag.cat{font-size:9.5px;padding:2px 6px;gap:2px}.tag{font-size:10px;padding:2px 6px}.nmav{gap:5px}.monopen{padding:10px 8px}.b.s{padding:6px 8px;font-size:11px}}
@@ -356,7 +363,7 @@ body,nav,.c,#drw,#lgn .lcard{transition:background-color .25s,color .25s,border-
 </div></div>
 <script>
 /* Versão do sistema: incrementar a cada entrega (correção +0.0.1, função nova +0.1.0) e informar a versão nova no resumo. */
-var PJ_VERSAO="1.17.0";
+var PJ_VERSAO="1.19.0";
 /* ===== Tema dia/noite: claro (dia) / escuro (noite) / automático (segue o celular).
    Preferência em chave própria (pj_tema_v1): não apaga nem altera dados, login ou turno do porteiro. ===== */
 function temaPref(){try{var p=localStorage.getItem("pj_tema_v1");return(p=="light"||p=="dark")?p:"auto"}catch(e){return"auto"}}
@@ -702,6 +709,11 @@ function go(x,m){drwc();if(x=="baixa")x="mon";if(!isAdmin()&&["usr","vag","dsp"]
 function opU(sel,comArea){var us=segUns().filter(function(u){return comArea||!isArea(u)}).slice();if(sel&&!us.some(function(u){return u.id==sel})){var k=unRec(sel);if(k)us.push(k)}us.sort(function(a,b){return String(a.nome).localeCompare(String(b.nome),"pt-BR",{numeric:true})});return '<option value="">Selecione…</option>'+us.map(function(u){return '<option value="'+u.id+'"'+(u.id==sel?" selected":"")+'>'+esc(isArea(u)?"🏛️ "+areaNome(u):u.nome)+'</option>'}).join("")}
 function opM(u,keep){if(!u)return '<option value="" disabled selected>Escolha o destino primeiro</option>';var r=db.mo.filter(function(m){return m.un==u&&(autz(m)||m.id==keep)});if(!r.length)return '<option value="" disabled selected>Nenhum '+L().m.toLowerCase()+' autorizante '+L().up+' '+L().u.toLowerCase()+'</option>';r.sort(function(a,b){return String(a.nome||"").localeCompare(String(b.nome||""),"pt-BR")});return '<option value="">Selecione…</option>'+r.map(function(m){return '<option value="'+esc(m.id)+'">'+esc(m.nome)+'</option>'}).join("")}
 function opMr(id,u){var s=$(id);if(!s)return;var v=s.value;s.innerHTML=opM(u,v);s.value=v}
+function sentidoTag(sd){return sd=="entrando"?'<span class="tag sent-ent">⬆ Entrando</span>':sd=="saindo"?'<span class="tag sent-sai">⬇ Saindo</span>':""}
+function sentidoTxt(sd){return sd=="entrando"?"⬆ Entrando (estava fora)":sd=="saindo"?"⬇ Saindo (estava dentro)":""}
+function sentidoLog(x){if(x&&x.e&&x.e.sentido)return x.e.sentido;var d=String((x&&x.d)||"");
+if(/⬆ Entrando|entrada pelo facial/i.test(d)||(x&&x.a=="Entrada"&&/facial/i.test(d)))return"entrando";
+if(/⬇ Saindo|saída pelo facial/i.test(d)||(x&&x.a=="Baixa"&&/facial/i.test(d)))return"saindo";return""}
 function evp(x){if(x.e)return x.e;if(x.a!="Entrada"&&x.a!="Baixa")return null;var m=/^(.*?)(?: → (.*?))? \(([^)]*)\)$/.exec(x.d||"");return m?{n:m[1],u:m[2]||"—",t:m[3]}:null}
 /* ===== Filtro de moradores por unidade/setor (torre e apartamento) ===== */
 var MON="",MOG="",MOA="",MOU="";
@@ -760,7 +772,7 @@ function tbl(h,rows,empty,cls,ws,mw0){cls=cls||"cols";if(!ws){var n=h.length,act
 function render(){nav();var l=L(),h="",hoje=new Date().setHours(0,0,0,0);
 if(v=="painel"){var no=db.vi.filter(function(x){return !x.sai&&segUnId(x.un)}),nl=no.filter(late).length,pe=db.en.filter(function(x){return !x.ret&&segUnId(x.un)});
 h='<div class="g g4"><div class="c st" role="button" tabindex="0" onclick="go(\'mon\')"><i>🚪</i><b>'+no.length+'</b><span>No local agora</span></div><div class="c st" role="button" tabindex="0" onclick="go(\'hist\')"><i>📥</i><b>'+db.vi.filter(function(x){return x.ent>=hoje&&segUnId(x.un)}).length+'</b><span>Entradas hoje</span></div><div class="c st" role="button" tabindex="0" onclick="go(\'enc\')"><i>📦</i><b>'+pe.length+'</b><span>Encomendas pendentes</span></div><div class="c st cat-morador" role="button" tabindex="0" onclick="go(\'mo\')"><i>'+(l.emp?"💼":"🏠")+'</i><b>'+segMos().length+'</b><span>'+l.ms+'</span></div></div>';
-h+=painelRecRes();h+='<div class="c"><h3>Últimos eventos</h3>'+tbl(["Quando","Evento","Nome","Tipo",l.u],db.lg.filter(function(x){return (!x.seg||x.seg==segAtual())&&!/^Encomenda/.test(x.a)&&!/^Encomenda:/.test(x.d||"")}).slice(0,8).map(function(x){var e=evp(x);return "<tr><td class='m'>"+fmt(x.t)+"</td><td>"+esc(x.a)+(x.por?"<br><small>✍️ por "+esc(porTxt(x.por,x.perfil,x.turno))+"</small>":"")+"</td>"+(e?"<td>"+esc(e.n)+"</td><td>"+catTag(e.t)+"</td><td>"+esc(e.u)+"</td>":"<td colspan='3'>"+esc(x.d)+(x.por?"<br><small>✍️ por "+esc(porTxt(x.por,x.perfil,x.turno))+" · "+fmt(x.t)+"</small>":"")+"</td>")+"</tr>"}),"Sem eventos.","cols",[17,23,27,17,16])+"</div>"}
+h+=painelRecRes();h+='<div class="c"><h3>Últimos eventos</h3>'+tbl(["Quando","Evento","Nome","Tipo",l.u],db.lg.filter(function(x){return (!x.seg||x.seg==segAtual())&&!/^Encomenda/.test(x.a)&&!/^Encomenda:/.test(x.d||"")}).slice(0,8).map(function(x){var e=evp(x);return "<tr><td class='m'>"+fmt(x.t)+"</td><td>"+esc(x.a)+(sentidoLog(x)?"<br>"+sentidoTag(sentidoLog(x)):"")+(x.por?"<br><small>✍️ por "+esc(porTxt(x.por,x.perfil,x.turno))+"</small>":"")+"</td>"+(e?"<td>"+esc(e.n)+"</td><td>"+catTag(e.t)+"</td><td>"+esc(e.u)+"</td>":"<td colspan='3'>"+esc(x.d)+(x.por?"<br><small>✍️ por "+esc(porTxt(x.por,x.perfil,x.turno))+" · "+fmt(x.t)+"</small>":"")+"</td>")+"</tr>"}),"Sem eventos.","cols",[17,23,27,17,16])+"</div>"}
 if(v=="mo"){moNormSel();var E2=est(),uns=segUnidades().slice().sort(function(a,b){return String(a.nome).localeCompare(String(b.nome),"pt-BR",{numeric:true})});
 h=dupCard()+'<div class="pquick"><button type="button" class="b g" onclick="meGo(\'ent\')"><span class="bic" aria-hidden="true">'+(l.emp?"💼":"🏠")+'</span><span>Entrada de '+l.m.toLowerCase()+'</span></button><button type="button" class="b r" onclick="meGo(\'sai\')"><span class="bic" aria-hidden="true">'+(l.emp?"💼":"🏠")+'</span><span>Saída de '+l.m.toLowerCase()+'</span></button></div><button type="button" class="b" style="display:block;width:100%;margin:0 0 14px;padding:16px;font-size:17px" onclick="fmo()">＋ Novo '+l.m.toLowerCase()+'</button><div class="c"><div class="g" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr))"><div><label>Nome</label><input id="mon" type="search" placeholder="Nome, CPF ou telefone" value="'+esc(MON)+'" oninput="MON=this.value;moList()" autocomplete="off"></div>'+(E2.g?'<div><label>'+E2.g+'</label><select id="mog" onchange="moSetG(this.value)">'+moSelOpts(moParts("g"),MOG,"Todas as "+E2.g.toLowerCase()+"s")+'</select></div><div><label>'+E2.n+'</label><select id="moa" onchange="moSetA(this.value)">'+moSelOpts(moParts("n",MOG),MOA,"Todos os "+E2.n.toLowerCase()+"s")+'</select></div>':'<div><label>'+l.u+'</label><select id="mou" onchange="MOU=this.value;moList()"><option value="">'+(l.emp?"Todos os ":"Todas as ")+l.us.toLowerCase()+'</option>'+uns.map(function(u){return '<option value="'+u.id+'"'+(u.id==MOU?" selected":"")+'>'+esc(u.nome)+'</option>'}).join("")+'</select></div>')+'</div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0"><b id="moc"></b><button type="button" class="b s o" onclick="moClear()">✕ Limpar filtro</button></div><div id="mol"></div></div>'}
 if(v=="un"){var E3=est(),nUn=segUnidades().length,nAr=segAreas().length;
@@ -846,7 +858,7 @@ function hfl(){var g=function(i){var e=$(i);return e?e.value:""},f=g("hf").toLow
 function histCard(id){var x=db.vi.filter(function(y){return y.id==id})[0];if(!x)return;var rw=function(a,b){return b?'<div class="rw2"><span>'+a+'</span><b>'+b+'</b></div>':""};
 var h='<div class="bxinfo"><div style="display:flex;gap:10px;align-items:center">'+avatar(x.nome,x.foto||fotoDe(x.nome,x.doc),44)+'<div><b style="font-size:17px">'+esc(x.nome)+'</b><br>'+catTag(x.tipo)+'</div></div>'
 +rw("Documento",esc(mask(x.doc)||"—"))+rw(L().u,esc(un(x.un)))+(x.mo?rw(L().m+" responsável",esc(mo(x.mo))):"")
-+rw("Entrada",fmt(x.ent))+rw("Saída",x.sai?fmt(x.sai):"🟢 ainda no local")+rw("Permanência",fd((x.sai||Date.now())-x.ent))
++rw("Entrada",fmt(x.ent)+(x.origem=="facial"?" · "+sentidoTag("entrando"):""))+rw("Saída",x.sai?fmt(x.sai)+(x.saiOrigem=="facial"?" · "+sentidoTag("saindo"):""):"🟢 ainda no local")+rw("Permanência",fd((x.sai||Date.now())-x.ent))
 +rw("Veículo",x.placa?"🚗 "+esc(x.placa)+([x.marca,x.modelo,x.cor].filter(Boolean).length?" · "+esc([x.marca,x.modelo,x.cor].filter(Boolean).join(" ")):""):"Pedestre")
 +(x.placaSai&&placaNorm(x.placaSai)!=placaNorm(x.placa)?rw("Placa na saída","🚗 "+esc(x.placaSai)):"")
 +rw("🧑‍✈️ Porteiro (entrada)",esc(porNome(x.ass,x.por)))+rw("✍️ Assinatura da entrada",esc(assTxt(x.ass)||(x.por?"por "+x.por:"—")))
@@ -856,7 +868,7 @@ var h='<div class="bxinfo"><div style="display:flex;gap:10px;align-items:center"
 if(!x.sai)mbox({t:"wa",title:"Detalhes do registro",html:h,ok:"🔴 Dar baixa / saída",okCls:"r",cancel:"Fechar",onOk:function(){sai(x.id)}});
 else mbox({t:"in",title:"Detalhes do registro",html:h,ok:"Fechar",cancel:false})}
 function histNegados(){var f=(($("hf")||{}).value||"").toLowerCase();var xs=(db.lg||[]).filter(function(x){return (/^Acesso negado pelo facial/.test(x.d||"")||/^Acesso negado no facial/.test(x.d||""))&&(!x.seg||x.seg==segAtual())&&(!f||(x.d||"").toLowerCase().indexOf(f)>-1)}).slice(0,60);if(!xs.length)return"";return '<h4 style="margin:16px 0 6px">⛔ Acessos negados pelo facial</h4>'+tbl(["Quando","Evento","Nome","Tipo",L().u],xs.map(function(x){var e=x.e||{};return "<tr><td class='m'>"+fmt(x.t)+"</td><td class='wr'>⛔ Acesso negado pelo facial</td><td class='wr'><b>"+esc(e.n||x.d)+"</b><small>"+esc(x.d)+"</small></td><td>"+(e.t?catTag(e.t):"—")+"</td><td>"+esc(e.u||"—")+"</td></tr>"}),"","cols",[16,22,34,16,12],0)}
-function hist(){var r=hfl();$("hl").innerHTML='<small class="lg">👆 Toque numa linha para ver os detalhes, o porteiro de serviço e a assinatura.</small>'+tbl(["Nome","Tipo",L().u,"Entrada","Saída",""],r.map(function(x){return "<tr class='cat-"+catCls(x.tipo)+" rowtap' role='button' tabindex='0' title='Toque para ver os detalhes' onclick=\"histCard('"+x.id+"')\" onkeydown=\"if(event.key=='Enter'||event.key==' '){event.preventDefault();histCard('"+x.id+"')}\"><td class='wr'><span class='nmav'>"+avatar(x.nome,x.foto||fotoDe(x.nome,x.doc),28)+"<span><b>"+esc(x.nome)+"</b></span></span></td><td>"+catTag(x.tipo)+"</td><td>"+esc(un(x.un))+"</td><td class='m'>"+fmt(x.ent)+"</td><td class='m'>"+(x.sai?fmt(x.sai):"<span class='tag ok'>No local</span>")+"</td><td class='tapcue' style='font-size:18px'>›</td></tr>"}),"Sem registros.","cols",[32,20,11,16,16,5],0)+histNegados()}
+function hist(){var r=hfl();$("hl").innerHTML='<small class="lg">👆 Toque numa linha para ver os detalhes, o porteiro de serviço e a assinatura.</small>'+tbl(["Nome","Tipo",L().u,"Entrada","Saída",""],r.map(function(x){return "<tr class='cat-"+catCls(x.tipo)+" rowtap' role='button' tabindex='0' title='Toque para ver os detalhes' onclick=\"histCard('"+x.id+"')\" onkeydown=\"if(event.key=='Enter'||event.key==' '){event.preventDefault();histCard('"+x.id+"')}\"><td class='wr'><span class='nmav'>"+avatar(x.nome,x.foto||fotoDe(x.nome,x.doc),28)+"<span><b>"+esc(x.nome)+"</b></span></span></td><td>"+catTag(x.tipo)+"</td><td>"+esc(un(x.un))+"</td><td class='m'>"+fmt(x.ent)+(x.origem=="facial"?"<br>"+sentidoTag("entrando"):"")+"</td><td class='m'>"+(x.sai?fmt(x.sai)+(x.saiOrigem=="facial"?"<br>"+sentidoTag("saindo"):""):"<span class='tag ok'>No local</span>")+"</td><td class='tapcue' style='font-size:18px'>›</td></tr>"}),"Sem registros.","cols",[32,20,11,16,16,5],0)+histNegados()}
 function perr(msg,fid){var o=$("perr");if(o){o.style.display="block";o.innerHTML="⚠️ "+esc(msg);try{o.scrollIntoView({block:"nearest"})}catch(x){}}toast(msg,"wa");if(fid&&$(fid))$(fid).focus();return false}
 function entra(){var n=$("pn").value.trim(),d=$("pd").value.trim(),u=$("pu").value,m=$("pm").value;var _b=bloqHit(n,d);if(_b){bloqCheck();log("Bloqueio","Tentativa bloqueada: "+n);return toast("⚠️ Pessoa bloqueada — entrada proibida"+(_b.motivo?": "+_b.motivo:""),"er")}
 if(!n)return perr("Informe o nome completo.","pn");
@@ -1320,8 +1332,8 @@ function phu(i){var r=PHL[i];if(!r)return;setU("pu",r.un);$("pm").innerHTML=opM(
 function empOpts(sel){return '<option value="">Selecione…</option>'+elst("emp").map(function(x){return "<option"+(x==sel?" selected":"")+">"+esc(x)+"</option>"}).join("")}
 var MONF="",MONQ="";
 function monEvents(){var ev=[],l=L();
-db.vi.forEach(function(x){ev.push({t:x.ent,cat:"entrada",tp:x.tipo,un:x.un,ic:"📥",ti:"Entrada"+(x.origem=="facial"?" pelo facial 🙂":"")+" · "+x.nome,de:un(x.un)+(x.mo?" · autorizado por "+mo(x.mo):"")+(x.emp?" · "+x.emp:"")+(x.rcr?" · 🔁 recorrente":"")+(x.placa?" · placa "+x.placa:" · pedestre")+(!x.sai?" · no local há "+fd(Date.now()-x.ent)+(late(x)?" · ⚠️ acima do tempo":""):"")+sigTxt(x.ass,x.por,x.ent),por:porNome(x.ass,x.por),ass:x.ass,leg:x.por,legT:x.ent,vi:x.id,q:tl(x.tipo)+" "+x.nome+" "+(x.doc||"")+" "+(x.placa||"")+" "+(x.marca||"")+" "+(x.modelo||"")+" "+un(x.un)+" "+mo(x.mo)});
-if(x.sai)ev.push({t:x.sai,cat:"saida",tp:x.tipo,un:x.un,ic:"📤",ti:"Saída"+(x.saiOrigem=="facial"?" pelo facial 🙂":"")+" · "+x.nome,de:un(x.un)+" · permanência "+fd(x.sai-x.ent)+(x.saiModo=="pedestre"?" · pedestre":(x.placaSai?" · placa "+x.placaSai:(x.placa?" · placa "+x.placa:"")))+sigTxt(x.assSai,x.porSai,x.sai),por:porNome(x.assSai,x.porSai),ass:x.assSai,leg:x.porSai,legT:x.sai,vi:x.id,q:tl(x.tipo)+" "+x.nome+" "+(x.placa||"")+" "+(x.placaSai||"")+" "+un(x.un)})});
+db.vi.forEach(function(x){if(!x.facialSoSaida)ev.push({t:x.ent,cat:"entrada",tp:x.tipo,un:x.un,sentido:x.origem=="facial"?"entrando":"",ic:x.origem=="facial"?"⬆":"📥",ti:(x.origem=="facial"?"⬆ Entrando pelo facial 🙂":"Entrada")+" · "+x.nome,de:un(x.un)+(x.mo?" · autorizado por "+mo(x.mo):"")+(x.emp?" · "+x.emp:"")+(x.rcr?" · 🔁 recorrente":"")+(x.placa?" · placa "+x.placa:" · pedestre")+(!x.sai?" · no local há "+fd(Date.now()-x.ent)+(late(x)?" · ⚠️ acima do tempo":""):"")+sigTxt(x.ass,x.por,x.ent),por:porNome(x.ass,x.por),ass:x.ass,leg:x.por,legT:x.ent,vi:x.id,q:tl(x.tipo)+" "+x.nome+" "+(x.doc||"")+" "+(x.placa||"")+" "+(x.marca||"")+" "+(x.modelo||"")+" "+un(x.un)+" "+mo(x.mo)});
+if(x.sai)ev.push({t:x.sai,cat:"saida",tp:x.tipo,un:x.un,sentido:x.saiOrigem=="facial"?"saindo":"",ic:x.saiOrigem=="facial"?"⬇":"📤",ti:(x.saiOrigem=="facial"?"⬇ Saindo pelo facial 🙂":"Saída")+" · "+x.nome,de:un(x.un)+" · permanência "+fd(x.sai-x.ent)+(x.saiModo=="pedestre"?" · pedestre":(x.placaSai?" · placa "+x.placaSai:(x.placa?" · placa "+x.placa:"")))+sigTxt(x.assSai,x.porSai,x.sai),por:porNome(x.assSai,x.porSai),ass:x.assSai,leg:x.porSai,legT:x.sai,vi:x.id,q:tl(x.tipo)+" "+x.nome+" "+(x.placa||"")+" "+(x.placaSai||"")+" "+un(x.un)})});
 db.en.forEach(function(e){var dn=enDestNome(e);ev.push({t:e.t,cat:"enc",un:e.un,ic:"📦",ti:"Encomenda recebida · "+un(e.un),de:esum(e)+(dn?" · para "+dn:"")+sigTxt(e.ass),por:porNome(e.ass),ass:e.ass,enc:e.id});
 if(e.ret)ev.push({t:e.ret,cat:"enc",un:e.un,ic:"✅",ti:"Encomenda retirada · "+un(e.un),de:esum(e)+(dn?" · para "+dn:"")+(e.por?" · retirada por "+e.por:"")+sigTxt(e.assRet),por:porNome(e.assRet),ass:e.assRet,enc:e.id})});
 (db.prea||[]).forEach(function(x){if(x.t)ev.push({t:x.t,cat:"pre",tp:x.tipo||"Visitante",un:x.un,ic:"🗓️",ti:"Pré-autorização · "+x.nome,de:un(x.un)+" · "+x.data.split("-").reverse().join("/")+(x.hora?" às "+x.hora:"")+" · "+mo(x.mo)+sigTxt(x.ass),por:porNome(x.ass),ass:x.ass});
@@ -1339,7 +1351,7 @@ function monQok(txt,unId){var q=bn(MONQ);return !q||bn(txt).indexOf(q)>-1||(bal(
 function monOpenList(){var ord={Morador:0,Visitante:1,Prestador:2,Terceirizado:3,Entregador:4};return db.vi.filter(function(x){return !x.sai&&segUnId(x.un)&&monQok(tl(x.tipo)+" "+x.nome+" "+(x.doc||"")+" "+(x.placa||"")+" "+un(x.un)+" "+mo(x.mo),x.un)}).sort(function(a,b){var d=(ord[a.tipo]==null?9:ord[a.tipo])-(ord[b.tipo]==null?9:ord[b.tipo]);return d||a.ent-b.ent})}
 function monOpenHtml(){var open=monOpenList(),h='<div class="monopen"><h4>🔴 No local agora — aguardando baixa ('+open.length+')</h4><small class="lg">Quem está em aberto fica aqui em cima, por categoria e quem está há mais tempo primeiro. Ao dar baixa, desce para a linha do tempo. <span class=\"tapcue\">👆 Toque na linha da pessoa para dar baixa.</span></small>';
 if(!open.length)return h+'<div class="em">'+(MONQ?"Ninguém no local com essa busca.":"Ninguém no local agora. ✅")+'</div></div>';
-return h+tbl(["Nome","Tipo",L().u,"Entrada","Permanência","Veículo",""],open.map(function(x){return "<tr class='cat-"+catCls(x.tipo)+" rowtap' role='button' tabindex='0' title='Toque para dar baixa' onclick=\"bxa('"+x.id+"')\" onkeydown=\"if(event.key=='Enter'||event.key==' '){event.preventDefault();bxa('"+x.id+"')}\"><td class='wr'><span class='nmav'>"+avatar(x.nome,x.foto||fotoDe(x.nome,x.doc),28)+"<span><b>"+esc(x.nome)+"</b></span></span></td><td>"+catTag(x.tipo)+"</td><td>"+esc(un(x.un))+"</td><td class='m'>"+fmt(x.ent)+"</td><td class='m'><b>"+fd(Date.now()-x.ent)+"</b>"+(late(x)?'<br><span class="monlate">⚠️ acima do tempo máximo</span>':"")+"</td><td>"+(x.placa?"🚗 "+esc(x.placa):"Pedestre")+"</td><td class='tapcue' style='font-size:18px'>›</td></tr>"}),"","cols stick",[27,18,9,15,14,13,4],0)+'</div>'}
+return h+tbl(["Nome","Tipo",L().u,"Entrada","Permanência","Veículo",""],open.map(function(x){return "<tr class='cat-"+catCls(x.tipo)+" rowtap' role='button' tabindex='0' title='Toque para dar baixa' onclick=\"bxa('"+x.id+"')\" onkeydown=\"if(event.key=='Enter'||event.key==' '){event.preventDefault();bxa('"+x.id+"')}\"><td class='wr'><span class='nmav'>"+avatar(x.nome,x.foto||fotoDe(x.nome,x.doc),28)+"<span><b>"+esc(x.nome)+"</b></span></span></td><td>"+catTag(x.tipo)+"</td><td>"+esc(un(x.un))+"</td><td class='m'>"+fmt(x.ent)+(x.origem=="facial"?"<br>"+sentidoTag("entrando"):"")+"</td><td class='m'><b>"+fd(Date.now()-x.ent)+"</b>"+(late(x)?'<br><span class="monlate">⚠️ acima do tempo máximo</span>':"")+"</td><td>"+(x.placa?"🚗 "+esc(x.placa):"Pedestre")+"</td><td class='tapcue' style='font-size:18px'>›</td></tr>"}),"","cols stick",[27,18,9,15,14,13,4],0)+'</div>'}
 var MONEV=[];
 function evRw(a,b){return b?'<div class="rw2"><span>'+a+'</span><b>'+b+'</b></div>':""}
 function monCard(i){var e=MONEV[i];if(!e)return;var x=e.vi?db.vi.filter(function(y){return y.id==e.vi})[0]:null;
@@ -1348,7 +1360,7 @@ var de=String(e.de||"").split(" · ✍️")[0];
 var ass=assTxt(e.ass)||(e.leg?"por "+porTxt(e.leg,e.legP,e.legTurno)+(e.legT?" · "+fmt(e.legT):""):"");
 var h='<div class="bxinfo">'
 +(x?'<div style="display:flex;gap:10px;align-items:center">'+avatar(x.nome,x.foto||fotoDe(x.nome,x.doc),44)+'<div><b style="font-size:17px">'+esc(x.nome)+'</b><br>'+catTag(x.tipo)+'</div></div>':"")
-+evRw("Evento",esc(e.ic+" "+evn))
++evRw("Evento",esc(e.ic+" "+evn))+(e.sentido?evRw("Sentido da passagem",sentidoTag(e.sentido)+" "+esc(sentidoTxt(e.sentido))):"")
 +(!x&&nm?evRw("Nome",esc(nm)):"")
 +(e.tp&&!x?evRw("Tipo",catTag(e.tp)):"")
 +(e.un?evRw(L().u,esc(un(e.un))):"")
@@ -1368,7 +1380,7 @@ if(MONF=="local")return h;
 if(showOpen)h+='<h4 class="montl">Linha do tempo</h4><small class="lg">👆 Toque numa linha para ver os detalhes, o porteiro de serviço e a assinatura.</small>';
 if(!ev.length)return h+'<div class="em">Nenhum evento neste filtro.</div>';
 return h+tbl(["Quando","Evento","Nome","Tipo",L().u,""],ev.map(function(e,i){var pp=String(e.ti).split(" · "),evn=pp[0],nm=pp.slice(1).join(" · ");
-return "<tr class='"+(e.tp?"cat-"+catCls(e.tp)+" ":"")+"rowtap' role='button' tabindex='0' title='Toque para ver os detalhes' onclick=\"monCard("+i+")\" onkeydown=\"if(event.key=='Enter'||event.key==' '){event.preventDefault();monCard("+i+")}\"><td class='m'>"+fmt(e.t)+"<small>há "+fd(Date.now()-e.t)+"</small></td><td class='wr'>"+e.ic+" "+esc(evn)+"</td><td class='wr'>"+(nm?"<b>"+esc(nm)+"</b>":"—")+"</td><td>"+(e.tp?catTag(e.tp):"—")+"</td><td>"+(e.un?esc(un(e.un)):"—")+"</td><td class='tapcue' style='font-size:18px'>›</td></tr>"}),"","cols",[16,17,30,20,11,6],0)}
+return "<tr class='"+(e.tp?"cat-"+catCls(e.tp)+" ":"")+"rowtap' role='button' tabindex='0' title='Toque para ver os detalhes' onclick=\"monCard("+i+")\" onkeydown=\"if(event.key=='Enter'||event.key==' '){event.preventDefault();monCard("+i+")}\"><td class='m'>"+fmt(e.t)+"<small>há "+fd(Date.now()-e.t)+"</small></td><td class='wr'>"+(e.sentido?"":e.ic+" ")+esc(evn)+(e.sentido?"<br>"+sentidoTag(e.sentido):"")+"</td><td class='wr'>"+(nm?"<b>"+esc(nm)+"</b>":"—")+"</td><td>"+(e.tp?catTag(e.tp):"—")+"</td><td>"+(e.un?esc(un(e.un)):"—")+"</td><td class='tapcue' style='font-size:18px'>›</td></tr>"}),"","cols",[16,17,30,20,11,6],0)}
 function monHtml(){var F=[["","Tudo"],["local","No local agora"],["entrada","Entradas"],["saida","Saídas"],["negado","⛔ Negados"],["enc","Encomendas"],["pre","Pré-autorizações"],["chave","Chaves"],["oc","Ocorrências"],["res","Reservas"],["rec","Recados"],["bloq","Bloqueios"]];
 return '<div id="monc">'+monCounters()+'</div><div class="c"><h3>Monitoramento ao vivo</h3>'+catLegend()+'<input id="monq" type="search" placeholder="Buscar por nome, '+L().u.toLowerCase()+', placa…" value="'+esc(MONQ)+'" oninput="MONQ=this.value;monTick()" autocomplete="off"><div class="monf">'+F.map(function(f){return '<button type="button" class="'+(MONF==f[0]?"on":"")+'" onclick="MONF=\''+f[0]+'\';render()">'+f[1]+'</button>'}).join("")+'</div><div id="monl">'+monList()+'</div></div>'}
 function monTick(){var c=$("monc"),l=$("monl"),y=window.scrollY;if(c)c.innerHTML=monCounters();if(l)l.innerHTML=monList();if(Math.abs(window.scrollY-y)>2)window.scrollTo(0,y)}
@@ -1773,20 +1785,21 @@ var aberto=db.vi.filter(function(x){if(x.sai||!segUnId(x.un))return false;
  if(pk&&x.origem=="facial"&&gm&&facialIdNorm(gm[1])==pk)return true;
  return dupSame(pes.nome,pes.doc,x.nome,x.doc)})[0];
 db.cfg.facialEvChaves.push(chave);if(db.cfg.facialEvChaves.length>600)db.cfg.facialEvChaves=db.cfg.facialEvChaves.slice(-600);
-var evInfo={n:pes.nome,t:pes.tipo,u:un(pes.un),un:pes.un};
+var evInfo={n:pes.nome,t:pes.tipo,u:un(pes.un),un:pes.un,dispositivo:ap.nome,modo:ap.modo};
 var negado=ev.tipo=="negado"||(ev.erro_codigo!=null&&String(ev.erro_codigo)!==""&&String(ev.erro_codigo)!=="0")||/negad|denied|fail/i.test(String(ev.status_bruto||""));
 if(negado){logFacial("Facial","Acesso negado pelo facial: "+pes.nome+" ("+pes.tipo+(pes.un?" · "+un(pes.un):"")+") em "+ap.nome+(ev.motivo?" — "+ev.motivo:(ev.erro_codigo?" — código de erro "+ev.erro_codigo:"")),evInfo,t,ap.nome);return 1}
-var direcao=ap.modo=="entrada"?"entrada":ap.modo=="saida"?"saida":(aberto?"saida":"entrada");
+var direcao=ap.modo=="entrada"?"entrada":ap.modo=="saida"?"saida":(aberto?"saida":"entrada");evInfo.sentido=direcao=="entrada"?"entrando":"saindo";
 if(direcao=="saida"){
- if(aberto){aberto.sai=t;aberto.saiOrigem="facial";aberto.facialChaveSai=chave;aberto.assSai=ass;aberto.porSai=ass.nome;
+ if(aberto){aberto.sai=t;aberto.saiOrigem="facial";aberto.facialSentidoSai="saindo";aberto.facialModoSai=ap.modo;aberto.facialDispSai=ap.nome;aberto.facialChaveSai=chave;aberto.assSai=ass;aberto.porSai=ass.nome;
   if(pes.ref){aberto.nome=pes.nome;aberto.doc=pes.doc||aberto.doc;aberto.tipo=pes.tipo;aberto.un=pes.un;aberto.mo=pes.mo;aberto.pessoaRef=pes.ref;aberto.facialId=pes.facialId||aberto.facialId;if(pes.foto)aberto.foto=pes.foto}}
- else db.vi.unshift({id:uid(),nome:pes.nome,doc:pes.doc,tipo:pes.tipo,un:pes.un,mo:pes.mo,ent:t,sai:t,origem:"facial",saiOrigem:"facial",facialChave:chave,facialPessoaId:pid,facialId:pes.facialId,pessoaRef:pes.ref,facialSoSaida:1,foto:pes.foto,ass:ass,assSai:ass,por:ass.nome,porSai:ass.nome});
- logFacial("Baixa",pes.nome+" → "+un(pes.un)+" ("+pes.tipo+") · saída pelo facial 🙂",evInfo,t,ap.nome);return 1}
+ else db.vi.unshift({id:uid(),nome:pes.nome,doc:pes.doc,tipo:pes.tipo,un:pes.un,mo:pes.mo,ent:t,sai:t,origem:"facial",saiOrigem:"facial",facialChave:chave,facialPessoaId:pid,facialId:pes.facialId,pessoaRef:pes.ref,facialSoSaida:1,facialSentidoSai:"saindo",facialModoSai:ap.modo,facialDispSai:ap.nome,foto:pes.foto,ass:ass,assSai:ass,por:ass.nome,porSai:ass.nome});
+ logFacial("Baixa",pes.nome+" → "+un(pes.un)+" ("+pes.tipo+") · ⬇ Saindo pelo facial 🙂 (estava dentro · "+ap.nome+")",evInfo,t,ap.nome);return 1}
 if(aberto){aberto.facialEm=t;aberto.facialChave=aberto.facialChave||chave;
  if(pes.ref){aberto.nome=pes.nome;aberto.doc=pes.doc||aberto.doc;aberto.tipo=pes.tipo;aberto.un=pes.un;aberto.mo=pes.mo;aberto.pessoaRef=pes.ref;aberto.facialId=pes.facialId||aberto.facialId;if(pes.foto)aberto.foto=pes.foto}
- logFacial("Facial","Passagem pelo facial: "+pes.nome+" ("+ap.nome+") — já estava no local",evInfo,t,ap.nome);return 1}
-db.vi.unshift({id:uid(),nome:pes.nome,doc:pes.doc,tipo:pes.tipo,un:pes.un,mo:pes.mo,ent:t,sai:0,origem:"facial",facialChave:chave,facialPessoaId:pid,facialId:pes.facialId,pessoaRef:pes.ref,foto:pes.foto,ass:ass,por:ass.nome});
-logFacial("Entrada",pes.nome+" → "+un(pes.un)+" ("+pes.tipo+") · pelo facial 🙂",evInfo,t,ap.nome);return 1}
+ evInfo.sentido="entrando";logFacial("Facial","⬆ Entrando pelo facial: "+pes.nome+" ("+ap.nome+") — já estava no local",evInfo,t,ap.nome);return 1}
+db.vi.unshift({id:uid(),nome:pes.nome,doc:pes.doc,tipo:pes.tipo,un:pes.un,mo:pes.mo,ent:t,sai:0,origem:"facial",facialSentidoEnt:"entrando",facialModoEnt:ap.modo,facialDispEnt:ap.nome,facialChave:chave,facialPessoaId:pid,facialId:pes.facialId,pessoaRef:pes.ref,foto:pes.foto,ass:ass,por:ass.nome});
+logFacial("Entrada",pes.nome+" → "+un(pes.un)+" ("+pes.tipo+") · ⬆ Entrando pelo facial 🙂 (estava fora · "+ap.nome+")",evInfo,t,ap.nome);return 1}
+function facialAtualizarTela(){var y=window.scrollY;if(vv()=="mon")monTick();else if(vv()=="hist"&&$("hl"))hist();else if(vv()=="painel"&&!document.activeElement.matches("input,select,textarea"))render();if(Math.abs(window.scrollY-y)>2)window.scrollTo(0,y)}
 function facialEvStatus(m){window._facevst=m;var o=$("facevst");if(o)o.textContent=m;var o2=$("dspres");if(o2&&/facial/i.test(m))o2.textContent=m}
 function facialEvBuscar(manual){var v=facialSrv();if(!v){if(manual)facialEvStatus("🔴 Servidor local não cadastrado — salve em Configuração → Servidor local de reconhecimento.");return}
 if(FACEV_BUSCANDO)return;FACEV_BUSCANDO=1;FACEV_ULTIMA=Date.now();
@@ -1797,19 +1810,19 @@ fetch("http://"+v.host+":"+v.porta+"/buscar-eventos",{method:"POST",headers:{"Co
 body:JSON.stringify({desde:desde,manual:!!manual,dispositivos:facialEvDispositivos()}),signal:ctl?ctl.signal:undefined})
 .then(function(resp){return resp.json().catch(function(){return{}}).then(function(j){clearTimeout(tm);FACEV_BUSCANDO=0;
 if(!resp.ok||j.ok===false)throw new Error(j.erro||("servidor respondeu "+resp.status));
-var novos=0,maior=desde;(j.eventos||[]).forEach(function(ev){if(ev.recebido_em&&ev.recebido_em>maior)maior=ev.recebido_em;novos+=facialEvAplicar(ev)});if(facialCorrigirDb(db)&&!novos){save();if(vv()=="mon")monTick();else if(vv()=="hist"&&$("hl"))hist();else if(vv()=="painel")render()}
+var novos=0,maior=desde;(j.eventos||[]).forEach(function(ev){if(ev.recebido_em&&ev.recebido_em>maior)maior=ev.recebido_em;novos+=facialEvAplicar(ev)});if(facialCorrigirDb(db)&&!novos){save();facialAtualizarTela()}
 if(maior&&maior!=desde)db.cfg.facialEvDesde=maior;
 if(novos){save();toast("🙂 "+novos+" evento(s) do facial registrado(s) — veja no Monitoramento","ok");
- if(vv()=="mon")monTick();else if(vv()=="hist"&&$("hl"))hist();else if(vv()=="painel")render()}
+ facialAtualizarTela()}
 else if(maior!=desde)save();
-if(manual&&j.consulta_ok===undefined){facialEvStatus("🟡 O servidor local respondeu, mas é a versão antiga — atualize o servidor.py (v1.6.0) no computador da portaria para diagnosticar a consulta ao facial.")}
+if(manual&&j.consulta_ok===undefined){facialEvStatus("🟡 O servidor local respondeu, mas é a versão antiga — atualize o servidor.py (v1.7.0) no computador da portaria para diagnosticar a consulta ao facial.")}
 else if(j.consulta_ok===false){var mot=(j.mensagem||"consulta ao equipamento falhou");var tt=(j.tentativas||[]);facialEvStatus("🔴 "+mot.replace(/^🔴\s*/,"")+" Busca às "+fmt(Date.now())+(novos?" · "+novos+" evento(s) guardado(s) aplicado(s)":"")+(tt.length?" · "+tt.length+" rota(s) tentada(s), detalhe na janela preta do servidor.":""))}
 else facialEvStatus("🟢 Eventos do facial: consulta ao equipamento respondeu às "+fmt(Date.now())+(novos?" · "+novos+" novo(s) registrado(s)":" · nenhum evento novo no período")+".")})})
 .catch(function(e){clearTimeout(tm);FACEV_BUSCANDO=0;
-facialEvStatus("🔴 Não consegui buscar eventos do facial: "+(e&&e.message?e.message:"servidor local não respondeu")+" — confira o programa aberto no computador da portaria, a mesma rede, o token e se o servidor.py está atualizado (v1.6.0).")})}
+facialEvStatus("🔴 Não consegui buscar eventos do facial: "+(e&&e.message?e.message:"servidor local não respondeu")+" — confira o programa aberto no computador da portaria, a mesma rede, o token e se o servidor.py está atualizado (v1.7.0).")})}
 function vv(){return typeof v!="undefined"?v:""}
-setInterval(function(){if(facialSrv()&&secGetToken())facialEvBuscar(0)},20000);
-setTimeout(function(){if(facialSrv()&&secGetToken())facialEvBuscar(0)},4000);
+setInterval(function(){if(facialSrv()&&secGetToken())facialEvBuscar(0)},3000); /* v1.19.0: passagem quase instantanea (antes 20s) */
+setTimeout(function(){if(facialSrv()&&secGetToken())facialEvBuscar(0)},1000);
 /* Relogio do facial: botao em Dispositivos + automatico a cada 10 min
    (o servidor tenta de novo em 1 min quando falha). */
 var FACREL=0;
@@ -1823,11 +1836,11 @@ var ctl=("AbortController" in window)?new AbortController():null,tm=setTimeout(f
 fetch("http://"+v.host+":"+v.porta+"/sincronizar-horario",{method:"POST",headers:{"Content-Type":"application/json","X-Token":secGetToken()},
 body:JSON.stringify({forcar:!!manual,dispositivos:devs}),signal:ctl?ctl.signal:undefined})
 .then(function(resp){return resp.json().catch(function(){return{}}).then(function(j){clearTimeout(tm);FACREL=0;
-var m=j.mensagem||(j.ok?"🟢 Horário do facial sincronizado.":"🔴 Horário do facial não sincronizado — atualize o servidor.py (v1.6.0) no computador da portaria.");
+var m=j.mensagem||(j.ok?"🟢 Horário do facial sincronizado.":"🔴 Horário do facial não sincronizado — atualize o servidor.py (v1.7.0) no computador da portaria.");
 window._facrelst=m;var o=$("dspres");if(o)o.textContent=m;
 if(manual){toast(m,j.ok?"ok":"er");log("Facial",m.replace(/^[🟢🔴]\s*/,""))}})})
 .catch(function(e){clearTimeout(tm);FACREL=0;
-var m="🔴 Não consegui sincronizar o horário do facial: servidor local não respondeu em "+v.host+":"+v.porta+" — confira o programa aberto no computador da portaria, a mesma rede, o token e o servidor.py atualizado (v1.6.0). A tentativa automática continua.";
+var m="🔴 Não consegui sincronizar o horário do facial: servidor local não respondeu em "+v.host+":"+v.porta+" — confira o programa aberto no computador da portaria, a mesma rede, o token e o servidor.py atualizado (v1.7.0). A tentativa automática continua.";
 window._facrelst=m;var o=$("dspres");if(o)o.textContent=m;if(manual)toast(m,"er")})}
 setInterval(function(){if(facialSrv()&&secGetToken())facialRelogio(0)},600000);
 setTimeout(function(){if(facialSrv()&&secGetToken())facialRelogio(0)},30000);
@@ -1854,7 +1867,7 @@ var ctl=("AbortController" in window)?new AbortController():null,tm=setTimeout(f
 return fetch("http://"+v.host+":"+v.porta+"/cadastro",{method:"POST",headers:{"Content-Type":"application/json","X-Token":secGetToken()},
 body:JSON.stringify({id:p.col+"-"+p.id,facial_id:p.facialId||"",nome:p.nome,tipo:p.tipo,documento:p.doc,unidade:p.unidade,foto:p.foto,dispositivos:facialEvDispositivos()}),signal:ctl?ctl.signal:undefined})
 .then(function(resp){return resp.json().catch(function(){return{}}).then(function(j){clearTimeout(tm);
-if(!resp.ok)throw new Error(j.erro||j.mensagem||("servidor respondeu "+resp.status+" — atualize o servidor.py (v1.6.0) no computador da portaria"));
+if(!resp.ok)throw new Error(j.erro||j.mensagem||("servidor respondeu "+resp.status+" — atualize o servidor.py (v1.7.0) no computador da portaria"));
 if(j.ok===false){var _t=(j.resultados&&j.resultados[0]&&j.resultados[0].tentativas)||[];throw new Error((j.mensagem||j.erro||"não gravado no equipamento").replace(/^🔴\s*/,"")+(_t.length?" Tentativas: "+_t.join(" | "):""))}
 return j})})
 .catch(function(e){clearTimeout(tm);
@@ -1866,12 +1879,12 @@ var ctl=("AbortController" in window)?new AbortController():null,tm=setTimeout(f
 return fetch("http://"+v.host+":"+v.porta+"/remover-facial",{method:"POST",headers:{"Content-Type":"application/json","X-Token":secGetToken()},
 body:JSON.stringify({id:p.col+"-"+p.id,nome:p.nome,tipo:p.tipo,documento:p.doc,facial_id:p.facialId||"",dispositivos:facialEvDispositivos()}),signal:ctl?ctl.signal:undefined})
 .then(function(resp){return resp.json().catch(function(){return{}}).then(function(j){clearTimeout(tm);
-if(!resp.ok)throw new Error(j.erro||j.mensagem||("servidor respondeu "+resp.status+" — atualize o servidor.py (v1.6.0) no computador da portaria"));
+if(!resp.ok)throw new Error(j.erro||j.mensagem||("servidor respondeu "+resp.status+" — atualize o servidor.py (v1.7.0) no computador da portaria"));
 if(j.ok===false)throw new Error((j.mensagem||j.erro||"remoção do equipamento não confirmada").replace(/^🔴\s*/,""));
 return j})})
 .catch(function(e){clearTimeout(tm);
 if(e&&e.message&&!/fetch|abort|network/i.test(e.message))throw e;
-throw new Error("servidor local não respondeu em "+v.host+":"+v.porta+" — confira o programa aberto no computador da portaria, a mesma rede, o token e se o servidor.py está atualizado (v1.6.0); a remoção NÃO foi sincronizada")})}
+throw new Error("servidor local não respondeu em "+v.host+":"+v.porta+" — confira o programa aberto no computador da portaria, a mesma rede, o token e se o servidor.py está atualizado (v1.7.0); a remoção NÃO foi sincronizada")})}
 /* Remoção automática: foto removida ou desmarcado => sai do facial. */
 function facialRemoverAuto(col,rec){facialCorrigirDb(db);if(!rec||!temFacial())return;
 if(rec.foto&&rec.fotoFacial!==false){if(rec.fotoRemovida){rec.fotoRemovida=0;save()}return} if(!rec.foto)rec.fotoRemovida=1;
