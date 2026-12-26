@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- PJ Controle de Acesso — versão 1.41.0 (2026-12-26). Arquivo para o GitHub: index.html. REGRA DE VERSÃO (Paulo, 2026-12-20): toda atualização entregue incrementa PJ_VERSAO — correção +0.0.1, função nova +0.1.0 — e o resumo da entrega informa a versão nova. -->
+<!-- PJ Controle de Acesso — versão 1.41.1 (2026-12-26). Arquivo para o GitHub: index.html. REGRA DE VERSÃO (Paulo, 2026-12-20): toda atualização entregue incrementa PJ_VERSAO — correção +0.0.1, função nova +0.1.0 — e o resumo da entrega informa a versão nova. -->
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" id="mtc" content="#0b2a5b">
@@ -477,7 +477,7 @@ body.morador-celular #dg,body.morador-celular #bl{width:min(94vw,560px)}
 </div></div>
 <script>
 /* Versão do sistema: incrementar a cada entrega (correção +0.0.1, função nova +0.1.0) e informar a versão nova no resumo. */
-var PJ_VERSAO="1.41.0";
+var PJ_VERSAO="1.41.1";
 /* ===== Tema dia/noite: claro (dia) / escuro (noite) / automático (segue o celular).
    Preferência em chave própria (pj_tema_v1): não apaga nem altera dados, login ou turno do porteiro. ===== */
 function temaPref(){try{var p=localStorage.getItem("pj_tema_v1");return(p=="light"||p=="dark")?p:"auto"}catch(e){return"auto"}}
@@ -609,6 +609,7 @@ x.d=x.d.replace(/\((Visitante|Prestador|Terceirizado|Entregador)( · [^)]*)?\)/,
 if(x.d!=antes)mudou++});
 return mudou}
 
+function idOk(i){return !/['"<>&\\`\s]/.test(String(i==null?"":i))}
 function normDb(o){var d={cfg:{modo:"condominio",nome:"",ret:180,perm:240},un:[],mo:[],vi:[],en:[],lg:[],oc:[],bloq:[],prea:[],chv:[],chh:[],res:[],rec:[],rcr:[],dsp:[],vag:[]};if(!o||typeof o!=="object")return d;d.cfg=Object.assign(d.cfg,(o.cfg&&typeof o.cfg==="object")?o.cfg:{});["un","mo","vi","en","lg","oc","bloq","prea","chv","chh","res","rec","rcr","dsp","vag"].forEach(function(c){d[c]=Array.isArray(o[c])?o[c].filter(function(x){return x&&typeof x==="object"}):[]});if(d.cfg.est)d.cfg.modo=d.cfg.est=="livre"?"empresa":"condominio";d.mo.forEach(function(m){if(m.autoriza!==undefined)m.autoriza=m.autoriza!==false;if(!Array.isArray(m.vei))m.vei=[];m.vei=m.vei.filter(function(v){return v&&typeof v==="object"&&v.placa})});d.un.forEach(function(u){if(u.tipo!="area"&&u.tipo!="unidade")u.tipo=unAreaNome(u.nome)?"area":"unidade";if(u.seg!="condominio"&&u.seg!="empresa")u.seg=segInfer(u)});d.mo.concat(d.vi,d.rcr,d.prea).forEach(function(x){if(x.foto&&!fotoOk(x.foto))x.foto=""});d.en.forEach(function(x){if(x.foto&&!fotoOk(x.foto))x.foto=""});d.rec.forEach(function(x){if(x.seg!="condominio"&&x.seg!="empresa"){var u2=(x.dest&&x.dest!="todos")?d.un.filter(function(y){return y.id==x.dest})[0]:null;x.seg=u2?segDe(u2):(d.cfg.modo=="empresa"?"empresa":"condominio")}});d.lg.forEach(function(x){if(x.seg!="condominio"&&x.seg!="empresa")x.seg=d.cfg.modo=="empresa"?"empresa":"condominio"});d.dsp.forEach(function(x){if(x.seg!="condominio"&&x.seg!="empresa"){var u=d.un.filter(function(y){return y.id==x.un})[0];x.seg=u?segDe(u):"condominio"}if(["alternado","entrada","saida"].indexOf(x.modoFacial)<0)x.modoFacial="alternado"});
 d.vi.forEach(function(x){var dn="";if(x.origem=="facial"){dn=String(x.por||"").replace(/^Facial\s*[—-]?\s*/,"")||"facial";x.por="Facial — "+dn;x.ass={nome:x.por,perfil:"facial",turno:"",login:"",t:x.ent||0}}if(x.saiOrigem=="facial"){dn=String(x.porSai||"").replace(/^Facial\s*[—-]?\s*/,"")||dn||"facial";x.porSai="Facial — "+dn;x.assSai={nome:x.porSai,perfil:"facial",turno:"",login:"",t:x.sai||0}}});
 d.lg.forEach(function(x){if(/pelo facial|Passagem pelo facial|Acesso negado/i.test(x.d||"")){if(x.perfil=="facial"&&x.por)return;var mm=/\(([^)]+)\)/.exec(x.d||"");x.por="Facial — "+(mm&&!/visitante|morador|prestador|terceirizado|entregador/i.test(mm[1])?mm[1]:"facial");x.perfil="facial";x.turno=""}});
@@ -617,7 +618,8 @@ try{var s=localStorage.getItem(KEY);if(s){db=normDb(JSON.parse(s));try{localStor
 var $=function(i){return document.getElementById(i)},uid=function(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)};
 var esc=function(x){return String(x==null?"":x).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
 var fmt=function(t){return t?new Date(t).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"}):"—"};var fmt2=function(t){if(!t)return"—";var d=new Date(t);return d.toLocaleDateString("pt-BR")+"<br><b>"+d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})+"</b>"};
-var _svErr=0;function save(){secStripDb(db);try{localStorage.setItem(KEY,JSON.stringify(db));_svErr=0}catch(e){if(!_svErr){_svErr=1;setTimeout(function(){toast("Erro ao salvar neste aparelho (memória cheia?). Faça um backup em Configurar.","er")},50)}}if(typeof cloudPush=="function")cloudPush()}
+var _svErr=0,_dbFalhou=false,_saindo=false;function dbGravou(ok){_dbFalhou=!ok;if(!ok){try{localStorage.removeItem(KEY+"_syn")}catch(e){}}}
+function save(){if(_saindo)return;secStripDb(db);try{localStorage.setItem(KEY,JSON.stringify(db));_svErr=0;dbGravou(true)}catch(e){dbGravou(false);if(!_svErr){_svErr=1;setTimeout(function(){toast("Erro ao salvar neste aparelho (memória cheia?). Faça um backup em Configurar.","er")},50)}}if(typeof cloudPush=="function")cloudPush()}
 var TT=0;function tk(m){m=String(m).toLowerCase();if(/já |remova|confirme|ao menos|digite/.test(m))return"wa";if(/inválid|preencha|informe|descreva|não foi|erro|escolha/.test(m))return"er";if(/registrad|salvo|copiado|restaurad|cadastr|atualizad|exclu|apagad/.test(m))return"ok";return"in"}
 function toast(m,k){k=k||tk(m);var fe=$("fge");if(fe&&typeof fgOn=="function"&&fgOn()&&k!="ok"){fe.className="fge on"+(k=="wa"?" wa":"");fe.textContent=m;try{fe.scrollIntoView({block:"nearest"})}catch(x){}}var t=$("t"),ic={ok:"✅",er:"⛔",wa:"⚠️",in:"💬"}[k];t.className="k-"+k;t.innerHTML="<i>"+ic+"</i><span>"+esc(m)+"</span>";void t.offsetWidth;t.classList.add("on");clearTimeout(TT);TT=setTimeout(function(){t.classList.remove("on")},2600+Math.min(String(m).length*30,2000))}
 var DG={};
@@ -1161,7 +1163,7 @@ var recMap={};var aplicarRec=function(s){s.docs.forEach(function(d){var o=d.data
 ouvir(F.query(F.collection(CL.fs,SP+"rec"),F.where("dest","==","todos")),aplicarRec);
 ouvir(F.query(F.collection(CL.fs,SP+"rec"),F.where("dest","==",u)),aplicarRec);
 ouvir(F.query(F.collection(CL.fs,SP+"res"),F.where("un","==",u)),function(s){db.res=s.docs.map(function(d){var o=d.data();o.id=d.id;return o});moradorCheckNotifs()});
-ouvir(F.query(F.collection(CL.fs,SP+"prea"),F.where("un","==",u)),function(s){db.prea=s.docs.map(function(d){var o=d.data();o.id=d.id;return o});moradorCheckNotifs()});
+ouvir(F.query(F.collection(CL.fs,SP+"prea"),F.where("un","==",u)),function(s){db.prea=s.docs.filter(function(d){return idOk(d.id)}).map(function(d){var o=d.data();o.id=d.id;return o});moradorCheckNotifs()});
 ouvir(F.query(F.collection(CL.fs,SP+"mo"),F.where("un","==",u)),function(s){db.mo=s.docs.map(function(d){var o=d.data();o.id=d.id;return o})});
 ouvir(F.doc(CL.fs,SP+"un/"+u),function(s){if(s.exists()){var o=s.data();o.id=s.id;db.un=[o]}});
 ouvir(F.doc(CL.fs,SP+"cfg/main"),function(s){if(s.exists()){var sd=Object.assign({},db.cfg,s.data());secStripCfg(sd);db.cfg=sd;if(db.cfg.pushVapid&&("Notification" in window)&&Notification.permission=="granted")moradorPushAssinar()}});
@@ -1857,7 +1859,8 @@ try{var _sy=JSON.parse(localStorage.getItem(KEY+"_syn")||"{}");CL.P=_sy.P||{};CL
 function cj(o){if(o===null||typeof o!="object")return JSON.stringify(o);if(Array.isArray(o))return"["+o.map(cj).join(",")+"]";return"{"+Object.keys(o).sort().filter(function(k){return o[k]!==undefined}).map(function(k){return JSON.stringify(k)+":"+cj(o[k])}).join(",")+"}"}
 function chs(o){var s=cj(o),h=5381;for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return h.toString(36)+"."+s.length}
 function cclone(o){return JSON.parse(JSON.stringify(o))}
-function lsave(){secStripDb(db);try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}}
+function lsave(){if(_saindo)return;secStripDb(db);try{localStorage.setItem(KEY,JSON.stringify(db));dbGravou(true)}catch(e){dbGravou(false)}}
+function cpers(){if(_dbFalhou||_saindo)return;try{localStorage.setItem(KEY+"_syn",JSON.stringify({P:CL.P,cfg:CL.cfgP}))}catch(e){}}
 function cpers(){try{localStorage.setItem(KEY+"_syn",JSON.stringify({P:CL.P,cfg:CL.cfgP}))}catch(e){}}
 function cmig(){var ch=0;CL.cols.forEach(function(c){(db[c]=db[c]||[]).forEach(function(x){if(!x.id){x.id="m"+uid();ch=1}})});if(ch)lsave()}
 function csyncHora(){return CL.last?new Date(CL.last).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}):""}
@@ -1873,11 +1876,11 @@ function ccard(){return '<div class="c"><h3>Nuvem (Firebase)</h3><p class="lg" i
 function cloudStop(){if(isMorador()){CL.unsub.forEach(function(f){try{f()}catch(e){}});CL.unsub=[];CL.SYN={};CL.meta={};CL.cfgS=null;clearTimeout(CL.tm);return}CL.cols.forEach(function(c){if(CL.SYN[c])CL.P[c]=CL.SYN[c]});if(CL.cfgS!==null&&CL.cfgS!==undefined)CL.cfgP=CL.cfgS;cpers();CL.unsub.forEach(function(f){try{f()}catch(e){}});CL.unsub=[];CL.SYN={};CL.meta={};CL.cfgS=null;clearTimeout(CL.tm)}
 function cloudRefresh(manual){var agora=Date.now();if(!manual&&agora-CL.lastRef<8000){cloudRender();return}CL.lastRef=agora;if(!navigator.onLine){if(isMorador()){cst("pend");return}CL.err="Aparelho sem internet.";cst("off");return}if(!CL.fs){cloudInit();return}if(!CL.user){cst(CL.err?"off":"local");return}CL.err="";CL.errd=0;cst("pend");cloudStart();cloudPush();if(manual&&!isMorador())toast("🔄 Buscando atualizações da nuvem…","in")}
 function cloudStart(){if(isMorador())return moradorCloudStart();cloudStop();CL.errd=0;CL.err="";var F=CL.F;CL.cols.forEach(function(c){CL.SYN[c]=null;CL.unsub.push(F.onSnapshot(F.collection(CL.fs,SP+c),{includeMetadataChanges:true},function(s){cloudSnap(c,s)},cfail))});
-CL.unsub.push(F.onSnapshot(F.doc(CL.fs,SP+"cfg/main"),function(s){cloudCfg(s)},cfail));cst("pend")}
+CL.unsub.push(F.onSnapshot(F.doc(CL.fs,SP+"cfg/main"),{includeMetadataChanges:true},function(s){cloudCfg(s)},cfail));cst("pend")}
 function csort(c){var f={vi:function(a,b){return b.ent-a.ent},lg:function(a,b){return b.t-a.t},en:function(a,b){return b.t-a.t},oc:function(a,b){return b.t-a.t},bloq:function(a,b){return b.t-a.t},prea:function(a,b){return b.t-a.t},chh:function(a,b){return b.t-a.t},res:function(a,b){return (b.t||0)-(a.t||0)},rec:function(a,b){return (b.t||0)-(a.t||0)},rcr:function(a,b){return (b.t||0)-(a.t||0)},chv:function(a,b){return String(a.nome||"").localeCompare(String(b.nome||""),"pt-BR")},dsp:function(a,b){return String(a.nome||"").localeCompare(String(b.nome||""),"pt-BR")},vag:function(a,b){return String(a.num||"").localeCompare(String(b.num||""),"pt-BR",{numeric:true})},mo:function(a,b){return String(a.id).localeCompare(b.id)},un:function(a,b){return String(a.id).localeCompare(b.id)}}[c];if(f)db[c].sort(f)}
 function cloudSnap(c,s){var S=CL.SYN[c],P=CL.P[c]||{};if(S===undefined)return;CL.meta[c]={fc:s.metadata.fromCache,pw:s.metadata.hasPendingWrites};if(!s.metadata.fromCache){CL.last=Date.now();CL.err=""}
 if(S===null){S={};var loc={},srv={},out=[];db[c].forEach(function(x){loc[x.id]=x});
-s.docs.forEach(function(d){var o=d.data();o.id=d.id;srv[o.id]=o;S[o.id]=chs(o)});
+s.docs.forEach(function(d){if(!idOk(d.id))return;var o=d.data();o.id=d.id;srv[o.id]=o;S[o.id]=chs(o)});
 Object.keys(srv).forEach(function(id){var o=srv[id],l=loc[id],hs=S[id],hb=P[id];if(!l){if(!(hb!==undefined&&hs==hb))out.push(o);return}var hl=chs(l);if(hl==hs){out.push(l);return}if(hb!==undefined&&hl!=hb&&hs==hb)out.push(l);else out.push(o)});
 Object.keys(loc).forEach(function(id){if(srv[id])return;var hb=P[id];if(hb!==undefined&&chs(loc[id])==hb)return;out.push(loc[id])});
 if(c=="dsp")out.forEach(function(x){var sv=srv[x.id];secStripDspRec(x);if(sv&&!isAdmin()){var limpo=cclone(sv);delete limpo.senha;if(chs(x)==chs(limpo))S[x.id]=chs(x)}});db[c]=out;CL.SYN[c]=S;CL.P[c]=S}
@@ -1891,7 +1894,7 @@ function cloudCfg(s){var D={modo:"condominio",nome:"",ret:180,perm:240};if(s.met
 /* Token do servidor nunca fica em cfg (v1.10.1): limpa o que vier da nuvem para o cofre local.
    Administrador mantém a base (cfgS) no hash da nuvem, então o próximo sync sobrescreve o cfg
    já sem token. Porteiro usa a base limpa, para não tentar subir configuração geral. */
-if(CL.cfgS===null){if(!s.exists())CL.cfgS="";else{var sd=Object.assign({},D,s.data()),sh=chs(sd),P=CL.cfgP;secStripCfg(sd);var sdLimpo=chs(sd);secStripCfg(db.cfg);var lh=chs(db.cfg);if(lh==sdLimpo){CL.cfgS=isAdmin()?sh:sdLimpo;CL.cfgP=CL.cfgS}else if(P!==undefined&&lh!=P&&sh==P)CL.cfgS=(!isAdmin()&&lh==sdLimpo)?lh:sh;else{db.cfg=sd;CL.cfgS=isAdmin()?sh:sdLimpo;CL.cfgP=CL.cfgS}}}
+if(CL.cfgS===null){if(!s.exists()){if(s.metadata&&s.metadata.fromCache)return;CL.cfgS=""}else{var sd=Object.assign({},D,s.data()),sh=chs(sd),P=CL.cfgP;secStripCfg(sd);var sdLimpo=chs(sd);secStripCfg(db.cfg);var lh=chs(db.cfg);if(lh==sdLimpo){CL.cfgS=isAdmin()?sh:sdLimpo;CL.cfgP=CL.cfgS}else if(P!==undefined&&lh!=P&&sh==P)CL.cfgS=(!isAdmin()&&lh==sdLimpo)?lh:sh;else{db.cfg=sd;CL.cfgS=isAdmin()?sh:sdLimpo;CL.cfgP=CL.cfgS}}}
 else if(s.exists()){var _sd=Object.assign({},D,s.data()),_sh=chs(_sd);secStripCfg(_sd);secStripCfg(db.cfg);if(chs(db.cfg)!=CL.cfgS&&(_sh==CL.cfgS||chs(_sd)==CL.cfgS)){/* eco: mantém edição local */}else{db.cfg=_sd;CL.cfgS=isAdmin()?_sh:chs(_sd);CL.cfgP=CL.cfgS}}
 lsave();cpers();cloudPush();cstat();cloudRender()}
 function cloudPush(){if(isMorador()||!CL||!CL.fs||!CL.user)return;clearTimeout(CL.tm);CL.tm=setTimeout(cloudFlush,400)}
@@ -2557,10 +2560,40 @@ AU.prof=null;AU.offline=false;try{localStorage.removeItem(KEY+"_usr")}catch(e){}
 }).catch(function(e){
 if(AU.prof&&AU.prof.uid==user.uid){AU.user=user;CL.user=user;AU.offline=true;aplicarPerfil();cloudStart();render();return}
 lgBotoesReset();lgErro(lgMsgErro(e))})}
-function lgSair(){ask("Sair do sistema neste aparelho? Para voltar, será preciso entrar com usuário e senha.",function(){
-drwc();AU.offline=false;
-var eraMorador=isMorador();var fim=function(){if(eraMorador){try{localStorage.removeItem(KEY+"_usr")}catch(e){}location.reload();return}AU.prof=null;AU.user=null;CL.user=null;cloudStop();try{localStorage.removeItem(KEY+"_usr")}catch(e){}v="painel";lgTela("entrar");aplicarPerfil();lgLimpar();render();lgChecarPrimeiro()};
-if(AU.auth)AU.A.signOut(AU.auth).then(fim).catch(fim);else fim();
+/* v1.41.1 (correções de segurança do Cloud): sair apaga os dados deste aparelho. Antes confere se tudo subiu. */
+function saidaPendente(){if(!CL.fs||!CL.user||!navigator.onLine)return true;
+if(isMorador())return false;
+if(CL.flushing||CL.cfgS===null||CL.cfgS!==chs(db.cfg))return true;
+return CL.cols.some(function(c){var S=CL.SYN[c];if(!S)return true;var cur={};
+if((db[c]||[]).some(function(x){cur[x.id]=1;return S[x.id]!==chs(x)}))return true;
+return Object.keys(S).some(function(id){return !cur[id]})})}
+function saidaEsperar(){if(!CL.fs||!CL.user||!navigator.onLine)return Promise.resolve(false);
+cloudFlush();
+var fim=Date.now()+8000;
+return new Promise(function(res){(function ver(){
+if(Date.now()>fim)return res(false);
+if(CL.flushing)return setTimeout(ver,300);
+var t=setTimeout(function(){res(false)},Math.max(500,fim-Date.now()));
+CL.F.waitForPendingWrites(CL.fs).then(function(){clearTimeout(t);if(saidaPendente())setTimeout(ver,500);else res(true)},function(){clearTimeout(t);res(false)})})()})}
+function apagarDadosLocais(){try{Object.keys(localStorage).forEach(function(k){if(k==KEY||k==KEY+"_syn"||k==KEY+"_usr"||k=="pj_morador_push_v1"||k.indexOf("pj_morador_notif_v1_")==0)localStorage.removeItem(k)})}catch(e){}}
+function sairLimpando(){_saindo=true;clearTimeout(CL.tm);clearTimeout(CL.retry);
+CL.unsub.forEach(function(f){try{f()}catch(e){}});CL.unsub=[];
+try{localStorage.setItem("pj_saiu",String(Date.now()))}catch(e){} /* avisa as outras abas */
+var limpo=true;
+var sair=AU.auth?AU.A.signOut(AU.auth).catch(function(){}):Promise.resolve();
+sair.then(function(){return new Promise(function(r){setTimeout(r,800)})})
+.then(function(){if(!CL.fs){limpo=false;return}return CL.F.terminate(CL.fs).then(function(){return CL.F.clearIndexedDbPersistence(CL.fs)})})
+.catch(function(){limpo=false})
+.then(function(){apagarDadosLocais();
+if(limpo)return location.reload();
+toast("A cópia offline não pôde ser apagada. Feche as outras abas e limpe os dados do site no navegador.","wa");setTimeout(function(){location.reload()},6000)})}
+window.addEventListener("storage",function(e){if(e.key!="pj_saiu"||_saindo)return;_saindo=true;
+CL.unsub.forEach(function(f){try{f()}catch(x){}});CL.unsub=[];
+var r=function(){location.reload()};if(CL.fs)CL.F.terminate(CL.fs).then(r,r);else r()});
+function lgSair(){ask("Sair do sistema neste aparelho? Os dados salvos aqui serão apagados. Para voltar, será preciso internet, usuário e senha.",function(){
+drwc();toast("Conferindo se tudo foi enviado…","in");
+saidaEsperar().then(function(enviado){if(enviado)return sairLimpando();
+setTimeout(function(){ask("Pode haver alterações que ainda NÃO foram para a nuvem. Se sair agora, elas serão perdidas. O recomendado é cancelar, conectar à internet e tentar de novo.",sairLimpando,"Sair e perder","Atenção")},100)})
 },"Sair","Sair do sistema")}
 /* --- Tela de usuários (só administrador) --- */
 var USERS=null;
