@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- PJ Controle de Acesso — versão 1.40.0 (2026-12-26). Arquivo para o GitHub: index.html. REGRA DE VERSÃO (Paulo, 2026-12-20): toda atualização entregue incrementa PJ_VERSAO — correção +0.0.1, função nova +0.1.0 — e o resumo da entrega informa a versão nova. -->
+<!-- PJ Controle de Acesso — versão 1.41.0 (2026-12-26). Arquivo para o GitHub: index.html. REGRA DE VERSÃO (Paulo, 2026-12-20): toda atualização entregue incrementa PJ_VERSAO — correção +0.0.1, função nova +0.1.0 — e o resumo da entrega informa a versão nova. -->
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" id="mtc" content="#0b2a5b">
@@ -339,7 +339,7 @@ body,nav,.c,#drw,#lgn .lcard{transition:background-color .25s,color .25s,border-
 .faclive{display:grid;grid-template-columns:210px minmax(170px,1fr) minmax(280px,2.2fr);gap:14px;align-items:stretch;border-left:6px solid var(--pr)}
 .faclive .flfoto{width:210px;height:100%;min-height:210px;border-radius:16px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:var(--bg);border:2px solid var(--bd);font-size:40px;font-weight:800;color:var(--mu)}
 .faclive .flfoto img{width:100%;height:100%;object-fit:cover}
-.faclive .flinfo{min-width:0}.faclive .flinfo b{font-size:21px;display:block;line-height:1.2}
+.faclive .flinfo{min-width:0;display:flex;flex-direction:column}.faclive .flinfo b{font-size:21px;display:block;line-height:1.2}
 .faclive .flinfo .flmeta{margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .faclive .flhora{color:var(--mu);font-size:13px;margin-top:6px}
 .faclive.neg{border-left-color:#dc2626}
@@ -366,6 +366,17 @@ body,nav,.c,#drw,#lgn .lcard{transition:background-color .25s,color .25s,border-
 .faclive .fldado span.flarr{display:inline-block;font-size:25px;font-weight:900;line-height:1;vertical-align:-4px;margin-right:5px}
 .tag.sent-ent,.tag.sent-sai{font-size:14px;padding:4px 12px}
 .tag .flarr{display:inline-block;font-size:19px;font-weight:900;line-height:1;vertical-align:-3px;margin-right:3px}
+/* v1.41.0: seta GRANDE de sentido ocupando o espaço vazio ao lado/abaixo do nome
+   no card da última passagem — verde pra cima (entrada), vermelha pra baixo (saída) */
+.faclive .flseta{flex:1;min-height:86px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;margin-top:10px;border-radius:16px;padding:8px}
+.faclive .flseta svg{height:clamp(62px,8.5vw,100px);width:auto;display:block}
+.faclive .flseta b{font-size:17px;letter-spacing:.14em}
+.faclive .flseta.ent{background:#dcfce7;border:3px solid #16a34a}.faclive .flseta.ent b{color:#14532d}
+.faclive .flseta.sai{background:#fee2e2;border:3px solid #dc2626}.faclive .flseta.sai b{color:#7f1d1d}
+.faclive .flseta.sai svg{transform:scaleY(-1)}
+.faclive .flseta.neg{background:#fee2e2;border:3px solid #dc2626}.faclive .flseta.neg b{color:#7f1d1d}
+.faclive .flseta.neg .flneg{font-size:clamp(52px,7vw,84px);line-height:1}
+@media(max-width:640px){.faclive .flseta{min-height:70px}.faclive .flseta b{font-size:14px}}
 
 /* ===== PWA do morador (v1.27.0) ===== */
 /* v1.30.0: aba lateral do morador igual à da portaria — ☰ no canto superior
@@ -466,7 +477,7 @@ body.morador-celular #dg,body.morador-celular #bl{width:min(94vw,560px)}
 </div></div>
 <script>
 /* Versão do sistema: incrementar a cada entrega (correção +0.0.1, função nova +0.1.0) e informar a versão nova no resumo. */
-var PJ_VERSAO="1.40.0";
+var PJ_VERSAO="1.41.0";
 /* ===== Tema dia/noite: claro (dia) / escuro (noite) / automático (segue o celular).
    Preferência em chave própria (pj_tema_v1): não apaga nem altera dados, login ou turno do porteiro. ===== */
 function temaPref(){try{var p=localStorage.getItem("pj_tema_v1");return(p=="light"||p=="dark")?p:"auto"}catch(e){return"auto"}}
@@ -888,7 +899,8 @@ if(!m&&x.mo)add(L().m+" responsável",esc(mo(x.mo)));
 if(x.emp)add("Empresa",esc(x.emp));
 add("Telefone",tel?esc(tel):"não informado");
 add("Documento",doc?esc(mask(doc)):"não informado");
-add("Veículo",veis.length?"🚗 "+esc(veis.join(" · ")):"Pedestre / sem veículo");
+if(m)itens.push('<div class="fldado clk" role="button" tabindex="0" title="Toque para adicionar novo veículo" onclick="facialVeiculo(\''+m.id+'\')" onkeydown="if(event.key==\'Enter\'||event.key==\' \'){event.preventDefault();facialVeiculo(\''+m.id+'\')}"><small>Veículo</small><span>'+(veis.length?"🚗 "+esc(veis.join(" · ")):"Pedestre / sem veículo")+'</span><small style="text-transform:none;letter-spacing:0;color:var(--pr);margin-top:3px">＋ toque para adicionar novo veículo ›</small></div>');
+else add("Veículo",veis.length?"🚗 "+esc(veis.join(" · ")):"Pedestre / sem veículo");
 add("Situação",sit,aberto?"verde":(u.sentido=="negado"?"vermelho":"cinza"));
 add("Última entrada",ultEnt?'<span class="flarr">⬆</span>'+fmt(ultEnt.ent):"—",(ultEnt?"verde":"cinza")+" es");
 add("Última saída",ultSai?'<span class="flarr">⬇</span>'+fmt(ultSai.sai):(aberto?"ainda no local":"—"),(ultSai?"laranja":"cinza")+" es");
@@ -901,6 +913,9 @@ return '<div class="fldados">'+itens.join("")+'</div>'}
 /* v1.24.0: quadradinho Encomendas clicável — abre DIRETO a janela de baixa (quem está retirando);
    se houver mais de uma pendente na unidade, lista só as dela para escolher e já abre a baixa da escolhida.
    Quem passou no facial vai pré-selecionado em "Quem está retirando?" (se puder retirar). */
+/* v1.41.0: quadradinho Veículo clicável — abre o cadastro da pessoa já com um
+   veículo novo em branco (placa em foco); cancelar não grava nada */
+function facialVeiculo(moId){edMo(moId);setTimeout(function(){if(!$("mveiL"))return;mveiAdd();var e=$("mv"+(MVEI.length-1)+"pl");if(e){e.scrollIntoView({block:"center",behavior:"smooth"});e.focus()}toast("🚗 Novo veículo: informe a placa e salve as alterações","in")},380)}
 function facialEnc(unId,moId){var pend=(db.en||[]).filter(function(e){return !e.ret&&e.un==unId}).sort(function(a,b){return (a.t||0)-(b.t||0)});
 if(!pend.length){toast("Nenhuma encomenda pendente de "+un(unId),"ok");return}
 if(pend.length==1){ret(pend[0].id,moId);return}
@@ -910,7 +925,9 @@ if(!u)return '<div class="c faclive" id="faclive"><div class="flfoto">🙂</div>
 var foto=(u.foto&&fotoOk(u.foto))?u.foto:fotoDe(u.nome,u.doc);
 var fotoHtml=fotoOk(foto)?'<img src="'+foto+'" alt="Foto de '+esc(u.nome)+'">':esc(iniNome(u.nome));
 var sent=u.sentido=="negado"?'<span class="tag" style="background:#dc2626;color:#fff">⛔ Acesso negado</span>':sentidoTag(u.sentido);
-return '<div class="c faclive'+(u.sentido=="negado"?" neg":"")+'" id="faclive"><div class="flfoto">'+fotoHtml+'</div><div class="flinfo"><small class="lg">ÚLTIMA PASSAGEM NO FACIAL</small><b>'+esc(u.nome)+'</b><div class="flmeta">'+(u.tipo?catTag(u.tipo):"")+sent+'</div><div class="flhora">🕐 '+fmt(u.t)+'</div></div>'+facialLiveDados(u)+'</div>'}
+var _arr='<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 3 L94 48 H69 V97 H31 V48 H6 Z" fill="'+(u.sentido=="entrando"?"#16a34a":"#dc2626")+'" stroke="'+(u.sentido=="entrando"?"#14532d":"#7f1d1d")+'" stroke-width="4" stroke-linejoin="round"/></svg>';
+var seta=u.sentido=="negado"?'<div class="flseta neg" aria-label="Acesso negado"><span class="flneg">⛔</span><b>NEGADO</b></div>':u.sentido=="entrando"?'<div class="flseta ent" aria-label="Entrando">'+_arr+'<b>ENTRANDO</b></div>':u.sentido=="saindo"?'<div class="flseta sai" aria-label="Saindo">'+_arr+'<b>SAINDO</b></div>':"";
+return '<div class="c faclive'+(u.sentido=="negado"?" neg":"")+'" id="faclive"><div class="flfoto">'+fotoHtml+'</div><div class="flinfo"><small class="lg">ÚLTIMA PASSAGEM NO FACIAL</small><b>'+esc(u.nome)+'</b><div class="flmeta">'+(u.tipo?catTag(u.tipo):"")+sent+'</div><div class="flhora">🕐 '+fmt(u.t)+'</div>'+seta+'</div>'+facialLiveDados(u)+'</div>'}
 function sentidoTag(sd){return sd=="entrando"?'<span class="tag sent-ent"><span class="flarr">⬆</span>Entrando</span>':sd=="saindo"?'<span class="tag sent-sai"><span class="flarr">⬇</span>Saindo</span>':""}
 function sentidoTxt(sd){return sd=="entrando"?"⬆ Entrando (estava fora)":sd=="saindo"?"⬇ Saindo (estava dentro)":""}
 function sentidoLog(x){if(x&&x.e&&x.e.sentido)return x.e.sentido;var d=String((x&&x.d)||"");
