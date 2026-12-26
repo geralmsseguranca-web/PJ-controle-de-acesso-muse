@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- PJ Controle de Acesso — versão 1.42.1 (2026-12-26). Arquivo para o GitHub: index.html. REGRA DE VERSÃO (Paulo, 2026-12-20): toda atualização entregue incrementa PJ_VERSAO — correção +0.0.1, função nova +0.1.0 — e o resumo da entrega informa a versão nova. -->
+<!-- PJ Controle de Acesso — versão 1.42.2 (2026-12-26). Arquivo para o GitHub: index.html. REGRA DE VERSÃO (Paulo, 2026-12-20): toda atualização entregue incrementa PJ_VERSAO — correção +0.0.1, função nova +0.1.0 — e o resumo da entrega informa a versão nova. -->
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" id="mtc" content="#0b2a5b">
@@ -452,6 +452,24 @@ body.morador-celular header,body.morador-celular nav{padding-left:12px;padding-r
 body.morador-celular table{font-size:12px}
 body.morador-celular .g{gap:12px}
 body.morador-celular #mn{margin:0 auto}
+
+/* v1.42.2: balão de detalhe do morador centralizado e dentro da tela no
+   celular (o zoom de compensação do modo computador esticava o balão e
+   cortava os valores). Largura/altura pela área visual real (--vvw/--vvh,
+   postas por JS) e zoom anulado só nos balões. Foto da encomenda clicável
+   abre inteira em tela cheia. */
+.bxinfo .rw2 span{flex:0 1 auto;min-width:0}
+.bxinfo .rw2 b{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+body.morador-celular #dg,body.morador-celular #bl,body.morador-celular #pgb,body.morador-celular #fgb,body.morador-celular #ab2{width:min(560px,calc(var(--vvw,100vw) - 24px));max-width:calc(var(--vvw,100vw) - 24px);max-height:calc(var(--vvh,100dvh) - 32px);zoom:calc(1/var(--morzoom,1))}
+.enc-foto-btn{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in;text-align:left}
+.enc-foto-btn .enc-foto-big{margin-bottom:2px}
+.enc-foto-hint{display:block;font-size:12px;color:var(--mu);margin:0 0 10px}
+#ftv{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.93);display:none;align-items:center;justify-content:center}
+#ftv.on{display:flex}
+#ftv img{max-width:100%;max-height:100dvh;object-fit:contain;display:block}
+#ftv button{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:12px;width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:20px;cursor:pointer}
+body.morador-celular #ftv{width:var(--vvw,100vw);height:var(--vvh,100dvh);zoom:calc(1/var(--morzoom,1))}
+body.morador-celular #ftv img{max-height:var(--vvh,100dvh)}
 </style></head><body>
 <header id="hd"><button id="hm" type="button" aria-label="Abrir menu" aria-haspopup="true" aria-expanded="false" aria-controls="drw" onclick="drwt()">☰</button><svg class="lg" viewBox="0 0 100 110" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo PJ Tecnologia e Sistemas"><defs><linearGradient id="hexGradH" x1="0" y1="0" x2="100" y2="110" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#0d3878"/><stop offset="100%" stop-color="#051225"/></linearGradient><linearGradient id="hexStrokeH" x1="0" y1="0" x2="100" y2="110" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#00eaff"/><stop offset="50%" stop-color="#0088cc"/><stop offset="100%" stop-color="#00c8f8"/></linearGradient></defs><polygon points="50,4 96,28 96,82 50,106 4,82 4,28" fill="url(#hexGradH)" stroke="url(#hexStrokeH)" stroke-width="2.5"/><polygon points="50,12 88,33 88,78 50,98 12,78 12,33" fill="none" stroke="rgba(0,200,248,0.18)" stroke-width="1"/><circle cx="50" cy="4" r="2.5" fill="#00eaff" opacity=".8"/><circle cx="96" cy="28" r="2.5" fill="#00eaff" opacity=".8"/><circle cx="96" cy="82" r="2.5" fill="#00eaff" opacity=".8"/><circle cx="50" cy="106" r="2.5" fill="#00eaff" opacity=".8"/><circle cx="4" cy="82" r="2.5" fill="#00eaff" opacity=".8"/><circle cx="4" cy="28" r="2.5" fill="#00eaff" opacity=".8"/><text x="50" y="58" text-anchor="middle" dominant-baseline="central" font-family="Orbitron,sans-serif" font-size="34" font-weight="900" letter-spacing="-2"><tspan fill="#eef4ff">P</tspan><tspan fill="#00eaff">J</tspan></text></svg><div class="ht"><b>PJ Controle de Acesso</b><small>Tecnologia e Sistemas<span id="csync" class="syncpill local" onclick="cloudRefresh(1)" title="Toque para atualizar agora"><span class="sd"></span><span class="stx">Local</span><span class="sric" aria-hidden="true">↻</span></span></small></div><button id="bfb" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="bl" aria-label="Buscar por nome, documento, placa ou unidade" onclick="bft()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>Buscar</button></header>
 <nav id="nv" aria-label="Acesso rápido"></nav><div id="calert" role="alert"></div><div id="drw2" onclick="drwc()"></div><aside id="drw" aria-label="Menu" aria-hidden="true"><div class="drwh"><svg class="drwlogo" viewBox="0 0 100 110" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo PJ Tecnologia e Sistemas"><defs><linearGradient id="hexGradD" x1="0" y1="0" x2="100" y2="110" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#0d3878"/><stop offset="100%" stop-color="#051225"/></linearGradient><linearGradient id="hexStrokeD" x1="0" y1="0" x2="100" y2="110" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#00eaff"/><stop offset="50%" stop-color="#0088cc"/><stop offset="100%" stop-color="#00c8f8"/></linearGradient></defs><polygon points="50,4 96,28 96,82 50,106 4,82 4,28" fill="url(#hexGradD)" stroke="url(#hexStrokeD)" stroke-width="2.5"/><polygon points="50,12 88,33 88,78 50,98 12,78 12,33" fill="none" stroke="rgba(0,200,248,0.18)" stroke-width="1"/><circle cx="50" cy="4" r="2.5" fill="#00eaff" opacity=".8"/><circle cx="96" cy="28" r="2.5" fill="#00eaff" opacity=".8"/><circle cx="96" cy="82" r="2.5" fill="#00eaff" opacity=".8"/><circle cx="50" cy="106" r="2.5" fill="#00eaff" opacity=".8"/><circle cx="4" cy="82" r="2.5" fill="#00eaff" opacity=".8"/><circle cx="4" cy="28" r="2.5" fill="#00eaff" opacity=".8"/><text x="50" y="58" text-anchor="middle" dominant-baseline="central" font-family="Orbitron,sans-serif" font-size="34" font-weight="900" letter-spacing="-2"><tspan fill="#eef4ff">P</tspan><tspan fill="#00eaff">J</tspan></text></svg><div style="flex:1"><b>Menu</b><small>PJ Controle de Acesso</small></div><button id="drwx" type="button" aria-label="Fechar menu" onclick="drwc()">✕</button></div><div id="drwb"></div></aside><main id="mn"></main><div id="t" role="status" aria-live="polite"></div><div id="dv2" onclick="dgb()"></div><div id="dg" role="dialog" aria-modal="true" aria-hidden="true"></div>
@@ -486,7 +504,7 @@ body.morador-celular #mn{margin:0 auto}
 </div></div>
 <script>
 /* Versão do sistema: incrementar a cada entrega (correção +0.0.1, função nova +0.1.0) e informar a versão nova no resumo. */
-var PJ_VERSAO="1.42.1";
+var PJ_VERSAO="1.42.2";
 /* ===== Tema dia/noite: claro (dia) / escuro (noite) / automático (segue o celular).
    Preferência em chave própria (pj_tema_v1): não apaga nem altera dados, login ou turno do porteiro. ===== */
 function temaPref(){try{var p=localStorage.getItem("pj_tema_v1");return(p=="light"||p=="dark")?p:"auto"}catch(e){return"auto"}}
@@ -587,14 +605,17 @@ function aplicarLayoutMorador(){try{
 var cel=isMorador()&&ehCelular();
 document.body.classList.toggle("morador-celular",cel);
 var raiz=document.documentElement;
-if(!cel){if(raiz.style.zoom)raiz.style.zoom="";return}
-var vv=window.visualViewport,vw=vv?vv.width:0,vh=vv?vv.height:0;
+if(!cel){if(raiz.style.zoom)raiz.style.zoom="";raiz.style.removeProperty("--vvw");raiz.style.removeProperty("--vvh");raiz.style.removeProperty("--morzoom");return}
+var vv=window.visualViewport,vw=vv?vv.width:window.innerWidth,vh=vv?vv.height:window.innerHeight;
+if(vw>0)raiz.style.setProperty("--vvw",Math.round(vw)+"px");
+if(vh>0)raiz.style.setProperty("--vvh",Math.round(vh)+"px");
 var sw=(window.screen&&screen.width)||0,sh=(window.screen&&screen.height)||0;
 var paisagem=vw>vh||sw>sh;
 var alvoTela=sw>0?(paisagem?Math.min(Math.max(sw,sh),820):Math.min(sw,sh)):0;
 var alvo=alvoTela>0?alvoTela:(vw>0?Math.min(vw,vw>vh?820:480):0);
 if(vw>0&&window.innerWidth>alvo*1.25){var z=Math.min(3,window.innerWidth/alvo);if(Math.abs((parseFloat(raiz.style.zoom)||1)-z)>.02){raiz.style.zoom=z.toFixed(3);_morZoomT=Date.now()}}
-else if(raiz.style.zoom&&Date.now()-_morZoomT>1200)raiz.style.zoom="";
+else if(raiz.style.zoom&&window.innerWidth<alvo*0.8&&Date.now()-_morZoomT>1200)raiz.style.zoom="";
+raiz.style.setProperty("--morzoom",String(parseFloat(raiz.style.zoom)||1));
 }catch(e){}}
 try{window.addEventListener("orientationchange",function(){setTimeout(aplicarLayoutMorador,350)});
 window.addEventListener("resize",function(){if(Date.now()-_morZoomT>1200)aplicarLayoutMorador()});
@@ -1112,10 +1133,18 @@ function moradorCheckNotifs(){if(!isMorador())return;var o=moradorNotifInit(),no
 if(!novas.length)return;novas.forEach(function(n){o.avisadas.push(n.key);moradorNotificar(n)});moradorNotifSalvar(o);
 toast("🔔 "+novas.length+" notificação(ões) nova(s) para a sua unidade","ok");if(!busy())render()}
 function moradorCheckEncomendas(){moradorCheckNotifs()}
+
+/* v1.42.2: foto da encomenda abre inteira (sem corte) em tela cheia */
+function fotoCheia(img){if(!img||!img.src)return;var o=$("ftv");
+if(!o){o=document.createElement("div");o.id="ftv";o.setAttribute("role","dialog");o.setAttribute("aria-label","Foto ampliada");
+o.innerHTML='<img alt="Foto da encomenda ampliada"><button type="button" aria-label="Fechar foto">✕</button>';
+o.onclick=function(){o.classList.remove("on")};document.body.appendChild(o)}
+o.querySelector("img").src=img.src;o.classList.add("on")}
+function encFotoHtml(e){var f=encFoto(e);return f?'<button type="button" class="enc-foto-btn" title="Toque para ampliar" onclick="fotoCheia(this.querySelector(\'img\'))"><img class="enc-foto-big" src="'+f+'" alt="Foto da encomenda"><span class="enc-foto-hint">🔍 Toque na foto para ampliar</span></button>':""}
 function moradorDetalhe(mod,id,titulo){var rw2=function(k,v){return v?'<div class="rw2"><span>'+k+'</span><b>'+v+'</b></div>':""},corpo="",tit=titulo||"";
 if(mod=="encomendas"){var e=(db.en||[]).filter(function(x){return x.id==id})[0];if(!e)return toast("Encomenda não encontrada","wa");
 tit=tit||"📦 "+(e.ret?"Encomenda entregue":"Encomenda na portaria");
-corpo=(encFoto(e)?'<img class="enc-foto-big" src="'+encFoto(e)+'" alt="Foto da encomenda">':"")+rw2("Destinatário",esc(moradorDestTxt(e).replace(/^para /,"")))+rw2("Unidade",esc(un(e.un)))+rw2("Descrição",esc(e.tp||e.d||"—"))+rw2("Origem",esc(e.tr||""))+rw2("Transporte",esc(e.tt||""))+rw2("Referência",esc(e.rf||""))+rw2("Observação",esc(e.ob||""))+rw2("Chegou",fmt(e.t))+rw2("Situação",e.ret?"✅ Retirada em "+fmt(e.ret)+(e.por?" por "+esc(e.por):""):"⏳ Aguardando retirada na portaria")}
+corpo=encFotoHtml(e)+rw2("Destinatário",esc(moradorDestTxt(e).replace(/^para /,"")))+rw2("Unidade",esc(un(e.un)))+rw2("Descrição",esc(e.tp||e.d||"—"))+rw2("Origem",esc(e.tr||""))+rw2("Transporte",esc(e.tt||""))+rw2("Referência",esc(e.rf||""))+rw2("Observação",esc(e.ob||""))+rw2("Chegou",fmt(e.t))+rw2("Situação",e.ret?"✅ Retirada em "+fmt(e.ret)+(e.por?" por "+esc(e.por):""):"⏳ Aguardando retirada na portaria")}
 else if(mod=="reservas"){var x=(db.res||[]).filter(function(y){return y.id==id})[0];if(!x)return toast("Reserva não encontrada","wa");
 tit=tit||"📅 Reserva: "+(x.area||"");
 corpo=rw2("Área comum",esc(x.area||"—"))+rw2("Data",x.data?dBR(x.data):"")+rw2("Horário",esc((x.ini||"")+"–"+(x.fim||"")))+rw2("Unidade",esc(un(x.un)))+rw2("Responsável",esc(x.nome||x.resp||""))+rw2("Observação",esc(x.obs||""))+rw2("Situação",x.canc?"Cancelada":"✅ Confirmada")}
@@ -1756,7 +1785,7 @@ function emat(e,q){var k=bn(q).split(/\s+/).filter(Boolean),h=ehay(e);return k.e
 function ecel(e){return (e.tp?'<span class="tag">'+esc(e.tp)+'</span> '+esc(e.tr||"")+(e.tt?' · '+esc(e.tt):"")+(e.rf?'<br><span class="m">Ref.: '+esc(e.rf)+'</span>':"")+(e.ob?'<br><span class="m">'+esc(e.ob)+'</span>':""):esc(e.d||""))+assHtml(e.ass,"recebida")+assHtml(e.assEd,"editada")}
 function eret(e){return e.ret?esc(e.por||"—")+(e.pu?'<br><span class="m">'+esc(e.pu)+'</span>':"")+'<br><span class="m">'+fmt(e.ret)+'</span>':'<span class="tag v">Pendente</span>'}
 function encCard(id){var e=db.en.filter(function(y){return y.id==id})[0];if(!e)return;var rw=function(a,b){return b?'<div class="rw2"><span>'+a+'</span><b>'+b+'</b></div>':""};
-var h=(encFoto(e)?'<img class="enc-foto-big" src="'+encFoto(e)+'" alt="Foto da encomenda">':"")+'<div class="bxinfo">'
+var h=encFotoHtml(e)+'<div class="bxinfo">'
 +rw(L().u,esc(un(e.un)))+rw("Destinatário",esc(enDestNome(e)||"—"))+rw("Descrição",esc(e.tp||e.d||"—"))
 +(e.tr?rw("Origem",esc(e.tr)):"")+(e.tt?rw("Transporte",esc(e.tt)):"")+(e.rf?rw("Referência",esc(e.rf)):"")+(e.ob?rw("Observação",esc(e.ob)):"")
 +rw("Chegada",fmt(e.t))+rw("🧑‍✈️ Porteiro (recebimento)",esc(porNome(e.ass)))+rw("✍️ Assinatura do recebimento",esc(assTxt(e.ass)||"—"))
