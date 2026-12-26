@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- PJ Controle de Acesso — versão 1.22.0 (2026-12-25). Arquivo para o GitHub: index.html. REGRA DE VERSÃO (Paulo, 2026-12-20): toda atualização entregue incrementa PJ_VERSAO — correção +0.0.1, função nova +0.1.0 — e o resumo da entrega informa a versão nova. -->
+<!-- PJ Controle de Acesso — versão 1.23.0 (2026-12-25). Arquivo para o GitHub: index.html. REGRA DE VERSÃO (Paulo, 2026-12-20): toda atualização entregue incrementa PJ_VERSAO — correção +0.0.1, função nova +0.1.0 — e o resumo da entrega informa a versão nova. -->
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" id="mtc" content="#0b2a5b">
@@ -329,8 +329,8 @@ body.porteiro button[onclick*="del("],body.porteiro button[onclick*="delBloq"],b
 :root[data-theme="dark"] table.cols tr:nth-child(even) td{background:color-mix(in srgb,var(--bg) 65%,transparent)}
 body,nav,.c,#drw,#lgn .lcard{transition:background-color .25s,color .25s,border-color .25s}
 @media(prefers-reduced-motion:reduce){body,nav,.c,#drw,#lgn .lcard{transition:none}}
-.faclive{display:grid;grid-template-columns:118px minmax(170px,1fr) minmax(280px,2.2fr);gap:14px;align-items:center;border-left:6px solid var(--pr)}
-.faclive .flfoto{width:118px;height:118px;border-radius:16px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:var(--bg);border:2px solid var(--bd);font-size:40px;font-weight:800;color:var(--mu)}
+.faclive{display:grid;grid-template-columns:210px minmax(170px,1fr) minmax(280px,2.2fr);gap:14px;align-items:stretch;border-left:6px solid var(--pr)}
+.faclive .flfoto{width:210px;height:100%;min-height:210px;border-radius:16px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:var(--bg);border:2px solid var(--bd);font-size:40px;font-weight:800;color:var(--mu)}
 .faclive .flfoto img{width:100%;height:100%;object-fit:cover}
 .faclive .flinfo{min-width:0}.faclive .flinfo b{font-size:21px;display:block;line-height:1.2}
 .faclive .flinfo .flmeta{margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
@@ -340,9 +340,9 @@ body,nav,.c,#drw,#lgn .lcard{transition:background-color .25s,color .25s,border-
 .faclive .fldado{background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:8px 10px;min-width:0}
 .faclive .fldado small{display:block;color:var(--mu);font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
 .faclive .fldado span{display:block;font-size:14px;font-weight:700;line-height:1.3;overflow-wrap:anywhere}
-.faclive .fldado.alerta{border-color:#f59e0b}
-@media(max-width:900px){.faclive{grid-template-columns:96px 1fr}.faclive .flfoto{width:96px;height:96px}.faclive .fldados{grid-column:1/-1}}
-@media(max-width:640px){.faclive{gap:10px;grid-template-columns:84px 1fr}.faclive .flfoto{width:84px;height:84px}.faclive .flinfo b{font-size:17px}.faclive .fldados{grid-template-columns:1fr 1fr}.faclive .fldado span{font-size:13px}}
+.faclive .fldado.alerta{border-color:#f59e0b}.faclive .fldado.clk{cursor:pointer}.faclive .fldado.clk:hover{border-color:var(--pr)}.faclive .fldado.clk:focus-visible{outline:3px solid var(--pr);outline-offset:2px}
+@media(max-width:900px){.faclive{grid-template-columns:170px 1fr}.faclive .flfoto{width:170px;min-height:170px}.faclive .fldados{grid-column:1/-1}}
+@media(max-width:640px){.faclive{gap:10px;grid-template-columns:150px 1fr}.faclive .flfoto{width:150px;min-height:150px}.faclive .flinfo b{font-size:17px}.faclive .fldados{grid-template-columns:1fr 1fr}.faclive .fldado span{font-size:13px}}
 </style></head><body>
 <header id="hd"><button id="hm" type="button" aria-label="Abrir menu" aria-haspopup="true" aria-expanded="false" aria-controls="drw" onclick="drwt()">☰</button><svg class="lg" viewBox="0 0 48 48" role="img" aria-label="PJ Tecnologia e Sistemas"><defs><linearGradient id="lgg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1e5fc4"/><stop offset="1" stop-color="#0a2250"/></linearGradient></defs><polygon points="24,2.5 43.5,13.5 43.5,34.5 24,45.5 4.5,34.5 4.5,13.5" fill="url(#lgg)" stroke="#22d3ee" stroke-width="2.4" stroke-linejoin="round"/><polygon points="24,8 38.8,16.3 38.8,31.7 24,40 9.2,31.7 9.2,16.3" fill="none" stroke="#f59e0b" stroke-width="1.2" opacity=".9"/><text x="24" y="29" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-weight="800" font-size="17" fill="#fff">P<tspan fill="#22d3ee">J</tspan></text><rect x="15" y="32" width="18" height="2.6" rx="1.3" fill="#f59e0b"/></svg><div class="ht"><b>PJ Controle de Acesso</b><small>Tecnologia e Sistemas<span id="cdot" class="cd local" onclick="cloudRefresh(1)" title="Toque para atualizar agora"></span><span id="csync" onclick="cloudRefresh(1)" title="Toque para atualizar agora">⚪ local</span></small></div><button class="thb" type="button" aria-label="Alternar tema dia/noite" title="Tema dia/noite" onclick="temaToggle()">🌙</button><button id="bfb" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="bl" aria-label="Buscar por nome, documento, placa ou unidade" onclick="bft()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>Buscar</button></header>
 <nav id="nv" aria-label="Acesso rápido"></nav><div id="calert" role="alert"></div><div id="drw2" onclick="drwc()"></div><aside id="drw" aria-label="Menu" aria-hidden="true"><div class="drwh"><div style="flex:1"><b>Menu</b><small>PJ Controle de Acesso</small></div><button id="drwx" type="button" aria-label="Fechar menu" onclick="drwc()">✕</button></div><div id="drwb"></div></aside><main id="mn"></main><div id="t" role="status" aria-live="polite"></div><div id="dv2" onclick="dgb()"></div><div id="dg" role="dialog" aria-modal="true" aria-hidden="true"></div>
@@ -377,7 +377,7 @@ body,nav,.c,#drw,#lgn .lcard{transition:background-color .25s,color .25s,border-
 </div></div>
 <script>
 /* Versão do sistema: incrementar a cada entrega (correção +0.0.1, função nova +0.1.0) e informar a versão nova no resumo. */
-var PJ_VERSAO="1.22.0";
+var PJ_VERSAO="1.23.0";
 /* ===== Tema dia/noite: claro (dia) / escuro (noite) / automático (segue o celular).
    Preferência em chave própria (pj_tema_v1): não apaga nem altera dados, login ou turno do porteiro. ===== */
 function temaPref(){try{var p=localStorage.getItem("pj_tema_v1");return(p=="light"||p=="dark")?p:"auto"}catch(e){return"auto"}}
@@ -759,9 +759,13 @@ add("Veículo",veis.length?"🚗 "+esc(veis.join(" · ")):"Pedestre / sem veícu
 add("Situação",sit);
 add("Última entrada",ultEnt?fmt(ultEnt.ent):"—");
 add("Última saída",ultSai?fmt(ultSai.sai):(aberto?"ainda no local":"—"));
-if(enc!==null)add("Encomendas "+L().up+" "+L().u.toLowerCase(),enc?("📦 "+enc+" pendente"+(enc>1?"s":"")):"nenhuma pendente",enc>0);
+if(enc!==null){var rot="Encomendas "+L().up+" "+L().u.toLowerCase();
+if(enc>0)itens.push('<div class="fldado alerta clk" role="button" tabindex="0" title="Toque para dar baixa/entrega" onclick="facialEnc(\''+unId+'\')" onkeydown="if(event.key==\'Enter\'||event.key==\' \'){event.preventDefault();facialEnc(\''+unId+'\')}"><small>'+rot+'</small><span>📦 '+enc+" pendente"+(enc>1?"s":"")+' · toque para entregar ›</span></div>');
+else add(rot,"nenhuma pendente")}
 if(m)add("Autoriza visitas e entregas",autz(m)?"✅ Sim":"🚫 Não");
 return '<div class="fldados">'+itens.join("")+'</div>'}
+/* v1.23.0: quadradinho Encomendas clicável — vai pra Encomendas filtrado na unidade, pendentes, pronto pra dar baixa */
+function facialEnc(unId){go("enc");var a=$("enap"),st=$("ens");if(a)a.value=unId;if(st)st.value="p";encr();toast("Encomendas pendentes de "+un(unId)+" — toque em Entregar para dar baixa","ok")}
 function facialLiveHtml(){var u=facialUltima();
 if(!u)return '<div class="c faclive" id="faclive"><div class="flfoto">🙂</div><div class="flinfo"><small class="lg">ÚLTIMA PASSAGEM NO FACIAL</small><b>Aguardando passagem…</b><div class="flhora">Quando alguém passar o rosto, a foto aparece aqui na hora.</div></div><div class="fldados"><div class="fldado"><small>Foto</small><span>🙂 de quem passar</span></div><div class="fldado"><small>Sentido</small><span>⬆ Entrando · ⬇ Saindo</span></div><div class="fldado"><small>Cadastro</small><span>'+L().u+', telefone e veículo</span></div></div></div>';
 var foto=(u.foto&&fotoOk(u.foto))?u.foto:fotoDe(u.nome,u.doc);
