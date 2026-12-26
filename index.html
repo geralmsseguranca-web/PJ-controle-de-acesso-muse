@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- PJ Controle de Acesso — versão 1.30.0 (2026-12-26). Arquivo para o GitHub: index.html. REGRA DE VERSÃO (Paulo, 2026-12-20): toda atualização entregue incrementa PJ_VERSAO — correção +0.0.1, função nova +0.1.0 — e o resumo da entrega informa a versão nova. -->
+<!-- PJ Controle de Acesso — versão 1.32.0 (2026-12-26). Arquivo para o GitHub: index.html. REGRA DE VERSÃO (Paulo, 2026-12-20): toda atualização entregue incrementa PJ_VERSAO — correção +0.0.1, função nova +0.1.0 — e o resumo da entrega informa a versão nova. -->
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" id="mtc" content="#0b2a5b">
@@ -383,9 +383,21 @@ body.morador #mn{max-width:1180px;margin:0 auto;padding:16px;width:100%;box-sizi
 .mora-item{padding:12px 0;border-bottom:1px solid var(--bd)}.mora-item:last-child{border-bottom:0}
 .mora-item b{display:block}.mora-item small{color:var(--mu)}
 .mora-alert{border:2px solid #f59e0b;background:rgba(245,158,11,.16);border-radius:14px;padding:14px;margin-bottom:14px;font-weight:650}
+/* v1.31.0: central de notificações do morador */
+.mora-notif{display:flex;gap:12px;width:100%;text-align:left;align-items:flex-start;background:var(--card);border:1px solid var(--bd);border-left:6px solid #f59e0b;border-radius:14px;padding:14px;margin:0 0 10px;cursor:pointer;color:inherit;font:inherit;box-shadow:0 4px 14px -10px rgba(0,0,0,.45)}
+.mora-notif:active{filter:brightness(.96)}.mora-notif .nic{font-size:26px;line-height:1}.mora-notif b{display:block;font-size:16px}.mora-notif small{color:var(--mu);display:block;margin-top:2px}.mora-notif .novo{background:#dc2626;color:#fff;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:800;vertical-align:2px;margin-left:6px}.mora-notif .seta{margin-left:auto;font-size:22px;color:var(--mu)}
+/* v1.32.0: topo do morador enxuto — tema só na lateral, sem escrita, só status; logo oficial na lateral */
+body.morador #hd .thb{display:none!important}
+body.morador #hd .ht>b{display:none}
+body.morador #hd .ht small{font-size:0}
+body.morador #hd #csync{font-size:12px;margin-left:0}
+body.morador #hd #cdot{margin-left:0;margin-right:6px}
+.drwlogo{display:none;width:40px;height:40px;flex:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}
+body.morador .drwlogo{display:block}
+.mora-item.tap{cursor:pointer}.mora-item.tap:active{filter:brightness(.96)}.mora-dest{font-weight:800}.mora-clean{text-align:center;padding:28px 16px}.mora-clean .big{font-size:42px}
 </style></head><body>
 <header id="hd"><button id="hm" type="button" aria-label="Abrir menu" aria-haspopup="true" aria-expanded="false" aria-controls="drw" onclick="drwt()">☰</button><svg class="lg" viewBox="0 0 48 48" role="img" aria-label="PJ Tecnologia e Sistemas"><defs><linearGradient id="lgg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1e5fc4"/><stop offset="1" stop-color="#0a2250"/></linearGradient></defs><polygon points="24,2.5 43.5,13.5 43.5,34.5 24,45.5 4.5,34.5 4.5,13.5" fill="url(#lgg)" stroke="#22d3ee" stroke-width="2.4" stroke-linejoin="round"/><polygon points="24,8 38.8,16.3 38.8,31.7 24,40 9.2,31.7 9.2,16.3" fill="none" stroke="#f59e0b" stroke-width="1.2" opacity=".9"/><text x="24" y="29" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-weight="800" font-size="17" fill="#fff">P<tspan fill="#22d3ee">J</tspan></text><rect x="15" y="32" width="18" height="2.6" rx="1.3" fill="#f59e0b"/></svg><div class="ht"><b>PJ Controle de Acesso</b><small>Tecnologia e Sistemas<span id="cdot" class="cd local" onclick="cloudRefresh(1)" title="Toque para atualizar agora"></span><span id="csync" onclick="cloudRefresh(1)" title="Toque para atualizar agora">⚪ local</span></small></div><button class="thb" type="button" aria-label="Alternar tema dia/noite" title="Tema dia/noite" onclick="temaToggle()">🌙</button><button id="bfb" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="bl" aria-label="Buscar por nome, documento, placa ou unidade" onclick="bft()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>Buscar</button></header>
-<nav id="nv" aria-label="Acesso rápido"></nav><div id="calert" role="alert"></div><div id="drw2" onclick="drwc()"></div><aside id="drw" aria-label="Menu" aria-hidden="true"><div class="drwh"><div style="flex:1"><b>Menu</b><small>PJ Controle de Acesso</small></div><button id="drwx" type="button" aria-label="Fechar menu" onclick="drwc()">✕</button></div><div id="drwb"></div></aside><main id="mn"></main><div id="t" role="status" aria-live="polite"></div><div id="dv2" onclick="dgb()"></div><div id="dg" role="dialog" aria-modal="true" aria-hidden="true"></div>
+<nav id="nv" aria-label="Acesso rápido"></nav><div id="calert" role="alert"></div><div id="drw2" onclick="drwc()"></div><aside id="drw" aria-label="Menu" aria-hidden="true"><div class="drwh"><svg class="drwlogo" viewBox="0 0 48 48" role="img" aria-label="PJ Tecnologia e Sistemas"><defs><linearGradient id="lgg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1e5fc4"/><stop offset="1" stop-color="#0a2250"/></linearGradient></defs><polygon points="24,2.5 43.5,13.5 43.5,34.5 24,45.5 4.5,34.5 4.5,13.5" fill="url(#lgg2)" stroke="#22d3ee" stroke-width="2.4" stroke-linejoin="round"/><polygon points="24,8 38.8,16.3 38.8,31.7 24,40 9.2,31.7 9.2,16.3" fill="none" stroke="#f59e0b" stroke-width="1.2" opacity=".9"/><text x="24" y="29" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-weight="800" font-size="17" fill="#fff">P<tspan fill="#22d3ee">J</tspan></text><rect x="15" y="32" width="18" height="2.6" rx="1.3" fill="#f59e0b"/></svg><div style="flex:1"><b>Menu</b><small>PJ Controle de Acesso</small></div><button id="drwx" type="button" aria-label="Fechar menu" onclick="drwc()">✕</button></div><div id="drwb"></div></aside><main id="mn"></main><div id="t" role="status" aria-live="polite"></div><div id="dv2" onclick="dgb()"></div><div id="dg" role="dialog" aria-modal="true" aria-hidden="true"></div>
 <div id="bv" onclick="bfc()"></div>
 <div id="pgv" onclick="pgbk()"></div><div id="pgb" role="dialog" aria-modal="true" aria-label="Registrar entrada" aria-hidden="true"></div>
 
@@ -417,7 +429,7 @@ body.morador #mn{max-width:1180px;margin:0 auto;padding:16px;width:100%;box-sizi
 </div></div>
 <script>
 /* Versão do sistema: incrementar a cada entrega (correção +0.0.1, função nova +0.1.0) e informar a versão nova no resumo. */
-var PJ_VERSAO="1.30.0";
+var PJ_VERSAO="1.32.0";
 /* ===== Tema dia/noite: claro (dia) / escuro (noite) / automático (segue o celular).
    Preferência em chave própria (pj_tema_v1): não apaga nem altera dados, login ou turno do porteiro. ===== */
 function temaPref(){try{var p=localStorage.getItem("pj_tema_v1");return(p=="light"||p=="dark")?p:"auto"}catch(e){return"auto"}}
@@ -759,13 +771,13 @@ function tabOn(id){return pgOn()?id=="portaria":v==id}
 function nav(){if(isMorador()){$("nv").innerHTML="";drwRender();return}var l=L(),h=MAIN.map(function(id){var on=tabOn(id);return '<button type="button" class="'+(on?"on":"")+'"'+(on?' aria-current="page"':"")+' onclick="go(\''+id+'\')">'+tabLabel(id,l)+'</button>'}).join("");
 if(MAIN.indexOf(v)<0&&v!="enc"&&!pgOn())h+='<button type="button" class="on" aria-current="page" onclick="drwo()">'+(TICO[v]||"📍")+" "+tabLabel(v,l)+'</button>';
 $("nv").innerHTML=h;drwRender(l)}
-function drwRender(l){var b=$("drwb");if(!b)return;if(isMorador()){var _pend=moradorEncomendas().filter(function(e){return !e.ret}).length,_vis=moradorPrea().filter(function(x){return !x.usada&&!x.cancelada&&x.data>=hojeISO()}).length,_rec=moradorRecados().length,_res=moradorReservas().length;
-var _mods=[["unidade","🏠","Minha unidade",0],["encomendas","📦","Encomendas",_pend],["visitas","🗓️","Liberação de visitas",_vis],["reservas","📅","Reservas",_res],["recados","📌","Recados",_rec]];
+function drwRender(l){var b=$("drwb");if(!b)return;if(isMorador()){var _nv=moradorNotifNaoVistas(),_cnt=function(m){return _nv.filter(function(n){return n.mod==m}).length},_pend=_cnt("encomendas"),_vis=_cnt("visitas"),_rec=_cnt("recados"),_res=_cnt("reservas");
+var _mods=[["unidade","🔔","Notificações",_nv.length],["encomendas","📦","Encomendas",_pend],["visitas","🗓️","Liberação de visitas",_vis],["reservas","📅","Reservas",_res],["recados","📌","Recados",_rec]];
 b.innerHTML="<h4>Morador</h4>"+_mods.map(function(m){var on=MV==m[0];return '<button type="button" class="'+(on?"on":"")+'"'+(on?' aria-current="page"':"")+' onclick="go(\''+m[0]+'\')"><i aria-hidden="true">'+m[1]+'</i><span>'+m[2]+'</span>'+(m[3]?'<span class="dbdg">'+m[3]+"</span>":"")+"</button>"}).join("")
 +'<h4>Sincronização</h4><div style="padding:2px 14px 6px"><small style="opacity:.85">'+esc(csyncTxt())+'</small></div><button type="button" onclick="drwc();cloudRefresh(1)"><i aria-hidden="true">🔄</i><span>Atualizar agora</span></button>'
 +temaDrawer()+'<div style="padding:10px 14px 4px;text-align:center"><small style="opacity:.75">PJ Controle de Acesso · <b>'+verTxt()+'</b></small></div>'
 +(AU.prof?'<div class="drwp"><b>'+esc(usrNomeReal()||usrNome())+'</b><small>🏠 Morador · Unidade '+esc(un(AU.prof.un))+'</small><button type="button" class="b s r" onclick="lgSair()">Sair</button></div>':"");
-var _hm=$("hm");if(_hm)_hm.innerHTML="☰"+(_pend?'<span class="hbdg" aria-label="'+_pend+' encomenda(s) aguardando retirada">'+_pend+"</span>":"");return}l=l||L();
+var _hm=$("hm");if(_hm)_hm.innerHTML="☰"+(_nv.length?'<span class="hbdg" aria-label="'+_nv.length+' notificação(ões) não vista(s)">'+_nv.length+"</span>":"");return}l=l||L();
 var ocultas=isAdmin()?[]:["vag","dsp","usr"];
 b.innerHTML=DRWG.map(function(g){var ids=g[1].filter(function(id){return ocultas.indexOf(id)<0});if(!ids.length)return "";return "<h4>"+g[0]+"</h4>"+ids.map(function(id){var on=tabOn(id),bd=tabBadge(id);return '<button type="button" class="'+(on?"on":"")+'"'+(on?' aria-current="page"':"")+' onclick="go(\''+id+'\')"><i aria-hidden="true">'+(TICO[id]||"•")+"</i><span>"+tabNome(id,l)+"</span>"+((bd||id=="enc"||id=="hist")?'<span class="dbdg">'+((id=="rcr"||id=="dsp")?"⚠️ ":"")+bd+"</span>":"")+"</button>"}).join("")}).join("")
 +'<h4>Sincronização</h4><div style="padding:2px 14px 6px"><small id="csync2" style="opacity:.85">'+esc(csyncTxt())+'</small></div><button type="button" onclick="drwc();cloudRefresh(1)"><i aria-hidden="true">🔄</i><span>Atualizar agora</span></button>'+temaDrawer()+'<div style="padding:10px 14px 4px;text-align:center"><small style="opacity:.75">PJ Controle de Acesso · <b>'+verTxt()+'</b></small></div>'
@@ -926,7 +938,7 @@ function pwaCard(){if(!isAdmin())return "";
 return '<div class="c"><h3>📱 Aplicativo do morador (PWA)</h3>'
 +'<p class="lg">O morador instala pelo <b>mesmo endereço</b> do sistema (GitHub Pages) e entra com login simples criado em <b>Menu ☰ → Usuários → Novo usuário → Perfil: Morador</b>, vinculado à unidade. Ele vê só os módulos dele na aba lateral ☰ — <b>Minha unidade, Encomendas, Liberação de visitas (pré-cadastro que cai em Pré-autorizações da portaria), Reservas e Recados</b> — sempre da unidade dele.</p>'
 +'<p class="lg"><b>Para instalar funcionar</b>, envie para a mesma pasta do <b>index.html</b> no GitHub também: <b>manifest.webmanifest</b>, <b>sw.js</b>, <b>icon-192.png</b> e <b>icon-512.png</b> (vão no ZIP desta versão). E <b>republique as regras do Firestore</b> do arquivo <b>REGRAS-FIRESTORE-PWA-MORADOR.txt</b> do ZIP — sem isso o Firebase nega criar o perfil Morador, ele não lê a unidade dele e o pré-cadastro de visita dele é recusado (v1.30.0 exige republicar as regras).</p>'
-+'<p class="lg"><b>Notificação de encomenda:</b> com o aplicativo aberto ou em segundo plano, o aviso aparece na hora. Com o aplicativo totalmente fechado, só <b>Web Push</b> avisa — e isso exige um <b>servidor de push</b> com chave privada VAPID (a privada nunca fica neste arquivo). A estrutura já está pronta: cole abaixo a chave <b>pública</b> VAPID do servidor de push e o aparelho do morador guarda a assinatura no Firestore (<b>pushsubs</b>) para o servidor enviar.</p>'
++'<p class="lg"><b>Notificações (encomendas, reservas, recados e visitas):</b> com o aplicativo aberto ou em segundo plano, o aviso aparece na hora. Com o aplicativo totalmente fechado, só <b>Web Push</b> avisa — e isso exige um <b>servidor de push</b> com chave privada VAPID (a privada nunca fica neste arquivo). A estrutura já está pronta: cole abaixo a chave <b>pública</b> VAPID do servidor de push e o aparelho do morador guarda a assinatura no Firestore (<b>pushsubs</b>) para o servidor enviar.</p>'
 +'<label>Chave pública VAPID (opcional, só para Web Push)</label><input id="pwa-vapid" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Cole a chave pública VAPID" value="'+esc(db.cfg.pushVapid||"")+'">'
 +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="b s" onclick="pwaVapidSalvar()">Salvar chave pública</button><button type="button" class="b s o" onclick="pwaInstalar()">📱 Instalar neste aparelho</button></div></div>'}
 function pwaVapidSalvar(){if(!soAdmin())return;var v=$("pwa-vapid").value.trim();
@@ -944,21 +956,50 @@ function moradorUnId(){return AU.prof?AU.prof.un||"":""}
 function moradorEncomendas(){var u=moradorUnId();return (db.en||[]).filter(function(e){return e.un==u}).sort(function(a,b){return b.t-a.t})}
 function moradorRecados(){var u=moradorUnId();return (db.rec||[]).filter(function(x){return !x.arq&&!recVencido(x)&&(x.dest=="todos"||x.dest==u)}).sort(function(a,b){return (b.fix?1:0)-(a.fix?1:0)||b.t-a.t})}
 function moradorReservas(){var u=moradorUnId(),h=hojeISO();return (db.res||[]).filter(function(x){return x.un==u&&!x.canc&&x.data>=h}).sort(function(a,b){return (a.data+a.ini).localeCompare(b.data+b.ini)})}
-function moradorVistasKey(){return "pj_morador_enc_v1_"+((AU.user&&AU.user.uid)||(AU.prof&&AU.prof.login)||moradorUnId())}
-function moradorVistas(){try{var o=JSON.parse(localStorage.getItem(moradorVistasKey())||"null");if(o&&Array.isArray(o.vistas))return o}catch(e){}return null}
-function moradorSalvarVistas(o){try{localStorage.setItem(moradorVistasKey(),JSON.stringify(o))}catch(e){}}
-function moradorNaoVistas(){var o=moradorVistas();if(!o)return[];var pend=moradorEncomendas().filter(function(e){return !e.ret});
-return pend.filter(function(e){return o.vistas.indexOf(e.id)<0})}
-function moradorMarcarVistas(){var o=moradorVistas()||{vistas:[]};moradorEncomendas().forEach(function(e){if(o.vistas.indexOf(e.id)<0)o.vistas.push(e.id)});o.vistas=o.vistas.slice(-300);moradorSalvarVistas(o);render()}
-function moradorNotificar(e){var titulo="📦 Encomenda na portaria",corpo=esum(e)+" · "+un(e.un)+" — toque para ver.";
+/* ===== v1.31.0: central de notificações do morador =====
+   Encomendas são da UNIDADE (familiares veem), com destinatário sempre claro.
+   Notifica encomendas, reservas, recados e liberação de visitas. */
+function moradorNotifKey(){return "pj_morador_notif_v1_"+((AU.user&&AU.user.uid)||(AU.prof&&AU.prof.login)||moradorUnId())}
+function moradorNotifStore(){try{var o=JSON.parse(localStorage.getItem(moradorNotifKey())||"null");if(o&&Array.isArray(o.vistas))return o}catch(e){}return null}
+function moradorNotifSalvar(o){o.vistas=(o.vistas||[]).slice(-400);o.avisadas=(o.avisadas||[]).slice(-400);try{localStorage.setItem(moradorNotifKey(),JSON.stringify(o))}catch(e){}}
+function moradorDestTxt(e){var n=enDestNome(e);if(!n)return "para a sua unidade";var eu=(AU.prof&&AU.prof.mo&&e.dest==AU.prof.mo)||bn(n)==bn(usrNomeReal()||usrNome());return eu?"para você":"para "+n+" (mesma unidade)"}
+function moradorNotifs(){var out=[],u=moradorUnId();if(!u)return out;
+moradorEncomendas().forEach(function(e){if(!e.ret)out.push({key:"enc:"+e.id,mod:"encomendas",ic:"📦",t:e.t||0,tit:"Encomenda na portaria",sub:esum(e)+" · "+moradorDestTxt(e),id:e.id})});
+moradorReservas().forEach(function(x){out.push({key:"res:"+x.id,mod:"reservas",ic:"📅",t:x.t||0,tit:"Reserva: "+x.area,sub:dBR(x.data)+" · "+x.ini+"–"+x.fim,id:x.id})});
+moradorRecados().forEach(function(x){out.push({key:"rec:"+x.id,mod:"recados",ic:"📌",t:x.t||0,tit:"Recado: "+x.tit,sub:(x.dest=="todos"?"Para todos":"Para a sua unidade"),id:x.id})});
+moradorPrea().forEach(function(x){var st=x.usada?"usada":x.cancelada?"cancelada":x.data<hojeISO()?"vencida":"ativa";
+out.push({key:"vis:"+x.id+":"+st,mod:"visitas",ic:"🗓️",t:x.usada||x.cancelada||x.t||0,tit:x.usada?"Visita chegou: "+x.nome:x.cancelada?"Liberação cancelada: "+x.nome:"Visita liberada: "+x.nome,sub:(x.tipo||"Visitante")+" · "+dBR(x.data)+(x.hora?" às "+x.hora:""),id:x.id})});
+return out.sort(function(a,b){return b.t-a.t})}
+function moradorNotifInit(){var o=moradorNotifStore();if(o)return o;
+/* migração da v1.30: encomendas já vistas continuam vistas; o resto entra como visto pra não inundar na primeira abertura */
+var vistas=[];try{var old=JSON.parse(localStorage.getItem("pj_morador_enc_v1_"+((AU.user&&AU.user.uid)||(AU.prof&&AU.prof.login)||moradorUnId()))||"null");if(old&&Array.isArray(old.vistas))vistas=old.vistas.map(function(id){return "enc:"+id})}catch(e){}
+moradorNotifs().forEach(function(n){if(n.mod!="encomendas"&&vistas.indexOf(n.key)<0)vistas.push(n.key)});
+o={vistas:vistas,avisadas:vistas.slice()};moradorNotifSalvar(o);return o}
+function moradorNotifNaoVistas(){if(!isMorador())return[];var o=moradorNotifInit();return moradorNotifs().filter(function(n){return o.vistas.indexOf(n.key)<0})}
+function moradorNotifMarcar(key){var o=moradorNotifInit();if(o.vistas.indexOf(key)<0)o.vistas.push(key);moradorNotifSalvar(o)}
+function moradorMarcarVistas(){var o=moradorNotifInit();moradorNotifs().forEach(function(n){if(o.vistas.indexOf(n.key)<0)o.vistas.push(n.key)});moradorNotifSalvar(o);render()}
+function moradorNaoVistas(){return moradorNotifNaoVistas().filter(function(n){return n.mod=="encomendas"})}
+function moradorNotificar(n){var titulo=n.ic+" "+n.tit,corpo=n.sub+" — toque para ver.";
 try{if(navigator.vibrate)navigator.vibrate([120,60,120])}catch(x){}
-var mostrar=function(){try{new Notification(titulo,{body:corpo,icon:"icon-192.png",tag:"enc-"+e.id})}catch(x){}};
+var mostrar=function(){try{new Notification(titulo,{body:corpo,icon:"icon-192.png",tag:n.key})}catch(x){}};
 if(!("Notification" in window)||Notification.permission!="granted")return;
-pwaRegistrarSW().then(function(r){if(r&&r.showNotification)return r.showNotification(titulo,{body:corpo,icon:"icon-192.png",badge:"icon-192.png",tag:"enc-"+e.id,data:{url:location.href}});mostrar()}).catch(mostrar)}
-function moradorCheckEncomendas(){if(!isMorador())return;var pend=moradorEncomendas().filter(function(e){return !e.ret}),o=moradorVistas();
-if(!o){moradorSalvarVistas({vistas:pend.map(function(e){return e.id})});return} /* primeira abertura: o que já estava pendente aparece na tela, sem disparar aviso atrasado */
-var novas=pend.filter(function(e){return o.vistas.indexOf(e.id)<0});
-if(novas.length){novas.forEach(moradorNotificar);toast("📦 "+novas.length+" encomenda(s) nova(s) na portaria para a sua unidade","ok")}}
+pwaRegistrarSW().then(function(r){if(r&&r.showNotification)return r.showNotification(titulo,{body:corpo,icon:"icon-192.png",badge:"icon-192.png",tag:n.key,data:{url:location.href}});mostrar()}).catch(mostrar)}
+function moradorCheckNotifs(){if(!isMorador())return;var o=moradorNotifInit(),novas=moradorNotifs().filter(function(n){return o.avisadas.indexOf(n.key)<0});
+if(!novas.length)return;novas.forEach(function(n){o.avisadas.push(n.key);moradorNotificar(n)});moradorNotifSalvar(o);
+toast("🔔 "+novas.length+" notificação(ões) nova(s) para a sua unidade","ok");if(!busy())render()}
+function moradorCheckEncomendas(){moradorCheckNotifs()}
+function moradorNotifDetalhe(key){var n=moradorNotifs().filter(function(x){return x.key==key})[0];if(!n)return;moradorNotifMarcar(key);
+var rw2=function(k,v){return v?'<div class="rw2"><span>'+k+'</span><b>'+v+'</b></div>':""},corpo="";
+if(n.mod=="encomendas"){var e=moradorEncomendas().filter(function(x){return x.id==n.id})[0]||{};
+corpo=rw2("Destinatário",esc(moradorDestTxt(e).replace(/^para /,"")))+rw2("Unidade",esc(un(e.un)))+rw2("Descrição",esc(e.tp||e.d||"—"))+rw2("Origem",esc(e.tr||""))+rw2("Transporte",esc(e.tt||""))+rw2("Referência",esc(e.rf||""))+rw2("Observação",esc(e.ob||""))+rw2("Chegou",fmt(e.t))+rw2("Situação",e.ret?"Retirada em "+fmt(e.ret)+(e.por?" por "+esc(e.por):""):"⏳ Aguardando retirada na portaria")}
+else if(n.mod=="reservas"){var x=moradorReservas().filter(function(y){return y.id==n.id})[0]||(db.res||[]).filter(function(y){return y.id==n.id})[0]||{};
+corpo=rw2("Área comum",esc(x.area||"—"))+rw2("Data",x.data?dBR(x.data):"")+rw2("Horário",esc((x.ini||"")+"–"+(x.fim||"")))+rw2("Unidade",esc(un(x.un)))+rw2("Observação",esc(x.obs||""))+rw2("Situação",x.canc?"Cancelada":"✅ Confirmada")}
+else if(n.mod=="recados"){var r=moradorRecados().filter(function(y){return y.id==n.id})[0]||{};
+corpo=rw2("Recado",esc(r.txt||"—"))+rw2("Para",r.dest=="todos"?"Todos os moradores":"Sua unidade")+rw2("Publicado",fmt(r.t))+rw2("Válido até",r.val?dBR(r.val):"")}
+else{var v=moradorPrea().filter(function(y){return y.id==n.id})[0]||{};
+corpo=rw2("Visita",esc(v.nome||"—"))+rw2("Tipo",esc(v.tipo||"Visitante"))+rw2("Documento",esc(v.doc||""))+rw2("Data",v.data?dBR(v.data):"")+rw2("Horário previsto",esc(v.hora||""))+rw2("Observação",esc(v.obs||""))+rw2("Situação",v.usada?"✅ Entrada registrada em "+fmt(v.usada):v.cancelada?"Cancelada":"⏳ Aguardando chegada")}
+mbox({t:"in",title:n.ic+" "+n.tit,html:'<div class="bxinfo">'+corpo+'</div>',ok:"Ir para "+({encomendas:"Encomendas",reservas:"Reservas",recados:"Recados",visitas:"Liberação de visitas"})[n.mod],onOk:function(){MV=n.mod;render();window.scrollTo(0,0)}});
+render()}
 function moradorNotifEstado(){if(!("Notification" in window))return "sem suporte neste navegador";
 return Notification.permission=="granted"?"ativadas ✅":Notification.permission=="denied"?"bloqueadas no navegador ⚠️":"ainda não ativadas"}
 function moradorAtivarNotif(){if(!("Notification" in window))return toast("Este navegador não suporta notificação — instale o aplicativo e tente de novo","wa");
@@ -1011,20 +1052,24 @@ var h='<div class="mora-hero"><div class="mora-top"><div><h2>Olá, '+esc(nome)+'
 +'<div class="mora-tools"><button type="button" class="b s" onclick="cloudRefresh(1)" title="Buscar atualizações">🔄 Atualizar</button><button type="button" class="b s" onclick="lgSair()">Sair</button></div></div>'
 +(pendentes?'<div class="mora-actions">'+pendentes+'</div>':"")+'</div>';
 if(!u)h+='<div class="mora-alert">⚠️ Seu acesso ainda não está vinculado a uma unidade. Peça ao administrador para conferir em Usuários → seu cadastro → Morador/Unidade.</div>';
-if(novas.length)h+='<div class="mora-alert">📦 Você tem '+novas.length+' encomenda(s) nova(s) na portaria. <button type="button" class="b s" style="margin-left:8px" onclick="moradorMarcarVistas()">Entendi</button></div>';
 var encPend='<div class="c mora-enc"><h3>📦 Encomendas aguardando retirada ('+pend.length+')</h3>'
-+(pend.length?pend.map(function(e){return '<div class="mora-item"><b>'+esc(esum(e)||"Encomenda")+'</b><small>Chegou '+fmt(e.t)+(enDestNome(e)?" · para "+esc(enDestNome(e)):"")+' · retire na portaria</small></div>'}).join(""):'<p class="lg">Nenhuma encomenda pendente para a sua unidade. 🎉</p>')+'</div>';
++(pend.length?pend.map(function(e){return '<div class="mora-item tap" role="button" tabindex="0" onclick="moradorNotifDetalhe(\'enc:'+e.id+'\')"><b>'+esc(esum(e)||"Encomenda")+'</b><small><span class="mora-dest">📦 '+esc(moradorDestTxt(e))+'</span> · Chegou '+fmt(e.t)+' · retire na portaria ›</small></div>'}).join(""):'<p class="lg">Nenhuma encomenda pendente para a sua unidade. 🎉</p>')+'</div>';
 var encEnt='<div class="c"><h3>✅ Encomendas entregues</h3>'
-+(ent.length?ent.map(function(e){return '<div class="mora-item"><b>'+esc(esum(e)||"Encomenda")+'</b><small>Chegou '+fmt(e.t)+' · retirada '+fmt(e.ret)+(e.por?" por "+esc(e.por):"")+'</small></div>'}).join(""):'<p class="lg">Nenhuma entrega registrada ainda.</p>')+'</div>';
++(ent.length?ent.map(function(e){return '<div class="mora-item"><b>'+esc(esum(e)||"Encomenda")+'</b><small><span class="mora-dest">'+esc(moradorDestTxt(e))+'</span> · Chegou '+fmt(e.t)+' · retirada '+fmt(e.ret)+(e.por?" por "+esc(e.por):"")+'</small></div>'}).join(""):'<p class="lg">Nenhuma entrega registrada ainda.</p>')+'</div>';
 var recCard='<div class="c"><h3>📌 Recados</h3>'
-+(recs.length?recs.map(function(x){return '<div class="mora-item"><b>'+(x.fix?"📌 ":"")+esc(x.tit)+'</b><small>'+esc(x.txt)+'<br>'+fmt(x.t)+(x.val?" · válido até "+dBR(x.val):"")+'</small></div>'}).join(""):'<p class="lg">Nenhum recado ativo.</p>')+'</div>';
++(recs.length?recs.map(function(x){return '<div class="mora-item tap" role="button" tabindex="0" onclick="moradorNotifDetalhe(\'rec:'+x.id+'\')"><b>'+(x.fix?"📌 ":"")+esc(x.tit)+'</b><small>'+esc(x.txt)+'<br>'+fmt(x.t)+(x.val?" · válido até "+dBR(x.val):"")+'</small></div>'}).join(""):'<p class="lg">Nenhum recado ativo.</p>')+'</div>';
 var resCard='<div class="c"><h3>📅 Reservas da sua unidade</h3>'
-+(ress.length?ress.map(function(x){return '<div class="mora-item"><b>'+esc(x.area)+'</b><small>'+dBR(x.data)+' · '+esc(x.ini)+'–'+esc(x.fim)+(x.obs?" · "+esc(x.obs):"")+'</small></div>'}).join(""):'<p class="lg">Nenhuma reserva próxima da sua unidade.</p>')+'</div>';
++(ress.length?ress.map(function(x){return '<div class="mora-item tap" role="button" tabindex="0" onclick="moradorNotifDetalhe(\'res:'+x.id+'\')"><b>'+esc(x.area)+'</b><small>'+dBR(x.data)+' · '+esc(x.ini)+'–'+esc(x.fim)+(x.obs?" · "+esc(x.obs):"")+'</small></div>'}).join(""):'<p class="lg">Nenhuma reserva próxima da sua unidade.</p>')+'</div>';
 if(MV=="encomendas")h+='<div class="mora-grid"><div class="mora-col">'+encPend+'</div><div class="mora-col">'+encEnt+'</div></div>';
 else if(MV=="visitas")h+='<div class="mora-col">'+moradorVisitasHtml()+'</div>';
 else if(MV=="reservas")h+='<div class="mora-col">'+resCard+'</div>';
 else if(MV=="recados")h+='<div class="mora-col">'+recCard+'</div>';
-else h+='<div class="mora-grid"><div class="mora-col">'+encPend+encEnt+'</div><div class="mora-col">'+recCard+resCard+'</div></div>';
+else{var nv=moradorNotifNaoVistas();
+h+='<div class="c"><h3>🔔 Notificações'+(nv.length?" ("+nv.length+" nova"+(nv.length>1?"s":"")+")":"")+'</h3>'
++(nv.length?nv.map(function(n){return '<button type="button" class="mora-notif" onclick="moradorNotifDetalhe(\''+n.key+'\')"><span class="nic">'+n.ic+'</span><span><b>'+esc(n.tit)+'<span class="novo">NOVO</span></b><small>'+esc(n.sub)+'</small><small>'+fmt(n.t)+'</small></span><span class="seta">›</span></button>'}).join("")
++'<button type="button" class="b s o" onclick="moradorMarcarVistas()">Marcar todas como vistas</button>'
+:'<div class="mora-clean"><div class="big">✅</div><b>Tudo em dia!</b><p class="lg">Nenhuma notificação nova. Encomendas, reservas, recados e visitas da sua unidade aparecem aqui quando chegarem — o histórico fica nos módulos do menu ☰.</p></div>')
++'</div>'}
 h+=verCard();return h}
 function moradorCloudStart(){cloudStop();var gen=CL.gen=(CL.gen||0)+1;CL.errd=0;CL.err="";var F=CL.F,u=moradorUnId();
 CL.cols.forEach(function(c){CL.SYN[c]={};CL.meta[c]={fc:false,pw:false}});CL.cfgS="";
@@ -1033,12 +1078,12 @@ if(!u){cst("pend");render();return}
 var ok=function(){if(gen!==CL.gen)return;CL.last=Date.now();CL.err="";cst("ok");if(!busy())render();else CL.pend=1};
 var falhou=function(e){if(gen!==CL.gen)return;try{console.warn("Morador: leitura da unidade aguardando",e&&e.code||e)}catch(x){}cst("pend");clearTimeout(CL.retry);CL.retry=setTimeout(function(){if(gen===CL.gen)cloudRefresh(0)},30000)};
 var ouvir=function(consulta,aplicar){CL.unsub.push(F.onSnapshot(consulta,{includeMetadataChanges:true},function(s){if(gen!==CL.gen)return;aplicar(s);ok()},falhou))};
-ouvir(F.query(F.collection(CL.fs,SP+"en"),F.where("un","==",u)),function(s){db.en=s.docs.map(function(d){var o=d.data();o.id=d.id;return o}).sort(function(a,b){return b.t-a.t});moradorCheckEncomendas()});
-var recMap={};var aplicarRec=function(s){s.docs.forEach(function(d){var o=d.data();o.id=d.id;recMap[o.id]=o});db.rec=Object.keys(recMap).map(function(k){return recMap[k]})};
+ouvir(F.query(F.collection(CL.fs,SP+"en"),F.where("un","==",u)),function(s){db.en=s.docs.map(function(d){var o=d.data();o.id=d.id;return o}).sort(function(a,b){return b.t-a.t});moradorCheckNotifs()});
+var recMap={};var aplicarRec=function(s){s.docs.forEach(function(d){var o=d.data();o.id=d.id;recMap[o.id]=o});db.rec=Object.keys(recMap).map(function(k){return recMap[k]});moradorCheckNotifs()};
 ouvir(F.query(F.collection(CL.fs,SP+"rec"),F.where("dest","==","todos")),aplicarRec);
 ouvir(F.query(F.collection(CL.fs,SP+"rec"),F.where("dest","==",u)),aplicarRec);
-ouvir(F.query(F.collection(CL.fs,SP+"res"),F.where("un","==",u)),function(s){db.res=s.docs.map(function(d){var o=d.data();o.id=d.id;return o})});
-ouvir(F.query(F.collection(CL.fs,SP+"prea"),F.where("un","==",u)),function(s){db.prea=s.docs.map(function(d){var o=d.data();o.id=d.id;return o})});
+ouvir(F.query(F.collection(CL.fs,SP+"res"),F.where("un","==",u)),function(s){db.res=s.docs.map(function(d){var o=d.data();o.id=d.id;return o});moradorCheckNotifs()});
+ouvir(F.query(F.collection(CL.fs,SP+"prea"),F.where("un","==",u)),function(s){db.prea=s.docs.map(function(d){var o=d.data();o.id=d.id;return o});moradorCheckNotifs()});
 ouvir(F.query(F.collection(CL.fs,SP+"mo"),F.where("un","==",u)),function(s){db.mo=s.docs.map(function(d){var o=d.data();o.id=d.id;return o})});
 ouvir(F.doc(CL.fs,SP+"un/"+u),function(s){if(s.exists()){var o=s.data();o.id=s.id;db.un=[o]}});
 ouvir(F.doc(CL.fs,SP+"cfg/main"),function(s){if(s.exists()){var sd=Object.assign({},db.cfg,s.data());secStripCfg(sd);db.cfg=sd;if(db.cfg.pushVapid&&("Notification" in window)&&Notification.permission=="granted")moradorPushAssinar()}});
