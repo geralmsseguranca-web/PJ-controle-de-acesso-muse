@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- PJ Controle de Acesso — versão 1.42.0 (2026-12-26). Arquivo para o GitHub: index.html. REGRA DE VERSÃO (Paulo, 2026-12-20): toda atualização entregue incrementa PJ_VERSAO — correção +0.0.1, função nova +0.1.0 — e o resumo da entrega informa a versão nova. -->
+<!-- PJ Controle de Acesso — versão 1.42.1 (2026-12-26). Arquivo para o GitHub: index.html. REGRA DE VERSÃO (Paulo, 2026-12-20): toda atualização entregue incrementa PJ_VERSAO — correção +0.0.1, função nova +0.1.0 — e o resumo da entrega informa a versão nova. -->
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" id="mtc" content="#0b2a5b">
@@ -486,7 +486,7 @@ body.morador-celular #mn{margin:0 auto}
 </div></div>
 <script>
 /* Versão do sistema: incrementar a cada entrega (correção +0.0.1, função nova +0.1.0) e informar a versão nova no resumo. */
-var PJ_VERSAO="1.42.0";
+var PJ_VERSAO="1.42.1";
 /* ===== Tema dia/noite: claro (dia) / escuro (noite) / automático (segue o celular).
    Preferência em chave própria (pj_tema_v1): não apaga nem altera dados, login ou turno do porteiro. ===== */
 function temaPref(){try{var p=localStorage.getItem("pj_tema_v1");return(p=="light"||p=="dark")?p:"auto"}catch(e){return"auto"}}
@@ -1070,10 +1070,11 @@ return '<option value="">Selecione a unidade…</option>'+us.map(function(u){ret
 function usrMoradorOpts(sel){var ms=segMos().slice().sort(function(a,b){return String(a.nome).localeCompare(String(b.nome),"pt-BR")});
 return '<option value="">Selecione o morador…</option>'+ms.map(function(m){return '<option value="'+esc(m.id)+'" data-un="'+esc(m.un)+'"'+(m.id==sel?" selected":"")+'>'+esc(m.nome)+' · '+esc(un(m.un))+'</option>'}).join("")}
 function usrPerfisForm(principal,prefixo){var out=[principal];["admin","porteiro","morador"].forEach(function(pf){var c=$(prefixo+pf);if(c&&c.checked&&out.indexOf(pf)<0)out.push(pf)});return out}
-function usrPerfisChk(prefixo,atuais){return '<div><label>Habilitar também (mesmo login)</label><div class="pfchk">'+[["admin","🛡️ Administrador"],["porteiro","🚪 Porteiro"],["morador","🏠 Morador"]].map(function(x){return '<label><input type="checkbox" id="'+prefixo+x[0]+'"'+(atuais&&atuais.indexOf(x[0])>-1?" checked":"")+' onchange="'+(prefixo=="usx"?"usrNovoPerfil()":"usrEditarPerfil()")+'"> '+x[1]+"</label>"}).join("")+'</div><small class="lg">Ex.: porteiro que também é morador entra com o mesmo login e troca de perfil no menu ☰, sem criar outro usuário.</small></div>'}
-function usrNovoPerfil(){var on=usrPerfisForm($("usp").value,"usx").indexOf("morador")>-1;$("usmor").style.display=on?"block":"none";$("usunw").style.display=on?"block":"none"}
+function usrPerfisSync(prefixo,principal){["admin","porteiro","morador"].forEach(function(pf){var c=$(prefixo+pf);if(!c)return;c.disabled=pf==principal;if(pf==principal)c.checked=true})}
+function usrPerfisChk(prefixo,atuais,principal){return '<div><label>Habilitar também (mesmo login)</label><div class="pfchk">'+[["admin","🛡️ Administrador"],["porteiro","🚪 Porteiro"],["morador","🏠 Morador"]].map(function(x){var pr=x[0]==principal;return '<label><input type="checkbox" id="'+prefixo+x[0]+'"'+(pr||(atuais&&atuais.indexOf(x[0])>-1)?" checked":"")+(pr?' disabled title="Perfil principal"':"")+' onchange="'+(prefixo=="usx"?"usrNovoPerfil()":"usrEditarPerfil()")+'"> '+x[1]+(pr?" (principal)":"")+"</label>"}).join("")+'</div><small class="lg">Ex.: porteiro que também é morador entra com o mesmo login e troca de perfil no menu ☰, sem criar outro usuário.</small></div>'}
+function usrNovoPerfil(){usrPerfisSync("usx",$("usp").value);var on=usrPerfisForm($("usp").value,"usx").indexOf("morador")>-1;$("usmor").style.display=on?"block":"none";$("usunw").style.display=on?"block":"none"}
 function usrNovoMorador(){var sel=$("usmo"),o=sel.options[sel.selectedIndex];if(!o||!o.value)return;$("usun").value=o.getAttribute("data-un")||"";var m=db.mo.filter(function(y){return y.id==sel.value})[0];if(m&&!$("usn").value.trim())$("usn").value=m.nome}
-function usrEditarPerfil(){var on=usrPerfisForm($("unp").value,"unx").indexOf("morador")>-1;$("unmor").style.display=on?"block":"none";$("ununw").style.display=on?"block":"none"}
+function usrEditarPerfil(){usrPerfisSync("unx",$("unp").value);var on=usrPerfisForm($("unp").value,"unx").indexOf("morador")>-1;$("unmor").style.display=on?"block":"none";$("ununw").style.display=on?"block":"none"}
 function usrEditarMorador(){var sel=$("unmo"),o=sel.options[sel.selectedIndex];if(o&&o.value)$("unun").value=o.getAttribute("data-un")||""}
 function moradorUnId(){return AU.prof?AU.prof.un||"":""}
 function moradorEncomendas(){var u=moradorUnId();return (db.en||[]).filter(function(e){return e.un==u}).sort(function(a,b){return b.t-a.t})}
@@ -1336,8 +1337,8 @@ function sai(id,placaSai,modo){var x=db.vi.filter(function(y){return y.id==id})[
 /* ===== Balão de cadastro ===== */
 var FG=null;
 function fgi(){if($("fgb"))return;document.body.insertAdjacentHTML("beforeend",'<div id="fgv" onclick="fgbk()"></div><div id="fgb" role="dialog" aria-modal="true" aria-hidden="true"></div>')}
-function fgo(t,h,ok,fn){fgi();if($("dg")&&$("dg").classList.contains("on"))dgx();var b=$("fgb");FG=fn;b.innerHTML='<div class="ph"><b>'+esc(t)+'</b><button id="fgx" type="button" aria-label="Fechar" onclick="fgc()">✕</button></div><div class="pby">'+h+'<div id="fge" class="fge" role="alert"></div><div class="pbt"><button type="button" class="b" onclick="fgs()">'+esc(ok)+'</button></div></div>';b.setAttribute("aria-hidden","false");void b.offsetWidth;b.classList.add("on");$("fgv").classList.add("on");var f=b.querySelector("input,select,textarea");if(f)setTimeout(function(){f.focus()},380)}
-function fgs(){capAll($("fgb"));if(FG)FG()}
+function fgo(t,h,ok,fn){fgi();if($("dg")&&$("dg").classList.contains("on"))dgx();var b=$("fgb");FG=fn;b.innerHTML='<div class="ph"><b>'+esc(t)+'</b><button id="fgx" type="button" aria-label="Fechar" onclick="fgc()">✕</button></div><div class="pby">'+h+'<div id="fge" class="fge" role="alert"></div><div class="pbt"><button type="button" class="b" id="fgok" onclick="fgs()">'+esc(ok)+'</button></div></div>';b.setAttribute("aria-hidden","false");void b.offsetWidth;b.classList.add("on");$("fgv").classList.add("on");var f=b.querySelector("input,select,textarea");if(f)setTimeout(function(){f.focus()},380)}
+function fgs(){var fe=$("fge");if(fe)fe.className="fge";try{capAll($("fgb"));if(!FG)return toast("Não foi possível salvar — feche e abra de novo","er");FG()}catch(e){var b=$("fgok");if(b){b.disabled=false;b.textContent=b.getAttribute("data-rotulo")||b.textContent}toast("Não foi possível salvar: "+((e&&e.message)||"erro inesperado")+" — confira os campos e tente de novo","er")}}
 function fgc(){window._afterUn=null;var _ek=window._encAfterMo;if(_ek){window._encAfterMo=null;setTimeout(function(){fen(_ek)},60)}var b=$("fgb");if(!b)return;b.classList.remove("on");$("fgv").classList.remove("on");b.setAttribute("aria-hidden","true");FG=null}
 function fgOn(){var b=$("fgb");return !!b&&b.classList.contains("on")}
 function fgbk(){var b=$("fgb"),e=b.querySelectorAll("input,textarea"),f=0;for(var i=0;i<e.length;i++)if(e[i].value.trim())f=1;if(!f)fgc()}
@@ -2672,7 +2673,7 @@ fgo("Novo usuário",'<div class="g g2"><div><label>Nome do usuário (nome real)*
 +'<div><label>Usuário (login)*</label><input id="usl" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Ex.: carlos"></div>'
 +'<div><label>Senha inicial* (mín. 6)</label><input id="uss" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Senha que ele vai usar"></div>'
 +'<div><label>Perfil principal*</label><select id="usp" onchange="usrNovoPerfil()"><option value="porteiro">🚪 Porteiro</option><option value="morador">🏠 Morador (aplicativo PWA)</option><option value="admin">🛡️ Administrador</option></select></div>'
-+usrPerfisChk("usx",[])
++usrPerfisChk("usx",[],"porteiro")
 +'<div id="usmor" style="display:none"><label>Morador cadastrado*</label><select id="usmo" onchange="usrNovoMorador()">'+usrMoradorOpts("")+'</select><small class="lg">O acesso fica vinculado à unidade deste morador.</small></div>'
 +'<div id="usunw" style="display:none"><label>Unidade*</label><select id="usun">'+usrUnidadeOpts("")+'</select></div>'
 +'<div><label>E-mail (opcional)</label><input id="use" type="email" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Só se a pessoa tiver"></div></div>'
@@ -2739,7 +2740,7 @@ fgo(eu?"Editar meu cadastro de administrador":"Editar usuário",'<p class="lg" s
 +'<div class="g g2"><div><label>Nome de exibição (nome real)*</label><input id="une" autocomplete="off" placeholder="Ex.: Carlos Silva" value="'+esc(real)+'"></div><div>'+usrTurnoFld("unt",tu)+'</div>'
 +'<div><label>Perfil principal*</label><select id="unp" onchange="usrEditarPerfil()"'+(eu?" disabled":"")+'><option value="porteiro"'+(u.perfil=="porteiro"?" selected":"")+'>🚪 Porteiro</option><option value="morador"'+(u.perfil=="morador"?" selected":"")+'>🏠 Morador (aplicativo PWA)</option><option value="admin"'+(u.perfil=="admin"?" selected":"")+'>🛡️ Administrador</option></select>'+(eu?'<p class="lg">Você não pode mudar o seu próprio perfil.</p>':"")+'</div>'
 +'<div><label>Situação*</label><select id="uns"'+(eu?" disabled":"")+'><option value="1"'+(u.ativo!==false?" selected":"")+'>Ativo</option><option value="0"'+(u.ativo===false?" selected":"")+'>Inativo (sem acesso)</option></select>'+(eu?'<p class="lg">Você não pode desativar a si mesmo.</p>':"")+'</div>'
-+usrPerfisChk("unx",usrPerfis(u).filter(function(p){return p!=u.perfil}))
++usrPerfisChk("unx",usrPerfis(u),u.perfil)
 +'<div id="unmor" style="display:'+(usrTemPerfil("morador",u)?"block":"none")+'"><label>Morador cadastrado*</label><select id="unmo" onchange="usrEditarMorador()">'+usrMoradorOpts(u.mo||"")+'</select></div>'
 +'<div id="ununw" style="display:'+(usrTemPerfil("morador",u)?"block":"none")+'"><label>Unidade*</label><select id="unun">'+usrUnidadeOpts(u.un||"")+'</select></div>'
 +'<div><label>Usuário (login)</label><input value="'+esc(lg||"— entra pelo e-mail")+'" disabled></div>'
@@ -2751,21 +2752,27 @@ function usrSenhaReset(uid2){var u=usrAcha(uid2);if(!u)return;var lg=lgLoginDoUs
 if(!em)return toast("Sem e-mail real cadastrado: saia e use “esqueci minha senha” na tela de entrar","wa");
 if(!AU.A||!AU.A.sendPasswordResetEmail||!AU.auth)return toast("Conectando… aguarde e tente de novo","wa");
 AU.A.sendPasswordResetEmail(AU.auth,em).then(function(){toast("Link de redefinição enviado para o seu e-mail","ok")}).catch(function(e){toast(lgMsgErro(e),"er")})}
-function usrEditarSalvar(uid2){if(!soAdmin())return false;var u=usrAcha(uid2);if(!u)return false;
+function usrEditarSalvar(uid2){if(!soAdmin())return false;var u=usrAcha(uid2);if(!u){toast("Usuário não encontrado — feche, atualize a lista e tente de novo","er");return false}
+if(!$("une")||!$("unp")||!$("uns")){toast("Formulário incompleto — feche e abra a edição de novo","er");return false}
 var no=$("une").value.trim(),tu=usrTurnoVal("unt"),eu=AU.user&&uid2==AU.user.uid;
-var pf=eu?u.perfil:$("unp").value,pfs=usrPerfisForm(pf,"unx");if(eu&&pfs.indexOf("admin")<0)pfs.unshift("admin"),ativo=eu?u.ativo!==false:$("uns").value=="1",unId=pfs.indexOf("morador")>-1?$("unun").value:"",moId=pfs.indexOf("morador")>-1?$("unmo").value:"";
+var pf=eu?u.perfil:$("unp").value,pfs=usrPerfisForm(pf,"unx");
+if(eu&&pfs.indexOf("admin")<0)pfs.unshift("admin");
+var ativo=eu?u.ativo!==false:$("uns").value=="1";
+var unId=pfs.indexOf("morador")>-1?($("unun")?$("unun").value:""):"";
+var moId=pfs.indexOf("morador")>-1?($("unmo")?$("unmo").value:""):"";
 if(pfs.indexOf("morador")>-1){var _mm2=db.mo.filter(function(y){return y.id==moId})[0];if(!_mm2||!unId||_mm2.un!=unId){toast("Selecione o morador cadastrado para vincular o acesso à unidade dele","wa");return false}if(pfs.length==1)tu=""}
 if(!no){toast("Informe o nome de exibição (nome real)","wa");return false}
 if(nomeGenerico(no)){toast("“"+no+"” é o turno, não o nome: informe o nome real da pessoa e mantenha o turno no campo ao lado","wa");return false}
 if(eu&&(pf!=u.perfil||ativo!==(u.ativo!==false))){toast("Você não pode se rebaixar nem se desativar","wa");return false}
 if(usrTemPerfil("admin",u)&&u.ativo!==false&&(pfs.indexOf("admin")<0||!ativo)&&usrAdminsAtivos(uid2)==0){toast("Não dá para rebaixar/desativar: é o único administrador ativo do sistema. Promova outro usuário a administrador antes.","wa");return false}
-var F=CL.F;
+if(!CL.F||!CL.fs){toast("Sem conexão com a nuvem — aguarde sincronizar e toque em Salvar de novo","er");return false}
+var F=CL.F,btn=$("fgok");if(btn){if(!btn.getAttribute("data-rotulo"))btn.setAttribute("data-rotulo",btn.textContent);btn.disabled=true;btn.textContent="Salvando…"}
 F.updateDoc(F.doc(CL.fs,SP+"usuarios/"+uid2),{nome:no,turno:tu,perfil:pf,perfis:pfs,un:unId,mo:moId,ativo:ativo}).then(function(){
 u.nome=no;u.turno=tu;u.perfil=pf;u.perfis=pfs;u.un=unId;u.mo=moId;u.ativo=ativo;
-if(eu){AU.prof.nome=no;AU.prof.turno=tu;AU.prof.perfil=pf;AU.prof.ativo=ativo;try{var _c=JSON.parse(localStorage.getItem(KEY+"_usr")||"null");if(_c){_c.nome=no;_c.turno=tu;_c.perfil=pf;_c.ativo=ativo;localStorage.setItem(KEY+"_usr",JSON.stringify(_c))}}catch(e){}
+if(eu){var _ativo=pfs.indexOf(AU.prof.perfil)>-1?AU.prof.perfil:pf;AU.prof.nome=no;AU.prof.turno=tu;AU.prof.perfil=_ativo;AU.prof.perfilPrincipal=pf;AU.prof.perfis=pfs.slice();AU.prof.un=unId;AU.prof.mo=moId;AU.prof.ativo=ativo;try{var _c=JSON.parse(localStorage.getItem(KEY+"_usr")||"null");if(_c){_c.nome=no;_c.turno=tu;_c.perfil=_ativo;_c.perfilPrincipal=pf;_c.perfis=pfs.slice();_c.un=unId;_c.mo=moId;_c.ativo=ativo;localStorage.setItem(KEY+"_usr",JSON.stringify(_c))}}catch(e){}
 if(AU.A&&AU.A.updateProfile&&AU.user)AU.A.updateProfile(AU.user,{displayName:no}).catch(function(){})}
 log("Usuário","Cadastro atualizado: "+porTxt(no,pf,tu)+(ativo?"":" (inativo)"));toast("Salvo — "+pfs.map(usrPerfilTxt).join(" + ")+(unId?" · unidade "+un(unId):""),"ok");fgc();usrLoad();render()})
-.catch(function(e){toast(lgMsgErro(e),"er")});
+.catch(function(e){var b=$("fgok");if(b){b.disabled=false;b.textContent=b.getAttribute("data-rotulo")||"Salvar alterações"}toast("Não salvou: "+lgMsgErro(e),"er")});
 return false}
 function usrToggle(uid2){if(!soAdmin())return;var u=usrAcha(uid2);if(!u)return;
 if(AU.user&&uid2==AU.user.uid)return toast("Você não pode desativar a si mesmo","wa");
