@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- PJ Controle de Acesso — versão 1.21.0 (2026-12-25). Arquivo para o GitHub: index.html. REGRA DE VERSÃO (Paulo, 2026-12-20): toda atualização entregue incrementa PJ_VERSAO — correção +0.0.1, função nova +0.1.0 — e o resumo da entrega informa a versão nova. -->
+<!-- PJ Controle de Acesso — versão 1.22.0 (2026-12-25). Arquivo para o GitHub: index.html. REGRA DE VERSÃO (Paulo, 2026-12-20): toda atualização entregue incrementa PJ_VERSAO — correção +0.0.1, função nova +0.1.0 — e o resumo da entrega informa a versão nova. -->
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" id="mtc" content="#0b2a5b">
@@ -329,14 +329,20 @@ body.porteiro button[onclick*="del("],body.porteiro button[onclick*="delBloq"],b
 :root[data-theme="dark"] table.cols tr:nth-child(even) td{background:color-mix(in srgb,var(--bg) 65%,transparent)}
 body,nav,.c,#drw,#lgn .lcard{transition:background-color .25s,color .25s,border-color .25s}
 @media(prefers-reduced-motion:reduce){body,nav,.c,#drw,#lgn .lcard{transition:none}}
-.faclive{display:flex;gap:14px;align-items:center;border-left:6px solid var(--pr)}
-.faclive .flfoto{flex:none;width:118px;height:118px;border-radius:16px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:var(--bg);border:2px solid var(--bd);font-size:40px;font-weight:800;color:var(--mu)}
+.faclive{display:grid;grid-template-columns:118px minmax(170px,1fr) minmax(280px,2.2fr);gap:14px;align-items:center;border-left:6px solid var(--pr)}
+.faclive .flfoto{width:118px;height:118px;border-radius:16px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:var(--bg);border:2px solid var(--bd);font-size:40px;font-weight:800;color:var(--mu)}
 .faclive .flfoto img{width:100%;height:100%;object-fit:cover}
 .faclive .flinfo{min-width:0}.faclive .flinfo b{font-size:21px;display:block;line-height:1.2}
 .faclive .flinfo .flmeta{margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .faclive .flhora{color:var(--mu);font-size:13px;margin-top:6px}
 .faclive.neg{border-left-color:#dc2626}
-@media(max-width:640px){.faclive{gap:10px}.faclive .flfoto{width:84px;height:84px}.faclive .flinfo b{font-size:17px}}
+.faclive .fldados{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;min-width:0}
+.faclive .fldado{background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:8px 10px;min-width:0}
+.faclive .fldado small{display:block;color:var(--mu);font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.faclive .fldado span{display:block;font-size:14px;font-weight:700;line-height:1.3;overflow-wrap:anywhere}
+.faclive .fldado.alerta{border-color:#f59e0b}
+@media(max-width:900px){.faclive{grid-template-columns:96px 1fr}.faclive .flfoto{width:96px;height:96px}.faclive .fldados{grid-column:1/-1}}
+@media(max-width:640px){.faclive{gap:10px;grid-template-columns:84px 1fr}.faclive .flfoto{width:84px;height:84px}.faclive .flinfo b{font-size:17px}.faclive .fldados{grid-template-columns:1fr 1fr}.faclive .fldado span{font-size:13px}}
 </style></head><body>
 <header id="hd"><button id="hm" type="button" aria-label="Abrir menu" aria-haspopup="true" aria-expanded="false" aria-controls="drw" onclick="drwt()">☰</button><svg class="lg" viewBox="0 0 48 48" role="img" aria-label="PJ Tecnologia e Sistemas"><defs><linearGradient id="lgg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1e5fc4"/><stop offset="1" stop-color="#0a2250"/></linearGradient></defs><polygon points="24,2.5 43.5,13.5 43.5,34.5 24,45.5 4.5,34.5 4.5,13.5" fill="url(#lgg)" stroke="#22d3ee" stroke-width="2.4" stroke-linejoin="round"/><polygon points="24,8 38.8,16.3 38.8,31.7 24,40 9.2,31.7 9.2,16.3" fill="none" stroke="#f59e0b" stroke-width="1.2" opacity=".9"/><text x="24" y="29" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-weight="800" font-size="17" fill="#fff">P<tspan fill="#22d3ee">J</tspan></text><rect x="15" y="32" width="18" height="2.6" rx="1.3" fill="#f59e0b"/></svg><div class="ht"><b>PJ Controle de Acesso</b><small>Tecnologia e Sistemas<span id="cdot" class="cd local" onclick="cloudRefresh(1)" title="Toque para atualizar agora"></span><span id="csync" onclick="cloudRefresh(1)" title="Toque para atualizar agora">⚪ local</span></small></div><button class="thb" type="button" aria-label="Alternar tema dia/noite" title="Tema dia/noite" onclick="temaToggle()">🌙</button><button id="bfb" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="bl" aria-label="Buscar por nome, documento, placa ou unidade" onclick="bft()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>Buscar</button></header>
 <nav id="nv" aria-label="Acesso rápido"></nav><div id="calert" role="alert"></div><div id="drw2" onclick="drwc()"></div><aside id="drw" aria-label="Menu" aria-hidden="true"><div class="drwh"><div style="flex:1"><b>Menu</b><small>PJ Controle de Acesso</small></div><button id="drwx" type="button" aria-label="Fechar menu" onclick="drwc()">✕</button></div><div id="drwb"></div></aside><main id="mn"></main><div id="t" role="status" aria-live="polite"></div><div id="dv2" onclick="dgb()"></div><div id="dg" role="dialog" aria-modal="true" aria-hidden="true"></div>
@@ -371,7 +377,7 @@ body,nav,.c,#drw,#lgn .lcard{transition:background-color .25s,color .25s,border-
 </div></div>
 <script>
 /* Versão do sistema: incrementar a cada entrega (correção +0.0.1, função nova +0.1.0) e informar a versão nova no resumo. */
-var PJ_VERSAO="1.21.0";
+var PJ_VERSAO="1.22.0";
 /* ===== Tema dia/noite: claro (dia) / escuro (noite) / automático (segue o celular).
    Preferência em chave própria (pj_tema_v1): não apaga nem altera dados, login ou turno do porteiro. ===== */
 function temaPref(){try{var p=localStorage.getItem("pj_tema_v1");return(p=="light"||p=="dark")?p:"auto"}catch(e){return"auto"}}
@@ -718,19 +724,50 @@ function opU(sel,comArea){var us=segUns().filter(function(u){return comArea||!is
 function opM(u,keep){if(!u)return '<option value="" disabled selected>Escolha o destino primeiro</option>';var r=db.mo.filter(function(m){return m.un==u&&(autz(m)||m.id==keep)});if(!r.length)return '<option value="" disabled selected>Nenhum '+L().m.toLowerCase()+' autorizante '+L().up+' '+L().u.toLowerCase()+'</option>';r.sort(function(a,b){return String(a.nome||"").localeCompare(String(b.nome||""),"pt-BR")});return '<option value="">Selecione…</option>'+r.map(function(m){return '<option value="'+esc(m.id)+'">'+esc(m.nome)+'</option>'}).join("")}
 function opMr(id,u){var s=$(id);if(!s)return;var v=s.value;s.innerHTML=opM(u,v);s.value=v}
 
-/* v1.21.0: quadradinho de foto ao vivo — última passagem pelo facial */
+/* v1.21.0/v1.22.0: quadradinho de foto ao vivo + dados do cadastro — última passagem pelo facial */
 function facialUltima(){var cand=[];
 (db.vi||[]).forEach(function(x){if(!segUnId(x.un))return;
- if(x.origem=="facial"&&x.ent)cand.push({t:x.ent,nome:x.nome,tipo:x.tipo,un:x.un,doc:x.doc,foto:x.foto,sentido:"entrando"});
- if(x.saiOrigem=="facial"&&x.sai)cand.push({t:x.sai,nome:x.nome,tipo:x.tipo,un:x.un,doc:x.doc,foto:x.foto,sentido:"saindo"})});
-(db.lg||[]).forEach(function(x){if((/^Acesso negado pelo facial/.test(x.d||"")||/^Acesso negado no facial/.test(x.d||""))&&(!x.seg||x.seg==segAtual())){var e=x.e||{};cand.push({t:x.t,nome:e.n||"Desconhecido",tipo:e.t||"",un:e.un||"",doc:"",foto:"",sentido:"negado"})}});
+ if(x.origem=="facial"&&x.ent)cand.push({t:x.ent,nome:x.nome,tipo:x.tipo,un:x.un,doc:x.doc,foto:x.foto,sentido:"entrando",x:x});
+ if(x.saiOrigem=="facial"&&x.sai)cand.push({t:x.sai,nome:x.nome,tipo:x.tipo,un:x.un,doc:x.doc,foto:x.foto,sentido:"saindo",x:x})});
+(db.lg||[]).forEach(function(x){if((/^Acesso negado pelo facial/.test(x.d||"")||/^Acesso negado no facial/.test(x.d||""))&&(!x.seg||x.seg==segAtual())){var e=x.e||{};cand.push({t:x.t,nome:e.n||"Desconhecido",tipo:e.t||"",un:e.un||"",doc:e.doc||"",foto:"",sentido:"negado",ref:e.ref||"",moId:e.mo||""})}});
 cand.sort(function(a,b){return b.t-a.t});return cand[0]||null}
+/* v1.22.0: lado direito do cartão — dados do cadastro de quem passou */
+function facialLiveDados(u){
+var x=u.x||{},ref=u.ref||x.pessoaRef||"",moId=u.moId||x.mo||(ref.indexOf("mo:")==0?ref.slice(3):"");
+var m=segMos().filter(function(y){return (moId&&y.id==moId)||dupSame(u.nome,u.doc,y.nome,y.cpf)})[0]||null;
+var cad=(db.rcr||[]).concat(db.prea||[]).filter(function(y){return segUnId(y.un)&&((ref=="cad:"+y.id)||dupSame(u.nome,u.doc,y.nome,y.doc))})[0]||null;
+var unId=u.un||(m&&m.un)||(cad&&cad.un)||x.un||"";
+var regs=(db.vi||[]).filter(function(y){return segUnId(y.un)&&((ref&&y.pessoaRef==ref)||(m&&y.mo==m.id&&dupSame(u.nome,u.doc,y.nome,y.doc||m.cpf))||dupSame(u.nome,u.doc,y.nome,y.doc))});
+var aberto=regs.filter(function(y){return !y.sai}).sort(function(a,b){return (b.ent||0)-(a.ent||0)})[0]||null;
+var ultEnt=regs.filter(function(y){return y.ent}).sort(function(a,b){return b.ent-a.ent})[0]||null;
+var ultSai=regs.filter(function(y){return y.sai}).sort(function(a,b){return b.sai-a.sai})[0]||null;
+var tel=(m&&m.tel)||(cad&&cad.tel)||x.tel||"";
+var doc=u.doc||(m&&m.cpf)||(cad&&cad.doc)||x.doc||"";
+var veis=m?moVei(m).map(veiTxt):[];
+if(!veis.length){var vr=regs.filter(function(y){return y.placa}).sort(function(a,b){return (b.ent||0)-(a.ent||0)})[0];if(vr)veis=[veiTxt(vr)]}
+var enc=unId?(db.en||[]).filter(function(e){return !e.ret&&e.un==unId}).length:null;
+var sit=aberto?("🟢 No local · permanência "+fd(Date.now()-aberto.ent)):(u.sentido=="negado"?"⛔ Não entrou (negado)":"⚪ Fora do local");
+var itens=[];
+var add=function(rot,val,alerta){if(val!==null&&val!==undefined&&val!=="")itens.push('<div class="fldado'+(alerta?" alerta":"")+'"><small>'+rot+'</small><span>'+val+'</span></div>')};
+add(L().u,unId?esc(un(unId)):"—");
+if(m&&m.par)add("Vínculo",esc(m.par));
+if(!m&&x.mo)add(L().m+" responsável",esc(mo(x.mo)));
+if(x.emp)add("Empresa",esc(x.emp));
+add("Telefone",tel?esc(tel):"não informado");
+add("Documento",doc?esc(mask(doc)):"não informado");
+add("Veículo",veis.length?"🚗 "+esc(veis.join(" · ")):"Pedestre / sem veículo");
+add("Situação",sit);
+add("Última entrada",ultEnt?fmt(ultEnt.ent):"—");
+add("Última saída",ultSai?fmt(ultSai.sai):(aberto?"ainda no local":"—"));
+if(enc!==null)add("Encomendas "+L().up+" "+L().u.toLowerCase(),enc?("📦 "+enc+" pendente"+(enc>1?"s":"")):"nenhuma pendente",enc>0);
+if(m)add("Autoriza visitas e entregas",autz(m)?"✅ Sim":"🚫 Não");
+return '<div class="fldados">'+itens.join("")+'</div>'}
 function facialLiveHtml(){var u=facialUltima();
-if(!u)return '<div class="c faclive" id="faclive"><div class="flfoto">🙂</div><div class="flinfo"><small class="lg">ÚLTIMA PASSAGEM NO FACIAL</small><b>Aguardando passagem…</b><div class="flhora">Quando alguém passar o rosto, a foto aparece aqui na hora.</div></div></div>';
+if(!u)return '<div class="c faclive" id="faclive"><div class="flfoto">🙂</div><div class="flinfo"><small class="lg">ÚLTIMA PASSAGEM NO FACIAL</small><b>Aguardando passagem…</b><div class="flhora">Quando alguém passar o rosto, a foto aparece aqui na hora.</div></div><div class="fldados"><div class="fldado"><small>Foto</small><span>🙂 de quem passar</span></div><div class="fldado"><small>Sentido</small><span>⬆ Entrando · ⬇ Saindo</span></div><div class="fldado"><small>Cadastro</small><span>'+L().u+', telefone e veículo</span></div></div></div>';
 var foto=(u.foto&&fotoOk(u.foto))?u.foto:fotoDe(u.nome,u.doc);
 var fotoHtml=fotoOk(foto)?'<img src="'+foto+'" alt="Foto de '+esc(u.nome)+'">':esc(iniNome(u.nome));
 var sent=u.sentido=="negado"?'<span class="tag" style="background:#dc2626;color:#fff">⛔ Acesso negado</span>':sentidoTag(u.sentido);
-return '<div class="c faclive'+(u.sentido=="negado"?" neg":"")+'" id="faclive"><div class="flfoto">'+fotoHtml+'</div><div class="flinfo"><small class="lg">ÚLTIMA PASSAGEM NO FACIAL</small><b>'+esc(u.nome)+'</b><div class="flmeta">'+(u.tipo?catTag(u.tipo):"")+sent+(u.un?'<span class="tag">'+esc(un(u.un))+'</span>':"")+'</div><div class="flhora">🕐 '+fmt(u.t)+'</div></div></div>'}
+return '<div class="c faclive'+(u.sentido=="negado"?" neg":"")+'" id="faclive"><div class="flfoto">'+fotoHtml+'</div><div class="flinfo"><small class="lg">ÚLTIMA PASSAGEM NO FACIAL</small><b>'+esc(u.nome)+'</b><div class="flmeta">'+(u.tipo?catTag(u.tipo):"")+sent+'</div><div class="flhora">🕐 '+fmt(u.t)+'</div></div>'+facialLiveDados(u)+'</div>'}
 function sentidoTag(sd){return sd=="entrando"?'<span class="tag sent-ent">⬆ Entrando</span>':sd=="saindo"?'<span class="tag sent-sai">⬇ Saindo</span>':""}
 function sentidoTxt(sd){return sd=="entrando"?"⬆ Entrando (estava fora)":sd=="saindo"?"⬇ Saindo (estava dentro)":""}
 function sentidoLog(x){if(x&&x.e&&x.e.sentido)return x.e.sentido;var d=String((x&&x.d)||"");
@@ -1807,7 +1844,7 @@ var aberto=db.vi.filter(function(x){if(x.sai||!segUnId(x.un))return false;
  if(pk&&x.origem=="facial"&&gm&&facialIdNorm(gm[1])==pk)return true;
  return dupSame(pes.nome,pes.doc,x.nome,x.doc)})[0];
 db.cfg.facialEvChaves.push(chave);if(db.cfg.facialEvChaves.length>600)db.cfg.facialEvChaves=db.cfg.facialEvChaves.slice(-600);
-var evInfo={n:pes.nome,t:pes.tipo,u:un(pes.un),un:pes.un,dispositivo:ap.nome,modo:ap.modo};
+var evInfo={n:pes.nome,t:pes.tipo,u:un(pes.un),un:pes.un,doc:pes.doc||"",ref:pes.ref||"",mo:pes.mo||"",dispositivo:ap.nome,modo:ap.modo};
 var negado=ev.tipo=="negado"||(ev.erro_codigo!=null&&String(ev.erro_codigo)!==""&&String(ev.erro_codigo)!=="0")||/negad|denied|fail/i.test(String(ev.status_bruto||""));
 if(negado){logFacial("Facial","Acesso negado pelo facial: "+pes.nome+" ("+pes.tipo+(pes.un?" · "+un(pes.un):"")+") em "+ap.nome+(ev.motivo?" — "+ev.motivo:(ev.erro_codigo?" — código de erro "+ev.erro_codigo:"")),evInfo,t,ap.nome);return 1}
 var direcao=ap.modo=="entrada"?"entrada":ap.modo=="saida"?"saida":(aberto?"saida":"entrada");evInfo.sentido=direcao=="entrada"?"entrando":"saindo";
