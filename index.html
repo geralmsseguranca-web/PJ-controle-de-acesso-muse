@@ -458,7 +458,7 @@ body.morador-celular #dg,body.morador-celular #bl{width:min(94vw,560px)}
 </div></div>
 <script>
 /* Versão do sistema: incrementar a cada entrega (correção +0.0.1, função nova +0.1.0) e informar a versão nova no resumo. */
-var PJ_VERSAO="1.39.1";
+var PJ_VERSAO="1.39.2";
 /* ===== Tema dia/noite: claro (dia) / escuro (noite) / automático (segue o celular).
    Preferência em chave própria (pj_tema_v1): não apaga nem altera dados, login ou turno do porteiro. ===== */
 function temaPref(){try{var p=localStorage.getItem("pj_tema_v1");return(p=="light"||p=="dark")?p:"auto"}catch(e){return"auto"}}
@@ -599,8 +599,8 @@ try{var s=localStorage.getItem(KEY);if(s){db=normDb(JSON.parse(s));try{localStor
 var $=function(i){return document.getElementById(i)},uid=function(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)};
 var esc=function(x){return String(x==null?"":x).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
 var fmt=function(t){return t?new Date(t).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"}):"—"};var fmt2=function(t){if(!t)return"—";var d=new Date(t);return d.toLocaleDateString("pt-BR")+"<br><b>"+d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})+"</b>"};
-var _svErr=0,_dbFalhou=false;function dbGravou(ok){_dbFalhou=!ok;if(!ok){try{localStorage.removeItem(KEY+"_syn")}catch(e){}}}
-function save(){secStripDb(db);try{localStorage.setItem(KEY,JSON.stringify(db));_svErr=0;dbGravou(true)}catch(e){dbGravou(false);if(!_svErr){_svErr=1;setTimeout(function(){toast("Erro ao salvar neste aparelho (memória cheia?). Faça um backup em Configurar.","er")},50)}}if(typeof cloudPush=="function")cloudPush()}
+var _svErr=0,_dbFalhou=false,_saindo=false;function dbGravou(ok){_dbFalhou=!ok;if(!ok){try{localStorage.removeItem(KEY+"_syn")}catch(e){}}}
+function save(){if(_saindo)return;secStripDb(db);try{localStorage.setItem(KEY,JSON.stringify(db));_svErr=0;dbGravou(true)}catch(e){dbGravou(false);if(!_svErr){_svErr=1;setTimeout(function(){toast("Erro ao salvar neste aparelho (memória cheia?). Faça um backup em Configurar.","er")},50)}}if(typeof cloudPush=="function")cloudPush()}
 var TT=0;function tk(m){m=String(m).toLowerCase();if(/já |remova|confirme|ao menos|digite/.test(m))return"wa";if(/inválid|preencha|informe|descreva|não foi|erro|escolha/.test(m))return"er";if(/registrad|salvo|copiado|restaurad|cadastr|atualizad|exclu|apagad/.test(m))return"ok";return"in"}
 function toast(m,k){k=k||tk(m);var fe=$("fge");if(fe&&typeof fgOn=="function"&&fgOn()&&k!="ok"){fe.className="fge on"+(k=="wa"?" wa":"");fe.textContent=m;try{fe.scrollIntoView({block:"nearest"})}catch(x){}}var t=$("t"),ic={ok:"✅",er:"⛔",wa:"⚠️",in:"💬"}[k];t.className="k-"+k;t.innerHTML="<i>"+ic+"</i><span>"+esc(m)+"</span>";void t.offsetWidth;t.classList.add("on");clearTimeout(TT);TT=setTimeout(function(){t.classList.remove("on")},2600+Math.min(String(m).length*30,2000))}
 var DG={};
@@ -1834,8 +1834,8 @@ try{var _sy=JSON.parse(localStorage.getItem(KEY+"_syn")||"{}");CL.P=_sy.P||{};CL
 function cj(o){if(o===null||typeof o!="object")return JSON.stringify(o);if(Array.isArray(o))return"["+o.map(cj).join(",")+"]";return"{"+Object.keys(o).sort().filter(function(k){return o[k]!==undefined}).map(function(k){return JSON.stringify(k)+":"+cj(o[k])}).join(",")+"}"}
 function chs(o){var s=cj(o),h=5381;for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return h.toString(36)+"."+s.length}
 function cclone(o){return JSON.parse(JSON.stringify(o))}
-function lsave(){secStripDb(db);try{localStorage.setItem(KEY,JSON.stringify(db));dbGravou(true)}catch(e){dbGravou(false)}}
-function cpers(){if(_dbFalhou)return;try{localStorage.setItem(KEY+"_syn",JSON.stringify({P:CL.P,cfg:CL.cfgP}))}catch(e){}}
+function lsave(){if(_saindo)return;secStripDb(db);try{localStorage.setItem(KEY,JSON.stringify(db));dbGravou(true)}catch(e){dbGravou(false)}}
+function cpers(){if(_dbFalhou||_saindo)return;try{localStorage.setItem(KEY+"_syn",JSON.stringify({P:CL.P,cfg:CL.cfgP}))}catch(e){}}
 function cmig(){var ch=0;CL.cols.forEach(function(c){(db[c]=db[c]||[]).forEach(function(x){if(!x.id){x.id="m"+uid();ch=1}})});if(ch)lsave()}
 function csyncHora(){return CL.last?new Date(CL.last).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}):""}
 function csyncTxt(){if(isMorador()){var M={ok:"Atualizado",pend:"Atualizando…",off:"Reconectando…",local:"Atualizando…"};return (M[CL.st]||M.pend)+(CL.last?" · "+csyncHora():"")}var T={ok:"Sincronizado",pend:"Sincronizando…",off:"Sem sincronizar",local:"Somente neste aparelho"};return (T[CL.st]||T.local)+(CL.last?" · "+csyncHora():"")+(CL.err&&CL.st=="off"?" · "+CL.err:"")}
@@ -1850,7 +1850,7 @@ function ccard(){return '<div class="c"><h3>Nuvem (Firebase)</h3><p class="lg" i
 function cloudStop(){if(isMorador()){CL.unsub.forEach(function(f){try{f()}catch(e){}});CL.unsub=[];CL.SYN={};CL.meta={};CL.cfgS=null;clearTimeout(CL.tm);return}CL.cols.forEach(function(c){if(CL.SYN[c])CL.P[c]=CL.SYN[c]});if(CL.cfgS!==null&&CL.cfgS!==undefined)CL.cfgP=CL.cfgS;cpers();CL.unsub.forEach(function(f){try{f()}catch(e){}});CL.unsub=[];CL.SYN={};CL.meta={};CL.cfgS=null;clearTimeout(CL.tm)}
 function cloudRefresh(manual){var agora=Date.now();if(!manual&&agora-CL.lastRef<8000){cloudRender();return}CL.lastRef=agora;if(!navigator.onLine){if(isMorador()){cst("pend");return}CL.err="Aparelho sem internet.";cst("off");return}if(!CL.fs){cloudInit();return}if(!CL.user){cst(CL.err?"off":"local");return}CL.err="";CL.errd=0;cst("pend");cloudStart();cloudPush();if(manual&&!isMorador())toast("🔄 Buscando atualizações da nuvem…","in")}
 function cloudStart(){if(isMorador())return moradorCloudStart();cloudStop();CL.errd=0;CL.err="";var F=CL.F;CL.cols.forEach(function(c){CL.SYN[c]=null;CL.unsub.push(F.onSnapshot(F.collection(CL.fs,SP+c),{includeMetadataChanges:true},function(s){cloudSnap(c,s)},cfail))});
-CL.unsub.push(F.onSnapshot(F.doc(CL.fs,SP+"cfg/main"),function(s){cloudCfg(s)},cfail));cst("pend")}
+CL.unsub.push(F.onSnapshot(F.doc(CL.fs,SP+"cfg/main"),{includeMetadataChanges:true},function(s){cloudCfg(s)},cfail));cst("pend")}
 function csort(c){var f={vi:function(a,b){return b.ent-a.ent},lg:function(a,b){return b.t-a.t},en:function(a,b){return b.t-a.t},oc:function(a,b){return b.t-a.t},bloq:function(a,b){return b.t-a.t},prea:function(a,b){return b.t-a.t},chh:function(a,b){return b.t-a.t},res:function(a,b){return (b.t||0)-(a.t||0)},rec:function(a,b){return (b.t||0)-(a.t||0)},rcr:function(a,b){return (b.t||0)-(a.t||0)},chv:function(a,b){return String(a.nome||"").localeCompare(String(b.nome||""),"pt-BR")},dsp:function(a,b){return String(a.nome||"").localeCompare(String(b.nome||""),"pt-BR")},vag:function(a,b){return String(a.num||"").localeCompare(String(b.num||""),"pt-BR",{numeric:true})},mo:function(a,b){return String(a.id).localeCompare(b.id)},un:function(a,b){return String(a.id).localeCompare(b.id)}}[c];if(f)db[c].sort(f)}
 function cloudSnap(c,s){var S=CL.SYN[c],P=CL.P[c]||{};if(S===undefined)return;CL.meta[c]={fc:s.metadata.fromCache,pw:s.metadata.hasPendingWrites};if(!s.metadata.fromCache){CL.last=Date.now();CL.err=""}
 if(S===null){S={};var loc={},srv={},out=[];db[c].forEach(function(x){loc[x.id]=x});
@@ -1868,7 +1868,7 @@ function cloudCfg(s){var D={modo:"condominio",nome:"",ret:180,perm:240};if(s.met
 /* Token do servidor nunca fica em cfg (v1.10.1): limpa o que vier da nuvem para o cofre local.
    Administrador mantém a base (cfgS) no hash da nuvem, então o próximo sync sobrescreve o cfg
    já sem token. Porteiro usa a base limpa, para não tentar subir configuração geral. */
-if(CL.cfgS===null){if(!s.exists())CL.cfgS="";else{var sd=Object.assign({},D,s.data()),sh=chs(sd),P=CL.cfgP;secStripCfg(sd);var sdLimpo=chs(sd);secStripCfg(db.cfg);var lh=chs(db.cfg);if(lh==sdLimpo){CL.cfgS=isAdmin()?sh:sdLimpo;CL.cfgP=CL.cfgS}else if(P!==undefined&&lh!=P&&sh==P)CL.cfgS=(!isAdmin()&&lh==sdLimpo)?lh:sh;else{db.cfg=sd;CL.cfgS=isAdmin()?sh:sdLimpo;CL.cfgP=CL.cfgS}}}
+if(CL.cfgS===null){if(!s.exists()){if(s.metadata&&s.metadata.fromCache)return;CL.cfgS=""}else{var sd=Object.assign({},D,s.data()),sh=chs(sd),P=CL.cfgP;secStripCfg(sd);var sdLimpo=chs(sd);secStripCfg(db.cfg);var lh=chs(db.cfg);if(lh==sdLimpo){CL.cfgS=isAdmin()?sh:sdLimpo;CL.cfgP=CL.cfgS}else if(P!==undefined&&lh!=P&&sh==P)CL.cfgS=(!isAdmin()&&lh==sdLimpo)?lh:sh;else{db.cfg=sd;CL.cfgS=isAdmin()?sh:sdLimpo;CL.cfgP=CL.cfgS}}}
 else if(s.exists()){var _sd=Object.assign({},D,s.data()),_sh=chs(_sd);secStripCfg(_sd);secStripCfg(db.cfg);if(chs(db.cfg)!=CL.cfgS&&(_sh==CL.cfgS||chs(_sd)==CL.cfgS)){/* eco: mantém edição local */}else{db.cfg=_sd;CL.cfgS=isAdmin()?_sh:chs(_sd);CL.cfgP=CL.cfgS}}
 lsave();cpers();cloudPush();cstat();cloudRender()}
 function cloudPush(){if(isMorador()||!CL||!CL.fs||!CL.user)return;clearTimeout(CL.tm);CL.tm=setTimeout(cloudFlush,400)}
@@ -2516,10 +2516,40 @@ AU.prof=null;AU.offline=false;try{localStorage.removeItem(KEY+"_usr")}catch(e){}
 }).catch(function(e){
 if(AU.prof&&AU.prof.uid==user.uid){AU.user=user;CL.user=user;AU.offline=true;aplicarPerfil();cloudStart();render();return}
 lgBotoesReset();lgErro(lgMsgErro(e))})}
-function lgSair(){ask("Sair do sistema neste aparelho? Para voltar, será preciso entrar com usuário e senha.",function(){
-drwc();AU.offline=false;
-var eraMorador=isMorador();var fim=function(){if(eraMorador){try{localStorage.removeItem(KEY+"_usr")}catch(e){}location.reload();return}AU.prof=null;AU.user=null;CL.user=null;cloudStop();try{localStorage.removeItem(KEY+"_usr")}catch(e){}v="painel";lgTela("entrar");aplicarPerfil();lgLimpar();render();lgChecarPrimeiro()};
-if(AU.auth)AU.A.signOut(AU.auth).then(fim).catch(fim);else fim();
+/* v1.39.2: sair apaga os dados deste aparelho. Antes confere se tudo subiu. */
+function saidaPendente(){if(!CL.fs||!CL.user||!navigator.onLine)return true;
+if(isMorador())return false;
+if(CL.flushing||CL.cfgS===null||CL.cfgS!==chs(db.cfg))return true;
+return CL.cols.some(function(c){var S=CL.SYN[c];if(!S)return true;var cur={};
+if((db[c]||[]).some(function(x){cur[x.id]=1;return S[x.id]!==chs(x)}))return true;
+return Object.keys(S).some(function(id){return !cur[id]})})}
+function saidaEsperar(){if(!CL.fs||!CL.user||!navigator.onLine)return Promise.resolve(false);
+cloudFlush();
+var fim=Date.now()+8000;
+return new Promise(function(res){(function ver(){
+if(Date.now()>fim)return res(false);
+if(CL.flushing)return setTimeout(ver,300);
+var t=setTimeout(function(){res(false)},Math.max(500,fim-Date.now()));
+CL.F.waitForPendingWrites(CL.fs).then(function(){clearTimeout(t);if(saidaPendente())setTimeout(ver,500);else res(true)},function(){clearTimeout(t);res(false)})})()})}
+function apagarDadosLocais(){try{Object.keys(localStorage).forEach(function(k){if(k==KEY||k==KEY+"_syn"||k==KEY+"_usr"||k=="pj_morador_push_v1"||k.indexOf("pj_morador_notif_v1_")==0)localStorage.removeItem(k)})}catch(e){}}
+function sairLimpando(){_saindo=true;clearTimeout(CL.tm);clearTimeout(CL.retry);
+CL.unsub.forEach(function(f){try{f()}catch(e){}});CL.unsub=[];
+try{localStorage.setItem("pj_saiu",String(Date.now()))}catch(e){} /* avisa as outras abas */
+var limpo=true;
+var sair=AU.auth?AU.A.signOut(AU.auth).catch(function(){}):Promise.resolve();
+sair.then(function(){return new Promise(function(r){setTimeout(r,800)})})
+.then(function(){if(!CL.fs){limpo=false;return}return CL.F.terminate(CL.fs).then(function(){return CL.F.clearIndexedDbPersistence(CL.fs)})})
+.catch(function(){limpo=false})
+.then(function(){apagarDadosLocais();
+if(limpo)return location.reload();
+toast("A cópia offline não pôde ser apagada. Feche as outras abas e limpe os dados do site no navegador.","wa");setTimeout(function(){location.reload()},6000)})}
+window.addEventListener("storage",function(e){if(e.key!="pj_saiu"||_saindo)return;_saindo=true;
+CL.unsub.forEach(function(f){try{f()}catch(x){}});CL.unsub=[];
+var r=function(){location.reload()};if(CL.fs)CL.F.terminate(CL.fs).then(r,r);else r()});
+function lgSair(){ask("Sair do sistema neste aparelho? Os dados salvos aqui serão apagados. Para voltar, será preciso internet, usuário e senha.",function(){
+drwc();toast("Conferindo se tudo foi enviado…","in");
+saidaEsperar().then(function(enviado){if(enviado)return sairLimpando();
+setTimeout(function(){ask("Pode haver alterações que ainda NÃO foram para a nuvem. Se sair agora, elas serão perdidas. O recomendado é cancelar, conectar à internet e tentar de novo.",sairLimpando,"Sair e perder","Atenção")},100)})
 },"Sair","Sair do sistema")}
 /* --- Tela de usuários (só administrador) --- */
 var USERS=null;

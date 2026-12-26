@@ -1,8 +1,8 @@
-/* PJ Controle de Acesso — service worker do PWA do morador (v1.39.0).
+/* PJ Controle de Acesso — service worker do PWA do morador (v1.39.2).
    Rede primeiro (o sistema é ao vivo); cache só como reserva offline da tela.
    Push: quando um servidor de push (VAPID) enviar, mostra a notificação mesmo
    com o aplicativo fechado. A chave privada nunca fica no cliente. */
-var CACHE = "pj-controle-v1.39.0";
+var CACHE = "pj-controle-v1.39.2";
 var ESSENCIAIS = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(ESSENCIAIS); }).then(function () { return self.skipWaiting(); }).catch(function () { return self.skipWaiting(); }));
@@ -18,11 +18,14 @@ self.addEventListener("fetch", function (e) {
   if (url.origin !== self.location.origin) return; /* Firebase e demais serviços: direto na rede */
   e.respondWith(
     fetch(e.request).then(function (r) {
+      if (!r.ok) { /* erro do servidor não vai para o cache */
+        return caches.match(e.request).then(function (c) { return c || r; });
+      }
       var copia = r.clone();
       caches.open(CACHE).then(function (c) { c.put(e.request, copia); }).catch(function () {});
       return r;
     }).catch(function () {
-      return caches.match(e.request).then(function (r) { return r || caches.match("./index.html"); });
+      return caches.match(e.request).then(function (r) { return r || (e.request.mode === "navigate" ? caches.match("./index.html") : Response.error()); });
     })
   );
 });
