@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- PJ Controle de Acesso — versão 1.43.0 (2026-12-26). Arquivo para o GitHub: index.html. REGRA DE VERSÃO (Paulo, 2026-12-20): toda atualização entregue incrementa PJ_VERSAO — correção +0.0.1, função nova +0.1.0 — e o resumo da entrega informa a versão nova. -->
+<!-- PJ Controle de Acesso — versão 1.44.0 (2026-12-26). Arquivo para o GitHub: index.html. REGRA DE VERSÃO (Paulo, 2026-12-20): toda atualização entregue incrementa PJ_VERSAO — correção +0.0.1, função nova +0.1.0 — e o resumo da entrega informa a versão nova. -->
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" id="mtc" content="#0b2a5b">
@@ -539,7 +539,7 @@ img[data-pjlogo]{object-fit:cover;border-radius:10px}
 </div></div>
 <script>
 /* Versão do sistema: incrementar a cada entrega (correção +0.0.1, função nova +0.1.0) e informar a versão nova no resumo. */
-var PJ_VERSAO="1.43.0";
+var PJ_VERSAO="1.44.0";
 /* ===== Tema dia/noite: claro (dia) / escuro (noite) / automático (segue o celular).
    Preferência em chave própria (pj_tema_v1): não apaga nem altera dados, login ou turno do porteiro. ===== */
 function temaPref(){try{var p=localStorage.getItem("pj_tema_v1");return(p=="light"||p=="dark")?p:"auto"}catch(e){return"auto"}}
@@ -747,8 +747,53 @@ function facialIdLivre(){var u=facialIdUsados(),n=1;while(u[String(n)])n++;retur
 function facialIdGarantir(col,x){if(x.facialId&&!facialIdDup(x.facialId,col,x.id))return x.facialId;var novo=facialIdLivre();x.facialId=novo;save();toast("🆔 ID no facial gerado para "+x.nome+": "+novo,"ok");return novo}
 function facialIdAutoCampo(fidId){var e=$(fidId);if(!e||e.value.trim())return;e.value=facialIdLivre();toast("🆔 ID no facial gerado: "+e.value+" (pode trocar, se quiser)","ok")}
 function edMo(id){var m=db.mo.filter(function(x){return x.id==id})[0];if(!m)return;bfc();
-mbox({t:"ed",title:"Editar "+L().m.toLowerCase(),html:(mdn(m)?"<p class='rh' style='margin:0 0 8px'>🟢 Situação: <b>No local</b> desde "+fmt(mdn(m).ent)+"</p>":"<p class='rh' style='margin:0 0 8px'>⚪ Situação: <b>Fora</b></p>")+assHtml(assUlt(m),m.assEd?"editado":"cadastrado")+fld("xn","Nome*",m.nome)+fld("xt","Telefone",m.tel,"tel")+fld("xc","CPF",bcm(m.cpf||""),"tel")+"<label>"+L().u+"*</label>"+selU("xu","parU('xu','"+m.id+"');mveiUn(this.value)")+parFld("xu")+autFld("xaut",autz(m))+mveiFld()+facialIdFld("xfid",m.facialId)+fotoFld("x")+facialBtnHtml("mo",m.id,m),ok:"Salvar alterações",init:function(){fotoInit("x",m.foto,m.nome,m.fotoFacial);mveiInit(m,m.un);setU("xu",m.un);parU("xu",m.id,m.par);var c=$("xc");c.maxLength=14;c.setAttribute("inputmode","numeric");c.oninput=function(){this.value=bcm(this.value)}},
-onOk:function(){var n=$("xn").value.trim(),u=$("xu").value;if(!n||!u){toast("Informe nome e "+L().u.toLowerCase());return false}if(isArea(unRec(u))){toast(L().m+" não se cadastra em área comum — escolha "+L().um+" "+L().u.toLowerCase(),"wa");return false}var par="";if(parOn()){par=tit(u,m.id)?$("xupr").value:"Titular";if(!par){toast("Selecione o grau de parentesco");return false}}var cf=$("xc").value.replace(/\D/g,"");if(cf&&!cpf(cf)){toast("CPF inválido");return false}var _ja2=dupFindMo(n,cf,m.id);if(_ja2){toast("Já cadastrado como "+L().m.toLowerCase()+" d"+L().ua+" "+L().u.toLowerCase()+" "+un(_ja2.un),"wa");return false}var _fv2=dupFindVi(n,cf);if(_fv2&&!dupSame(m.nome,m.cpf,n,cf)){toast("Esta pessoa já existe como "+_fv2.tipo.toLowerCase()+". Resolva em Configuração → Pessoas duplicadas antes de salvar.","wa");return false}var _mv2=mveiVal(m.id,u);if(_mv2.err){toast(_mv2.err,"wa");return false}var _ou=m.un;m.nome=n;m.tel=$("xt").value.trim();m.cpf=cf;m.un=u;m.par=par;if(_ou!=u)promTit(_ou);var _fid=$("xfid").value.trim();if(!_fid&&fotoFacialVal("x"))_fid=facialIdLivre();if(facialIdDup(_fid,"mo",m.id)){toast("Este ID no facial já está vinculado a outra pessoa","wa");return false}m.autoriza=$("xaut").checked;m.facialId=_fid;m.foto=FOTOS.x||"";m.fotoFacial=fotoFacialVal("x");m.vei=_mv2.list;m.assEd=assina();_mv2.list.forEach(function(v){veiAprende(v.marca,v.modelo)});mveiSync(m);log("Edição",L().m+": "+n);toast("Cadastro atualizado");rfr();facialSalvarAuto("mo",m)}})}
+mbox({t:"ed",title:"Editar "+L().m.toLowerCase(),html:(mdn(m)?"<p class='rh' style='margin:0 0 8px'>🟢 Situação: <b>No local</b> desde "+fmt(mdn(m).ent)+"</p>":"<p class='rh' style='margin:0 0 8px'>⚪ Situação: <b>Fora</b></p>")+assHtml(assUlt(m),m.assEd?"editado":"cadastrado")+fld("xn","Nome*",m.nome)+fld("xt","Telefone",m.tel,"tel")+fld("xc","CPF",bcm(m.cpf||""),"tel")+"<label>"+L().u+"*</label>"+selU("xu","parU('xu','"+m.id+"');mveiUn(this.value)")+parFld("xu")+autFld("xaut",autz(m))+mveiFld()+facialIdFld("xfid",m.facialId)+fotoFld("x")+'<p style="margin:12px 0 0"><button type="button" class="b o" style="width:100%;padding:14px" onclick="migrarMo(\''+m.id+'\')">🔀 Migrar de '+L().u.toLowerCase()+'</button><small class="lg">Troca de '+L().u.toLowerCase()+' é só por aqui, com confirmação da administração — o vínculo, o titular e as encomendas pendentes acompanham.</small></p>'+facialBtnHtml("mo",m.id,m),ok:"Salvar alterações",init:function(){fotoInit("x",m.foto,m.nome,m.fotoFacial);mveiInit(m,m.un);setU("xu",m.un);parU("xu",m.id,m.par);var c=$("xc");c.maxLength=14;c.setAttribute("inputmode","numeric");c.oninput=function(){this.value=bcm(this.value)}},
+onOk:function(){var n=$("xn").value.trim(),u=$("xu").value;if(!n||!u){toast("Informe nome e "+L().u.toLowerCase());return false}if(isArea(unRec(u))){toast(L().m+" não se cadastra em área comum — escolha "+L().um+" "+L().u.toLowerCase(),"wa");return false}if(u!=m.un){toast("Para trocar de "+L().u.toLowerCase()+", use o botão 🔀 Migrar de "+L().u.toLowerCase()+" neste cadastro (confirmação da administração)","wa");return false}var par="";if(parOn()){par=tit(u,m.id)?$("xupr").value:"Titular";if(!par){toast("Selecione o grau de parentesco");return false}}var cf=$("xc").value.replace(/\D/g,"");if(cf&&!cpf(cf)){toast("CPF inválido");return false}var _ja2=dupFindMo(n,cf,m.id);if(_ja2){toast("Já cadastrado como "+L().m.toLowerCase()+" d"+L().ua+" "+L().u.toLowerCase()+" "+un(_ja2.un),"wa");return false}var _fv2=dupFindVi(n,cf);if(_fv2&&!dupSame(m.nome,m.cpf,n,cf)){toast("Esta pessoa já existe como "+_fv2.tipo.toLowerCase()+". Resolva em Configuração → Pessoas duplicadas antes de salvar.","wa");return false}var _mv2=mveiVal(m.id,u);if(_mv2.err){toast(_mv2.err,"wa");return false}var _ou=m.un;m.nome=n;m.tel=$("xt").value.trim();m.cpf=cf;m.un=u;m.par=par;if(_ou!=u)promTit(_ou);var _fid=$("xfid").value.trim();if(!_fid&&fotoFacialVal("x"))_fid=facialIdLivre();if(facialIdDup(_fid,"mo",m.id)){toast("Este ID no facial já está vinculado a outra pessoa","wa");return false}m.autoriza=$("xaut").checked;m.facialId=_fid;m.foto=FOTOS.x||"";m.fotoFacial=fotoFacialVal("x");m.vei=_mv2.list;m.assEd=assina();_mv2.list.forEach(function(v){veiAprende(v.marca,v.modelo)});mveiSync(m);log("Edição",L().m+": "+n);toast("Cadastro atualizado");rfr();facialSalvarAuto("mo",m)}})}
+/* v1.44.0: migrar morador/colaborador de unidade/setor com confirmação da
+   administração (documentação conferida). Atualiza vínculo e parentesco/titular
+   (promove titular na unidade antiga), encomendas pendentes do destinatário,
+   pré-autorizações e reservas futuras, libera vaga da unidade antiga e o login
+   de morador vinculado (administrador). Histórico assinado no log. */
+function migrarMo(id){var m=db.mo.filter(function(x){return x.id==id})[0];if(!m)return;var l=L(),old=m.un,hoje=hojeISO();
+var nEnc=(db.en||[]).filter(function(e){return !e.ret&&e.dest==id}).length;
+var nPre=(db.prea||[]).filter(function(x){return x.mo==id&&!x.usada&&!x.cancelada&&x.data>=hoje}).length;
+var nRes=(db.res||[]).filter(function(x){return x.mo==id&&!x.canc&&x.data>=hoje}).length;
+var nVag=moVei(m).filter(function(v){var x=v.vag?(db.vag||[]).filter(function(y){return y.id==v.vag})[0]:null;return x&&x.un==old}).length;
+var itens=[];if(nEnc)itens.push(nEnc+" encomenda(s) pendente(s) passam para a nova "+l.u.toLowerCase());
+if(nPre)itens.push(nPre+" pré-autorização(ões) futura(s) acompanham");
+if(nRes)itens.push(nRes+" reserva(s) futura(s) acompanham");
+if(nVag)itens.push(nVag+" vaga(s) da "+l.u.toLowerCase()+" atual serão liberadas (veículo continua no cadastro, sem vaga)");
+mbox({t:"wa",title:"🔀 Migrar "+l.m.toLowerCase()+" de "+l.u.toLowerCase(),
+msg:m.nome+" — hoje em "+un(old)+(m.par?" ("+m.par+")":"")+". Escolha a nova "+l.u.toLowerCase()+" e confirme com a administração. O cadastro, foto, facial e histórico são mantidos; encomendas já entregues e registros passados ficam como estavam.",
+html:"<label>Nova "+l.u.toLowerCase()+"*</label>"+selU("mgu","parU('mgu','"+id+"')")+parFld("mgu")
++(itens.length?'<p class="lg" style="margin:10px 0 0">📌 '+itens.join("<br>📌 ")+"</p>":"")
++'<label class="ck" style="margin-top:12px"><input type="checkbox" id="mgdoc"> Documentação da administração conferida*</label>'
++fld("mgobs","Observação / protocolo (opcional)",""),
+ok:"Confirmar migração",
+init:function(){parU("mgu",id)},
+onOk:function(){var u=$("mgu").value;
+if(!u){toast("Escolha a nova "+l.u.toLowerCase(),"wa");return false}
+if(u==old){toast(m.nome+" já é d"+l.ua+" "+l.u.toLowerCase()+" "+un(old)+" — escolha outra","wa");return false}
+if(isArea(unRec(u))){toast(l.m+" não se cadastra em área comum — escolha "+l.um+" "+l.u.toLowerCase(),"wa");return false}
+if(!segUnId(u)){toast("Destino é de outro segmento (Condomínio/Empresa)","wa");return false}
+if(!$("mgdoc").checked){toast("Confirme a documentação da administração para migrar","wa");return false}
+var par="";if(parOn()){par=tit(u,id)?$("mgupr").value:"Titular";if(!par){toast("Selecione o grau de parentesco na nova "+l.u.toLowerCase(),"wa");return false}}
+var obs=$("mgobs").value.trim();
+m.un=u;m.par=par;m.migDe=old;m.migEm=Date.now();m.migDoc=obs||"conferida";m.assEd=assina();
+promTit(old);
+(db.en||[]).forEach(function(e){if(!e.ret&&e.dest==id){e.un=u;e.assEd=assina()}});
+(db.prea||[]).forEach(function(x){if(x.mo==id&&!x.usada&&!x.cancelada&&x.data>=hoje){x.un=u;x.assEd=assina()}});
+(db.res||[]).forEach(function(x){if(x.mo==id&&!x.canc&&x.data>=hoje){x.un=u;x.assEd=assina()}});
+moVei(m).forEach(function(v){if(!v.vag)return;var x=(db.vag||[]).filter(function(y){return y.id==v.vag})[0];if(x&&x.un!=u){x.placa="";x.marca="";x.modelo="";x.cor="";x.mo="";x.assEd=assina();v.vag=""}});
+mveiSync(m);
+var extras=[];if(nEnc)extras.push(nEnc+" encomenda(s) pendente(s)");if(nPre)extras.push(nPre+" pré-autorização(ões)");if(nRes)extras.push(nRes+" reserva(s)");if(nVag)extras.push(nVag+" vaga(s) liberada(s)");
+log("Migração",m.nome+": "+un(old)+" → "+un(u)+(par?" ("+par+")":"")+" · Documentação da administração conferida"+(obs?" · "+obs:"")+(extras.length?" · acompanhou: "+extras.join(", "):""),{n:m.nome,t:"Morador",u:un(u)});
+toast("🔀 "+m.nome+" migrado para "+un(u)+(par?" · "+par:""),"ok");
+migrarLogin(m,u);rfr()}})}
+function migrarLogin(m,u){/* vínculo do login de morador acompanha a migração */
+if(AU.prof&&AU.prof.mo==m.id){AU.prof.un=u;try{var _c=JSON.parse(localStorage.getItem(KEY+"_usr")||"null");if(_c){_c.un=u;localStorage.setItem(KEY+"_usr",JSON.stringify(_c))}}catch(e){}}
+if(isAdmin()&&CL.F&&CL.fs){var F=CL.F;F.getDocs(F.collection(CL.fs,SP+"usuarios")).then(function(sn){var n=0;sn.forEach(function(d){var o=d.data();if(o&&o.mo==m.id&&o.un!=u){n++;F.updateDoc(F.doc(CL.fs,SP+"usuarios/"+d.id),{un:u}).catch(function(){toast("Migração feita, mas o login de "+m.nome+" não atualizou na nuvem — confira em Usuários","wa")})}});if(n&&typeof USERS!=="undefined"&&USERS)USERS.forEach(function(x){if(x.mo==m.id)x.un=u})}).catch(function(){toast("Migração feita, mas não deu para conferir o login de "+m.nome+" na nuvem — confira em Usuários","wa")})}
+else if(!isAdmin())setTimeout(function(){toast("Aviso: o login de morador de "+m.nome+" precisa ser atualizado pelo administrador em Usuários para a nova unidade","wa")},400)}
 function edUn(id){var u=db.un.filter(function(x){return x.id==id})[0];if(!u)return;var E=est(),tp=unTipo(u),g=!!u.g&&tp!="area";
 mbox({t:"ed",title:"Editar "+(tp=="area"?"área comum":L().u.toLowerCase()),
 html:'<label>Tipo*</label><select id="xtp" onchange="xTp()"><option value="unidade"'+(tp=="unidade"?" selected":"")+'>'+(L().emp?"Setor / departamento":"Unidade residencial")+'</option><option value="area"'+(tp=="area"?" selected":"")+'>🏛️ Área comum</option></select>'
