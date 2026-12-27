@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- PJ Controle de Acesso — versão 1.44.1 (2026-12-26). Arquivo para o GitHub: index.html. REGRA DE VERSÃO (Paulo, 2026-12-20): toda atualização entregue incrementa PJ_VERSAO — correção +0.0.1, função nova +0.1.0 — e o resumo da entrega informa a versão nova. -->
+<!-- PJ Controle de Acesso — versão 1.45.0 (2026-12-27). Arquivo para o GitHub: index.html. REGRA DE VERSÃO (Paulo, 2026-12-20): toda atualização entregue incrementa PJ_VERSAO — correção +0.0.1, função nova +0.1.0 — e o resumo da entrega informa a versão nova. -->
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" id="mtc" content="#0b2a5b">
@@ -40,6 +40,18 @@ main{width:100%;max-width:none;margin:0;padding:14px}
 .st b,.st span,.st i{display:block;transform:translateZ(40px)}
 @media(prefers-reduced-motion:reduce){.st{transform:none!important;transition:none}}
 .c h3{margin:0 0 10px;font-size:15px}
+
+/* v1.45.0: cards coloridos dos módulos existentes no Painel (visual PJ próprio) */
+.modgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:0 0 14px}
+@media(min-width:900px){.modgrid{grid-template-columns:repeat(4,1fr);gap:16px}}
+.modcard{position:relative;overflow:hidden;border:0;border-radius:16px;padding:16px 14px 14px;min-height:104px;text-align:left;color:#fff;cursor:pointer;font:inherit;background:linear-gradient(135deg,var(--mc1),var(--mc2));box-shadow:0 5px 0 rgba(0,0,0,.28),0 16px 26px -12px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.35);text-shadow:0 1px 2px rgba(0,0,0,.35);transition:transform .08s,filter .08s;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.modcard:hover{filter:brightness(1.07)}
+.modcard:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.28),0 8px 16px -10px rgba(0,0,0,.5)}
+.modcard:focus-visible{outline:3px solid var(--ac);outline-offset:3px}
+.modcard b{display:block;font:700 32px/1.05 ui-monospace,"JetBrains Mono",monospace}
+.modcard span{display:block;font-weight:700;font-size:14px;margin-top:2px}
+.modcard small{display:block;opacity:.88;font-size:11.5px;margin-top:1px}
+.modcard i{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-style:normal;font-size:46px;opacity:.32;filter:drop-shadow(0 3px 3px rgba(0,0,0,.35));pointer-events:none}
 .st b{font:700 34px ui-monospace,"JetBrains Mono",monospace;color:var(--pt);text-shadow:0 4px 8px rgba(0,0,0,.18)}.st span{color:var(--mu);font-size:13px}.st i{font-style:normal;font-size:22px;margin-bottom:4px}
 label{display:block;font-size:12px;color:var(--mu);margin:8px 0 3px;font-weight:600}
 input,select{width:100%;padding:10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit}
@@ -547,7 +559,7 @@ img[data-pjlogo]{object-fit:cover;border-radius:10px}
 </div></div>
 <script>
 /* Versão do sistema: incrementar a cada entrega (correção +0.0.1, função nova +0.1.0) e informar a versão nova no resumo. */
-var PJ_VERSAO="1.44.1";
+var PJ_VERSAO="1.45.0";
 /* ===== Tema dia/noite: claro (dia) / escuro (noite) / automático (segue o celular).
    Preferência em chave própria (pj_tema_v1): não apaga nem altera dados, login ou turno do porteiro. ===== */
 function temaPref(){try{var p=localStorage.getItem("pj_tema_v1");return(p=="light"||p=="dark")?p:"auto"}catch(e){return"auto"}}
@@ -982,6 +994,29 @@ var TICO={painel:"🏠",mon:"👁️",portaria:"🚪",mo:"🏠",enc:"📦",pre:"
 function tabRec(id){return TABS.filter(function(t){return t[0]==id})[0]||[id,id]}
 function tabNome(id,l){l=l||L();return id=="mo"?l.ms:id=="un"?l.us:tabRec(id)[1]}
 function tabBadge(id){return id=="pre"?preaHoje().length:id=="bloq"?(db.bloq||[]).length:id=="chv"?(db.chv||[]).filter(function(x){return x.com&&segUnId(x.dep)}).length:id=="res"?resHoje().length:id=="rec"?recAtivos().filter(function(x){return !x.lido}).length:id=="rcr"?rcrExpirando().length:id=="dsp"?dspManut().length:id=="enc"?db.en.filter(function(x){return !x.ret&&segUnId(x.un)}).length:id=="hist"?db.vi.filter(function(x){return x.ent>=new Date().setHours(0,0,0,0)&&segUnId(x.un)}).length:0}
+
+/* v1.45.0: cards dos módulos que já existem (sem módulo novo) */
+function painelCards(no,pe,hoje){var l=L(),ent=db.vi.filter(function(x){return x.ent>=hoje&&segUnId(x.un)}).length;
+var cards=[
+["mon","#0ea5e9","#0369a1",no.length,"Monitoramento","no local agora"],
+["portaria","#f59e0b","#d97706",ent,"Portaria","entradas hoje"],
+["mo","#f97316","#ea580c",segMos().length,l.ms,"cadastrados"],
+["un","#ef4444","#b91c1c",segUnidades().length,l.us,segAreas().length+" área(s) comum(ns)"],
+["enc","#f59e0b","#b45309",pe.length,"Encomendas","pendentes na portaria"],
+["pre","#22c55e","#15803d",preaPend().length,"Pré-autorizações","visitas esperadas"],
+["rcr","#14b8a6","#0f766e",(db.rcr||[]).filter(function(x){return segUnId(x.un)}).length,"Recorrentes",rcrExpirando().length+" expirando"],
+["chv","#eab308","#a16207",(db.chv||[]).filter(function(x){return segUnId(x.dep)}).length,"Chaves",tabBadge("chv")+" emprestada(s)"],
+["res","#8b5cf6","#6d28d9",resSeg().filter(function(x){return !x.canc&&x.data>=hojeISO()}).length,"Reservas",resHoje().length+" hoje"],
+["rec","#ec4899","#be185d",recAtivos().length,"Recados",tabBadge("rec")+" não lido(s)"],
+["oc","#06b6d4","#0e7490",(db.oc||[]).filter(function(o){return segUnId(o.un)}).length,"Ocorrências","registradas"],
+["bloq","#64748b","#334155",(db.bloq||[]).length,"Bloqueio","pessoas bloqueadas"],
+["hist","#3b82f6","#1d4ed8",ent,"Histórico","acessos hoje"]];
+if(isAdmin()){cards.push(["vag","#10b981","#047857",vagSeg().length,"Vagas",vagLivres().length+" livre(s)"]);
+cards.push(["dsp","#6366f1","#4338ca",dspSeg().length,"Dispositivos",dspManut().length+" em manutenção"]);
+cards.push(["usr","#a855f7","#7e22ce","👥","Usuários","logins e perfis"])}
+cards.push(["cfg","#0891b2","#155e75","⚙️","Configuração","listas e ajustes"]);
+return '<h3 style="margin:4px 2px 8px">🧩 Módulos</h3><div class="modgrid">'+cards.map(function(c){
+return '<button type="button" class="modcard" style="--mc1:'+c[1]+';--mc2:'+c[2]+'" onclick="go(\''+c[0]+'\')" aria-label="Abrir '+esc(c[4])+'"><b>'+c[3]+'</b><span>'+esc(c[4])+'</span><small>'+esc(c[5])+'</small><i aria-hidden="true">'+(TICO[c[0]]||"•")+'</i></button>'}).join("")+"</div>"}
 function tabLabel(id,l){var n=tabNome(id,l),b=tabBadge(id);
 if(id=="mon")return n+" · "+db.vi.filter(function(x){return !x.sai&&segUnId(x.un)}).length;
 if(id=="chv"&&b)return n+" · "+b+" emprestada(s)";
@@ -1340,7 +1375,7 @@ function tbl(h,rows,empty,cls,ws,mw0){cls=cls||"cols";if(!ws){var n=h.length,act
 function render(){nav();if(isMorador()){v="morador";$("mn").innerHTML=moradorHtml();return}var l=L(),h="",hoje=new Date().setHours(0,0,0,0);
 if(v=="painel"){var no=db.vi.filter(function(x){return !x.sai&&segUnId(x.un)}),nl=no.filter(late).length,pe=db.en.filter(function(x){return !x.ret&&segUnId(x.un)});
 h='<h3 style="margin:4px 2px 8px">📊 Painel — resumo do dia</h3><div class="g g4"><div class="c st" role="button" tabindex="0" onclick="go(\'mon\')"><i>🚪</i><b>'+no.length+'</b><span>No local agora</span></div><div class="c st" role="button" tabindex="0" onclick="go(\'hist\')"><i>📥</i><b>'+db.vi.filter(function(x){return x.ent>=hoje&&segUnId(x.un)}).length+'</b><span>Entradas hoje</span></div><div class="c st" role="button" tabindex="0" onclick="go(\'enc\')"><i>📦</i><b>'+pe.length+'</b><span>Encomendas pendentes</span></div><div class="c st cat-morador" role="button" tabindex="0" onclick="go(\'mo\')"><i>'+(l.emp?"💼":"🏠")+'</i><b>'+segMos().length+'</b><span>'+l.ms+'</span></div></div>';
-h+=painelRecRes();h+='<div class="c"><h3>Últimos eventos</h3><p class="lg">Resumo rápido — o acompanhamento ao vivo fica no Monitoramento.</p>'+tbl(["Quando","Evento","Nome","Tipo",l.u],db.lg.filter(function(x){return (!x.seg||x.seg==segAtual())&&!/^Encomenda/.test(x.a)&&!/^Encomenda:/.test(x.d||"")}).slice(0,5).map(function(x){var e=evp(x);return "<tr><td class='dt'>"+fmt2(x.t)+"</td><td>"+esc(x.a)+(sentidoLog(x)?"<br>"+sentidoTag(sentidoLog(x)):"")+(x.por?"<br><small>✍️ por "+esc(porTxt(x.por,x.perfil,x.turno))+"</small>":"")+"</td>"+(e?"<td>"+esc(e.n)+"</td><td>"+catTag(e.t)+"</td><td>"+esc(e.u)+"</td>":"<td colspan='3'>"+esc(x.d)+(x.por?"<br><small>✍️ por "+esc(porTxt(x.por,x.perfil,x.turno))+" · "+fmt(x.t)+"</small>":"")+"</td>")+"</tr>"}),"Sem eventos.","cols",[19,26,30,16,9])+"</div>"}
+h+=painelCards(no,pe,hoje);h+=painelRecRes();h+='<div class="c"><h3>Últimos eventos</h3><p class="lg">Resumo rápido — o acompanhamento ao vivo fica no Monitoramento.</p>'+tbl(["Quando","Evento","Nome","Tipo",l.u],db.lg.filter(function(x){return (!x.seg||x.seg==segAtual())&&!/^Encomenda/.test(x.a)&&!/^Encomenda:/.test(x.d||"")}).slice(0,5).map(function(x){var e=evp(x);return "<tr><td class='dt'>"+fmt2(x.t)+"</td><td>"+esc(x.a)+(sentidoLog(x)?"<br>"+sentidoTag(sentidoLog(x)):"")+(x.por?"<br><small>✍️ por "+esc(porTxt(x.por,x.perfil,x.turno))+"</small>":"")+"</td>"+(e?"<td>"+esc(e.n)+"</td><td>"+catTag(e.t)+"</td><td>"+esc(e.u)+"</td>":"<td colspan='3'>"+esc(x.d)+(x.por?"<br><small>✍️ por "+esc(porTxt(x.por,x.perfil,x.turno))+" · "+fmt(x.t)+"</small>":"")+"</td>")+"</tr>"}),"Sem eventos.","cols",[19,26,30,16,9])+"</div>"}
 if(v=="mo"){moNormSel();var E2=est(),uns=segUnidades().slice().sort(function(a,b){return String(a.nome).localeCompare(String(b.nome),"pt-BR",{numeric:true})});
 h=dupCard()+'<div class="pquick"><button type="button" class="b g" onclick="meGo(\'ent\')"><span class="bic" aria-hidden="true">'+(l.emp?"💼":"🏠")+'</span><span>Entrada de '+l.m.toLowerCase()+'</span></button><button type="button" class="b r" onclick="meGo(\'sai\')"><span class="bic" aria-hidden="true">'+(l.emp?"💼":"🏠")+'</span><span>Saída de '+l.m.toLowerCase()+'</span></button></div><button type="button" class="b" style="display:block;width:100%;margin:0 0 14px;padding:16px;font-size:17px" onclick="fmo()">＋ Novo '+l.m.toLowerCase()+'</button><div class="c"><div class="g" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr))"><div><label>Nome</label><input id="mon" type="search" placeholder="Nome, CPF ou telefone" value="'+esc(MON)+'" oninput="MON=this.value;moList()" autocomplete="off"></div>'+(E2.g?'<div><label>'+E2.g+'</label><select id="mog" onchange="moSetG(this.value)">'+moSelOpts(moParts("g"),MOG,"Todas as "+E2.g.toLowerCase()+"s")+'</select></div><div><label>'+E2.n+'</label><select id="moa" onchange="moSetA(this.value)">'+moSelOpts(moParts("n",MOG),MOA,"Todos os "+E2.n.toLowerCase()+"s")+'</select></div>':'<div><label>'+l.u+'</label><select id="mou" onchange="MOU=this.value;moList()"><option value="">'+(l.emp?"Todos os ":"Todas as ")+l.us.toLowerCase()+'</option>'+uns.map(function(u){return '<option value="'+u.id+'"'+(u.id==MOU?" selected":"")+'>'+esc(u.nome)+'</option>'}).join("")+'</select></div>')+'</div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0"><b id="moc"></b><button type="button" class="b s o" onclick="moClear()">✕ Limpar filtro</button></div><div id="mol"></div></div>'}
 if(v=="un"){var E3=est(),nUn=segUnidades().length,nAr=segAreas().length;
