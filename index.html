@@ -768,7 +768,7 @@ body:has(.monlive) #nv button{min-height:0;padding-top:5px;padding-bottom:5px}
 </div></div>
 <script>
 /* Versão do sistema: incrementar a cada entrega (correção +0.0.1, função nova +0.1.0) e informar a versão nova no resumo. */
-var PJ_VERSAO="1.49.10";
+var PJ_VERSAO="1.49.11";
 /* ===== Tema dia/noite: claro (dia) / escuro (noite) / automático (segue o celular).
    Preferência em chave própria (pj_tema_v1): não apaga nem altera dados, login ou turno do porteiro. ===== */
 function temaPref(){try{var p=localStorage.getItem("pj_tema_v1");return(p=="light"||p=="dark")?p:"auto"}catch(e){return"auto"}}
@@ -1732,7 +1732,7 @@ function sai(id,placaSai,modo){var x=db.vi.filter(function(y){return y.id==id})[
 /* ===== Balão de cadastro ===== */
 var FG=null;
 function fgi(){if($("fgb"))return;document.body.insertAdjacentHTML("beforeend",'<div id="fgv" onclick="fgbk()"></div><div id="fgb" role="dialog" aria-modal="true" aria-hidden="true"></div>')}
-function fgo(t,h,ok,fn){fgi();if($("dg")&&$("dg").classList.contains("on"))dgx();var b=$("fgb");FG=fn;b.innerHTML='<div class="ph"><b>'+esc(t)+'</b><button id="fgx" type="button" aria-label="Fechar" onclick="fgc()">✕</button></div><div class="pby">'+h+'<div id="fge" class="fge" role="alert"></div><div class="pbt"><button type="button" class="b" id="fgok" onclick="fgs()">'+esc(ok)+'</button></div></div>';b.setAttribute("aria-hidden","false");void b.offsetWidth;b.classList.add("on");$("fgv").classList.add("on");var f=b.querySelector("input,select,textarea");if(f)setTimeout(function(){f.focus()},380)}
+function fgo(t,h,ok,fn){fgi();if($("dg")&&$("dg").classList.contains("on"))dgx();var b=$("fgb");FG=fn;b.innerHTML='<div class="ph"><b>'+esc(t)+'</b><button id="fgx" type="button" aria-label="Fechar" onclick="fgc()">✕</button></div><div class="pby">'+h+'<div id="fge" class="fge" role="alert"></div><div class="pbt"><button type="button" class="b" id="fgok" onclick="fgs()">'+esc(ok)+'</button></div></div>';b.setAttribute("aria-hidden","false");var _fb=b.querySelector(".fotobox"),_pb=b.querySelector(".pby");if(_fb&&_pb)_pb.insertBefore(_fb,_pb.firstChild);void b.offsetWidth;b.classList.add("on");$("fgv").classList.add("on");var f=b.querySelector("input,select,textarea");if(f)setTimeout(function(){f.focus()},380)}
 function fgs(){var fe=$("fge");if(fe)fe.className="fge";try{capAll($("fgb"));if(!FG)return toast("Não foi possível salvar — feche e abra de novo","er");FG()}catch(e){var b=$("fgok");if(b){b.disabled=false;b.textContent=b.getAttribute("data-rotulo")||b.textContent}toast("Não foi possível salvar: "+((e&&e.message)||"erro inesperado")+" — confira os campos e tente de novo","er")}}
 function fgc(){window._afterUn=null;var _ek=window._encAfterMo;if(_ek){window._encAfterMo=null;setTimeout(function(){fen(_ek)},60)}var b=$("fgb");if(!b)return;b.classList.remove("on");$("fgv").classList.remove("on");b.setAttribute("aria-hidden","true");FG=null}
 function fgOn(){var b=$("fgb");return !!b&&b.classList.contains("on")}
