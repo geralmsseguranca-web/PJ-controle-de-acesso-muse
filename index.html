@@ -606,7 +606,7 @@ body.morador-celular #ab2 .df .b,body.morador-celular #dg .df .b{font-size:16px;
 /* v1.48.0: "Registrar entrada" inteira na tela do notebook, sem rolagem.
    A foto vai para a coluna da direita, abaixo dos botões. */
 @media(min-width:900px){
-#pgb .pby{overflow-x:hidden;overflow-y:auto;padding:4px 270px 10px 18px;box-sizing:border-box;min-height:min(440px,calc(100dvh - 84px))}
+#pgb .pby{overflow-x:hidden;overflow-y:auto;padding:4px 270px 10px 18px;box-sizing:border-box;min-height:min(456px,calc(100dvh - 84px))}
 #pgb .ph{padding:8px 16px}
 #pgb .pmod{margin:8px 0 2px}
 #pgb .pmod .b{min-height:42px;padding:6px 8px}
@@ -625,6 +625,72 @@ body.morador-celular #ab2 .df .b,body.morador-celular #dg .df .b{font-size:16px;
 }
 @media(min-width:1200px){
 #pgb .g2{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+
+/* v1.49.0: Monitoramento compacto no computador — cartão baixo, seta pequena
+   e o máximo de linhas "no local agora" sem rolar. */
+@media(min-width:900px){
+.faclive{grid-template-columns:92px minmax(190px,1fr) minmax(0,3fr);gap:10px;padding:8px 10px;margin-bottom:6px}
+.faclive .flfoto{width:92px;height:118px;min-height:0;align-self:center;overflow:hidden;border-radius:10px}
+.faclive .flinfo>small.lg{display:none}
+.faclive .flinfo b{font-size:17px}
+.faclive .flinfo .flmeta,.faclive .flhora{margin-top:3px}
+.faclive .flseta{flex:none;flex-direction:row;justify-content:center;gap:8px;min-height:0;height:32px;margin:4px 0 0;padding:2px 8px}
+.faclive .flseta svg{width:22px;height:22px;flex:none}
+.faclive .flseta b{font-size:13px;margin:0}
+.faclive .flseta .flneg{font-size:18px}
+.faclive .fldados{grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:5px;align-content:center}
+.faclive .fldado{padding:3px 8px}
+.faclive .fldado small{font-size:10px;line-height:1.25}
+.faclive .fldado span{font-size:12.5px}
+.faclive .fldado.clk small+span+small{display:none}
+#monc p{font-size:12px;margin:0 0 4px!important}
+.monlive{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:8px 10px}
+.monlive>h3{margin:0;font-size:15px}
+.monlive>p.lg{display:none}
+.monlive>#monq{flex:1 1 200px;width:auto;margin:0;padding:6px 10px}
+.monlive>.monf{margin:0;gap:5px}
+.monlive>.monf button{padding:5px 9px;font-size:12px}
+.monlive>#monl{flex:1 0 100%}
+.monlive .monopen{margin:0;padding:4px 8px}
+.monlive .monopen>h4{font-size:13px;margin:0 0 2px}
+.monlive .monopen>small{display:none}
+.monlive th,.monlive td{padding:3px 6px;font-size:13px;vertical-align:middle}
+.monlive td small{display:inline;margin-left:8px}
+.monlive td .b{min-height:0;margin:0;padding:4px 10px;font-size:12px}
+.monlive td .av{width:24px!important;height:24px!important;font-size:10px}
+.faclive .flfoto{width:92px!important;height:104px!important}
+.faclive .fldado{padding:3px 8px!important;min-height:0!important}
+.faclive .fldado small{font-size:10px!important;line-height:1.25!important}
+.faclive .fldado span{font-size:12.5px!important;line-height:1.25!important}
+.faclive .fldado .flarr{display:inline!important;font-size:12px!important;margin-right:4px}
+.faclive .flseta{height:28px!important;min-height:0!important}
+.faclive .flseta svg{width:18px!important;height:18px!important}
+.monlive th,.monlive td{padding:2px 6px!important;line-height:1.2;white-space:nowrap}
+.monlive td br{display:none}
+.monlive td.dt b{margin-left:6px}
+.monlive td small{display:none}
+body:has(.monlive) #nv{padding-top:4px;padding-bottom:4px}
+body:has(.monlive) #nv button{min-height:0;padding-top:5px;padding-bottom:5px}
+}
+
+/* v1.49.1: cadastro vindo da busca (foto + histórico) também cabe na tela.
+   Histórico de visitas vira uma faixa de uma linha. */
+@media(min-width:900px){
+#pgb .phx{display:flex;flex-direction:row;align-items:center;gap:8px;margin:6px 0 0;min-width:0}
+#pgb .phx:empty{display:none}
+#pgb .phx>small{flex:none;max-width:90px;line-height:1.25}
+#pgb .phx .phl{display:flex!important;flex-direction:row!important;flex:1;min-width:0;width:auto!important;max-height:none!important;overflow-x:auto;overflow-y:hidden;gap:8px;margin:0;padding:2px 2px 6px}
+#pgb .phx .phc{flex:none;width:auto!important;margin:0!important;padding:4px 10px!important;min-height:0!important;text-align:left;align-items:flex-start;font-size:12px}
+#pgb .phx .phc span{white-space:nowrap}
+#pgb #pfdel{min-height:30px!important;padding:3px!important;margin:0!important;flex:none;width:100%}
+}
+@media(min-width:900px) and (max-height:540px){
+#pgb .pnt{display:none}
+#pgb label{margin:2px 0!important}
+#pgb input,#pgb select{padding:6px 9px!important}
+#pgb .fotobox>span{zoom:.6}
+#pgb .fotobox .fbtns .b{min-height:28px!important}
 }
 </style></head><body>
 <header id="hd"><button id="hm" type="button" aria-label="Abrir menu" aria-haspopup="true" aria-expanded="false" aria-controls="drw" onclick="drwt()">☰</button><img class="lg" data-pjlogo="hex" alt="Logo PJ Tecnologia e Sistemas"><div class="ht"><b>PJ Controle de Acesso</b><small>Tecnologia e Sistemas<span id="csync" class="syncpill local" onclick="cloudRefresh(1)" title="Toque para atualizar agora"><span class="sd"></span><span class="stx">Local</span><span class="sric" aria-hidden="true">↻</span></span></small></div><button id="bfb" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="bl" aria-label="Buscar por nome, documento, placa ou unidade" onclick="bft()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>Buscar</button></header>
@@ -660,7 +726,7 @@ body.morador-celular #ab2 .df .b,body.morador-celular #dg .df .b{font-size:16px;
 </div></div>
 <script>
 /* Versão do sistema: incrementar a cada entrega (correção +0.0.1, função nova +0.1.0) e informar a versão nova no resumo. */
-var PJ_VERSAO="1.48.0";
+var PJ_VERSAO="1.49.2";
 /* ===== Tema dia/noite: claro (dia) / escuro (noite) / automático (segue o celular).
    Preferência em chave própria (pj_tema_v1): não apaga nem altera dados, login ou turno do porteiro. ===== */
 function temaPref(){try{var p=localStorage.getItem("pj_tema_v1");return(p=="light"||p=="dark")?p:"auto"}catch(e){return"auto"}}
@@ -1178,6 +1244,7 @@ cand.sort(function(a,b){return b.t-a.t});return cand[0]||null}
 function facialLiveDados(u){
 var x=u.x||{},ref=u.ref||x.pessoaRef||"",moId=u.moId||x.mo||(ref.indexOf("mo:")==0?ref.slice(3):"");
 var m=segMos().filter(function(y){return (moId&&y.id==moId)||dupSame(u.nome,u.doc,y.nome,y.cpf)})[0]||null;
+if(u.tipo&&u.tipo!="Morador")m=null;
 var cad=(db.rcr||[]).concat(db.prea||[]).filter(function(y){return segUnId(y.un)&&((ref=="cad:"+y.id)||dupSame(u.nome,u.doc,y.nome,y.doc))})[0]||null;
 var unId=u.un||(m&&m.un)||(cad&&cad.un)||x.un||"";
 var regs=(db.vi||[]).filter(function(y){return segUnId(y.un)&&((ref&&y.pessoaRef==ref)||(m&&y.mo==m.id&&dupSame(u.nome,u.doc,y.nome,y.doc||m.cpf))||dupSame(u.nome,u.doc,y.nome,y.doc))});
@@ -1194,7 +1261,8 @@ var itens=[];
 var add=function(rot,val,cls){if(val!==null&&val!==undefined&&val!=="")itens.push('<div class="fldado'+(cls?" "+cls:"")+'"><small>'+rot+'</small><span>'+val+'</span></div>')};
 add(L().u,unId?esc(un(unId)):"—");
 if(m&&m.par)add("Vínculo",esc(m.par));
-if(!m&&x.mo)add(L().m+" responsável",esc(mo(x.mo)));
+var hid=x.mo||moId||(cad&&cad.mo)||"";
+if(!m&&hid&&db.mo.some(function(y){return y.id==hid}))add(L().m+" responsável",esc(mo(hid)));
 if(x.emp)add("Empresa",esc(x.emp));
 add("Telefone",tel?esc(tel):"não informado");
 add("Documento",doc?esc(mask(doc)):"não informado");
@@ -2083,8 +2151,8 @@ var MONF="",MONQ="";
 function monCounters(){var no=db.vi.filter(function(x){return !x.sai&&segUnId(x.un)}),c=function(t){return no.filter(function(x){return x.tipo==t}).length};
 return '<p class="lg" style="margin:0 0 8px">🚪 <b>'+no.length+' no local agora</b> · '+(L().emp?"💼":"🏠")+' '+c("Morador")+' '+L().ms.toLowerCase()+' · 🧍 '+c("Visitante")+' · 🛠️ '+c("Prestador")+' · 🦺 '+c("Terceirizado")+' · 🛵 '+c("Entregador")+' · 🔑 chaves emprestadas: <b>'+(db.chv||[]).filter(function(x){return x.com&&segUnId(x.dep)}).length+'</b> de '+(db.chv||[]).filter(function(x){return segUnId(x.dep)}).length+' · atualiza sozinho.</p>'}
 function monQok(txt,unId){var q=bn(MONQ);return !q||bn(txt).indexOf(q)>-1||(bal(MONQ).length>=3&&bal(txt).indexOf(bal(MONQ))>-1)||(unId&&unMatch(unRec(unId),MONQ))}
-function monOpenList(){var ord={Morador:0,Visitante:1,Prestador:2,Terceirizado:3,Entregador:4};return db.vi.filter(function(x){return !x.sai&&segUnId(x.un)&&(!MONF||x.tipo==MONF)&&monQok(tl(x.tipo)+" "+x.nome+" "+(x.doc||"")+" "+(x.placa||"")+" "+un(x.un)+" "+mo(x.mo),x.un)}).sort(function(a,b){var d=(ord[a.tipo]==null?9:ord[a.tipo])-(ord[b.tipo]==null?9:ord[b.tipo]);return d||a.ent-b.ent})}
-function monOpenHtml(){var open=monOpenList(),h='<div class="monopen"><h4>🔴 No local agora — aguardando baixa ('+open.length+')</h4><small class="lg">Quem está em aberto fica aqui em cima, por categoria e quem está há mais tempo primeiro. Ao dar baixa, sai daqui e o registro fica no Histórico. <span class=\"tapcue\">👆 Toque na linha da pessoa (ou no botão ⬇ Saída) para dar baixa.</span></small>';
+function monOpenList(){var ord={Morador:0,Visitante:1,Prestador:2,Terceirizado:3,Entregador:4};return db.vi.filter(function(x){return !x.sai&&segUnId(x.un)&&(!MONF||x.tipo==MONF)&&monQok(tl(x.tipo)+" "+x.nome+" "+(x.doc||"")+" "+(x.placa||"")+" "+un(x.un)+" "+mo(x.mo),x.un)}).sort(function(a,b){return b.ent-a.ent})}
+function monOpenHtml(){var open=monOpenList(),h='<div class="monopen"><h4>🔴 No local agora — aguardando baixa ('+open.length+')</h4><small class="lg">Quem está em aberto fica aqui em cima, da entrada mais recente para a mais antiga. Ao dar baixa, sai daqui e o registro fica no Histórico. <span class=\"tapcue\">👆 Toque na linha da pessoa (ou no botão ⬇ Saída) para dar baixa.</span></small>';
 if(!open.length)return h+'<div class="em">'+((MONQ||MONF)?"Ninguém no local com esse filtro.":"Ninguém no local agora. ✅")+'</div></div>';
 return h+tbl(["Nome","Tipo",L().u,"Entrada","Permanência","Veículo",""],open.map(function(x){return "<tr class='cat-"+catCls(x.tipo)+" rowtap' role='button' tabindex='0' title='Toque para dar baixa' onclick=\"bxa('"+x.id+"')\" onkeydown=\"if(event.key=='Enter'||event.key==' '){event.preventDefault();bxa('"+x.id+"')}\"><td class='wr'><span class='nmav'>"+avatar(x.nome,x.foto||fotoDe(x.nome,x.doc),28)+"<span><b>"+esc(x.nome)+"</b>"+(x.tipo!="Morador"?"<small>"+esc(valTxt("vi",x))+"</small>":"")+"</span></span></td><td>"+catTag(x.tipo)+"</td><td class='uncol'>"+esc(un(x.un))+"</td><td class='dt'>"+fmt2(x.ent)+(x.origem=="facial"?"<br>"+sentidoTag("entrando"):"")+"</td><td class='m'><b>"+fd(Date.now()-x.ent)+"</b>"+(late(x)?'<br><span class="monlate">⚠️ acima do tempo máximo</span>':"")+"</td><td>"+(x.placa?"🚗 "+esc(x.placa):"Pedestre")+"</td><td><button type='button' class='b s r bxbtn' title='Registrar saída manual' onclick=\"event.stopPropagation();bxa('"+x.id+"')\">⬇ Saída</button></td></tr>"}),"","cols stick",[23,14,7,17,12,13,14],0)+'</div>'}
 function evRw(a,b){return b?'<div class="rw2"><span>'+a+'</span><b>'+b+'</b></div>':""}
@@ -2093,8 +2161,8 @@ function monList(){return monOpenHtml()}
 function monUltimos(){var xs=(db.vi||[]).filter(function(x){return segUnId(x.un)}).map(function(x){return{x:x,t:Math.max(x.ent||0,x.sai||0),saiu:!!x.sai&&(x.sai||0)>=(x.ent||0)}}).sort(function(a,b){return b.t-a.t}).slice(0,10);
 if(!xs.length)return "";
 return '<div class="c"><h3>🕘 Últimos 10 acessos</h3>'+xs.map(function(o){var x=o.x;return '<div style="display:flex;gap:10px;align-items:center;padding:6px 2px;border-bottom:1px solid var(--bd)"><b style="font-size:18px">'+(o.saiu?'<span style="color:#dc2626">⬇</span>':'<span style="color:#16a34a">⬆</span>')+'</b><span style="flex:1;min-width:0"><b>'+esc(x.nome)+'</b> '+catTag(x.tipo)+'<br><small>'+esc(un(x.un))+' · '+(o.saiu?"Saindo":"Entrando")+'</small></span><small>'+fmt(o.t)+'</small></div>'}).join("")+'</div>'}
-function monHtml(){var F=[["","Todos no local"],["Morador",(L().emp?"💼 ":"🏠 ")+tl("Morador")+"s"],["Visitante","🧍 Visitantes"],["Prestador","🛠️ Prestadores"],["Terceirizado","🦺 Terceirizados"],["Entregador","🛵 Entregadores"]];
-return facialLiveHtml()+'<div id="monc">'+monCounters()+'</div><div class="c"><h3>🔴 Monitoramento — ao vivo</h3><p class="lg">Última passagem e quem está no local agora. Entradas, saídas e eventos anteriores ficam no Histórico, sem duplicar aqui.</p><input id="monq" type="search" placeholder="Buscar por nome, '+L().u.toLowerCase()+', placa…" value="'+esc(MONQ)+'" oninput="MONQ=this.value;monTick()" autocomplete="off"><div class="monf">'+F.map(function(f){return '<button type="button" class="'+(MONF==f[0]?"on":"")+'" onclick="MONF=\''+f[0]+'\';render()">'+f[1]+'</button>'}).join("")+'</div><div id="monl">'+monList()+'</div><button type="button" class="b o" onclick="go(\'hist\')">🕘 Ver Histórico de acessos</button></div>'}
+function monHtml(){var F=[["","Todos no local"],["Morador",(L().emp?"💼 ":"🏠 ")+tl("Morador")+"es"],["Visitante","🧍 Visitantes"],["Prestador","🛠️ Prestadores"],["Terceirizado","🦺 Terceirizados"],["Entregador","🛵 Entregadores"]];
+return facialLiveHtml()+'<div id="monc">'+monCounters()+'</div><div class="c monlive"><h3>🔴 Monitoramento — ao vivo</h3><p class="lg">Última passagem e quem está no local agora. Entradas, saídas e eventos anteriores ficam no Histórico, sem duplicar aqui.</p><input id="monq" type="search" placeholder="Buscar por nome, '+L().u.toLowerCase()+', placa…" value="'+esc(MONQ)+'" oninput="MONQ=this.value;monTick()" autocomplete="off"><div class="monf">'+F.map(function(f){return '<button type="button" class="'+(MONF==f[0]?"on":"")+'" onclick="MONF=\''+f[0]+'\';render()">'+f[1]+'</button>'}).join("")+'</div><div id="monl">'+monList()+'</div><button type="button" class="b o" onclick="go(\'hist\')">🕘 Ver Histórico de acessos</button></div>'}
 function monTick(){var c=$("monc"),l=$("monl"),y=window.scrollY,f=$("faclive");if(f){var tmp=document.createElement("div");tmp.innerHTML=facialLiveHtml();f.replaceWith(tmp.firstChild)}if(c)c.innerHTML=monCounters();var u=$("monu");if(u)u.innerHTML=monUltimos();if(l)l.innerHTML=monList();if(Math.abs(window.scrollY-y)>2)window.scrollTo(0,y)}
 
 /* Chaves */
