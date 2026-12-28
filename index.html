@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- PJ Controle de Acesso — versão 1.46.4 (2026-12-28). Arquivo para o GitHub: index.html. REGRA DE VERSÃO (Paulo, 2026-12-20): toda atualização entregue incrementa PJ_VERSAO — correção +0.0.1, função nova +0.1.0 — e o resumo da entrega informa a versão nova. -->
+<!-- PJ Controle de Acesso — versão 1.46.6 (2026-12-28). Arquivo para o GitHub: index.html. REGRA DE VERSÃO (Paulo, 2026-12-20): toda atualização entregue incrementa PJ_VERSAO — correção +0.0.1, função nova +0.1.0 — e o resumo da entrega informa a versão nova. -->
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" id="mtc" content="#0b2a5b">
@@ -540,7 +540,7 @@ img[data-pjlogo]{object-fit:cover;border-radius:10px}
 <div id="pgv" onclick="pgbk()"></div><div id="pgb" role="dialog" aria-modal="true" aria-label="Registrar entrada" aria-hidden="true"></div>
 
 <div id="bl" role="dialog" aria-modal="true" aria-label="Buscar" aria-hidden="true"><header><b>Buscar</b><button id="bx" type="button" aria-label="Fechar" onclick="bfc()">✕</button></header>
-<input id="bq" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="60" placeholder="Nome, documento, placa ou unidade…" aria-label="Nome, documento, placa ou unidade" oninput="bin()"><div id="br"></div><div id="bd"></div></div>
+<input id="bq" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="60" placeholder="Nome, documento, placa ou unidade…" aria-label="Nome, documento, placa ou unidade" oninput="bin()" onkeydown="if(event.key=='Enter'){event.preventDefault();buscaEnter()}"><div id="br"></div><div id="bd"></div></div>
 
 <div id="lgn" role="dialog" aria-modal="true" aria-label="Entrar no PJ Controle de Acesso">
 <div class="lcard"><button class="thb" type="button" aria-label="Alternar tema dia/noite" title="Tema dia/noite" onclick="temaToggle()">🌙</button>
@@ -567,7 +567,7 @@ img[data-pjlogo]{object-fit:cover;border-radius:10px}
 </div></div>
 <script>
 /* Versão do sistema: incrementar a cada entrega (correção +0.0.1, função nova +0.1.0) e informar a versão nova no resumo. */
-var PJ_VERSAO="1.46.4";
+var PJ_VERSAO="1.46.6";
 /* ===== Tema dia/noite: claro (dia) / escuro (noite) / automático (segue o celular).
    Preferência em chave própria (pj_tema_v1): não apaga nem altera dados, login ou turno do porteiro. ===== */
 function temaPref(){try{var p=localStorage.getItem("pj_tema_v1");return(p=="light"||p=="dark")?p:"auto"}catch(e){return"auto"}}
@@ -942,7 +942,7 @@ toast("🙂 Liberando "+x.nome+" no facial…","wa");
 facialIdGarantir("prea",x);var p=facialItem("prea",x,(x.tipo||"Visitante")+" pré-autorizado");
 facialSyncUm(p).then(function(j){x.facialSyncEm=Date.now();x.facialLiberadoEm=Date.now();save();
 log("Facial","Visita liberada no facial: "+x.nome);
-toast("🟢 "+x.nome+" liberado — pode passar o rosto no facial!","ok");render()})
+toast("🟢 "+x.nome+" liberado — pode passar o rosto no facial!","ok");dgx();render()})
 .catch(function(e){toast("🔴 Não liberou no facial: "+e.message,"er")})}
 function cancPrea(id){var x=db.prea.filter(function(y){return y.id==id})[0];if(!x)return;ask("Cancelar a pré-autorização de "+x.nome+"?",function(){x.cancelada=Date.now();x.assCanc=assina();log("Pré-autorização","Cancelada: "+x.nome);toast("Pré-autorização cancelada");render()},"Cancelar pré-autorização","Cancelar")}
 function placaNorm(x){return String(x||"").toUpperCase().replace(/[^A-Z0-9]/g,"")}
@@ -1824,6 +1824,8 @@ function bal(x){return String(x||"").replace(/[^0-9a-z]/gi,"").toLowerCase()}
 function bgo(){var q=$("bq").value.trim(),o=$("br"),dd=$("bd");
 if(!q){GM=[];GP=[];o.innerHTML="<div class='em'>Digite nome, documento, placa ou "+L().u.toLowerCase()+" — morador ou não, tudo por aqui.</div>";dd.textContent="";return}
 var n=gsr(q,o);dd.textContent=n?n+(n>1?" resultados":" resultado"):""}
+/* v1.46.6: Enter na busca central avança (realizar cadastro ou 1ª ação) */
+function buscaEnter(){var r=$("br");if(!r)return;var b=r.querySelector("button.b");if(b)b.click()}
 function bcad(){var q=$("bq").value.trim(),dg=q.replace(/\D/g,""),o={},num=/^[\d.\-\/\s]+$/.test(q)&&dg.length>=3;
 if(num&&dg.length==11)o.doc=bcm(q);else if(num)o.doc=q;else if(/^[A-Za-z]{3}[- ]?\d/.test(q))o.placa=placaNorm(q);else o.nome=q;
 pre(o)}
