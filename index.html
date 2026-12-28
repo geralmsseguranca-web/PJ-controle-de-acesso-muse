@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- PJ Controle de Acesso — versão 1.45.4 (2026-12-28). Arquivo para o GitHub: index.html. REGRA DE VERSÃO (Paulo, 2026-12-20): toda atualização entregue incrementa PJ_VERSAO — correção +0.0.1, função nova +0.1.0 — e o resumo da entrega informa a versão nova. -->
+<!-- PJ Controle de Acesso — versão 1.46.0 (2026-12-28). Arquivo para o GitHub: index.html. REGRA DE VERSÃO (Paulo, 2026-12-20): toda atualização entregue incrementa PJ_VERSAO — correção +0.0.1, função nova +0.1.0 — e o resumo da entrega informa a versão nova. -->
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" id="mtc" content="#0b2a5b">
@@ -567,7 +567,7 @@ img[data-pjlogo]{object-fit:cover;border-radius:10px}
 </div></div>
 <script>
 /* Versão do sistema: incrementar a cada entrega (correção +0.0.1, função nova +0.1.0) e informar a versão nova no resumo. */
-var PJ_VERSAO="1.45.4";
+var PJ_VERSAO="1.46.0";
 /* ===== Tema dia/noite: claro (dia) / escuro (noite) / automático (segue o celular).
    Preferência em chave própria (pj_tema_v1): não apaga nem altera dados, login ou turno do porteiro. ===== */
 function temaPref(){try{var p=localStorage.getItem("pj_tema_v1");return(p=="light"||p=="dark")?p:"auto"}catch(e){return"auto"}}
@@ -2322,7 +2322,7 @@ function dspIcon(t){t=bn(t);if(/facial/.test(t))return "🙂";if(/biometria/.tes
 function dspTag(st){return st=="Manutenção"?'<span class="tag man">⚠️ Manutenção</span>':st=="Inativo"?'<span class="tag ina">Inativo</span>':'<span class="tag ok">Ativo</span>'}
 function dspHtml(){var l=L(),q=bn(DSPQ),xs=dspSeg().filter(function(x){return(!DSPF||x.status==DSPF)&&(!q||bn(x.nome+" "+x.tipo+" "+(x.marca||"")+" "+(x.local||"")+" "+un(x.un)+" "+(x.obs||"")).indexOf(q)>-1)}).sort(function(a,b){return String(a.nome).localeCompare(String(b.nome),"pt-BR")});
 var F=[["","Todos"],["Ativo","Ativos"],["Manutenção","⚠️ Manutenção"],["Inativo","Inativos"]];
-var row=function(x){return "<tr><td><b>"+dspIcon(x.tipo)+" "+esc(x.nome)+"</b>"+(x.obs?"<small>"+esc(x.obs)+"</small>":"")+"</td><td>"+esc(x.tipo)+(x.marca?"<small>"+esc(x.marca)+"</small>":"")+(x.integracao?"<small>"+esc(x.integracao)+"</small>":"")+(/facial/.test(bn(x.tipo))?"<small>"+esc(facialModoTxt(x.modoFacial))+"</small>":"")+"</td><td>"+esc(x.local||un(x.un)||"—")+"</td><td>"+(x.un?esc(un(x.un)):"—")+"</td><td>"+dspTag(x.status)+"</td><td>"+assHtml(assUlt(x),x.assEd?"editado":"cadastrado")+"</td><td>"+(x.ip?'<button type="button" class="b s g" onclick="dspTest(\''+x.id+'\')">Testar facial</button> ':"")+'<button type="button" class="b s o" onclick="fdsp(\''+x.id+'\')">Editar</button> <button type="button" class="b s r" onclick="delDsp(\''+x.id+'\')">Excluir</button>'+"</td></tr>"};
+var row=function(x){return "<tr><td><b>"+dspIcon(x.tipo)+" "+esc(x.nome)+"</b>"+(x.obs?"<small>"+esc(x.obs)+"</small>":"")+"</td><td>"+esc(x.tipo)+(x.marca?"<small>"+esc(x.marca)+"</small>":"")+(x.integracao?"<small>"+esc(x.integracao)+"</small>":"")+(/facial/.test(bn(x.tipo))?"<small>"+esc(facialModoTxt(x.modoFacial))+" · libera: "+esc(facCatsTxt(x))+"</small>":"")+"</td><td>"+esc(x.local||un(x.un)||"—")+"</td><td>"+(x.un?esc(un(x.un)):"—")+"</td><td>"+dspTag(x.status)+"</td><td>"+assHtml(assUlt(x),x.assEd?"editado":"cadastrado")+"</td><td>"+(x.ip?'<button type="button" class="b s g" onclick="dspTest(\''+x.id+'\')">Testar facial</button> ':"")+'<button type="button" class="b s o" onclick="fdsp(\''+x.id+'\')">Editar</button> <button type="button" class="b s r" onclick="delDsp(\''+x.id+'\')">Excluir</button>'+"</td></tr>"};
 return facialSyncCard("facres-dsp")+'<button class="b" style="margin:0 0 14px" onclick="fdsp()">➕ Novo dispositivo</button><div class="c"><h3>Dispositivos</h3>'
 +'<input id="dspq" type="search" placeholder="Buscar por nome, tipo ou local…" value="'+esc(DSPQ)+'" oninput="DSPQ=this.value;dspList()" autocomplete="off">'
 +'<div class="monf">'+F.map(function(f){return '<button type="button" class="'+(DSPF==f[0]?"on":"")+'" onclick="DSPF=\''+f[0]+'\';render()">'+f[1]+'</button>'}).join("")+'</div>'
@@ -2330,6 +2330,11 @@ return facialSyncCard("facres-dsp")+'<button class="b" style="margin:0 0 14px" o
 +'<button type="button" class="b g" onclick="facialEvBuscar(1)">🙂 Buscar eventos do facial</button> <button type="button" class="b o" onclick="facialRelogio(1)">🕐 Sincronizar horário do facial</button><p class="lg" id="dspres"></p>'
 +'<p class="lg">Cadastro e gestão dos equipamentos do local ('+(l.emp?"empresa":"condomínio")+'). A leitura por foto (facial) vai rodar no <b>servidor local do condomínio</b>, não na nuvem: a foto cadastrada do morador é enviada ao servidor local, ele compara com o rosto no equipamento e o sistema registra a entrada. Cadastre aqui o equipamento (IP e usuário; a senha fica só neste aparelho) e o servidor em Configuração → Servidor local de reconhecimento. No cadastro de cada pessoa, informe o <b>ID no facial</b> para a leitura cair no perfil certo; aqui no equipamento escolha o modo <b>Alternado</b> (entrada/saída), <b>Somente entrada</b> ou <b>Somente saída</b>.</p></div>'}
 function dspList(){var o=$("dspl");if(!o)return;var keep=DSPQ;var h=dspHtml();var m=/<div id="dspl">([\s\S]*?)<\/div><p class="lg">/.exec(h);o.innerHTML=m?m[1]:h;DSPQ=keep}
+/* v1.46.0: categorias liberadas por dispositivo facial. Sem catsFacial = todas (compatível). */
+var FAC_CATS=["Morador","Visitante","Prestador","Terceirizado","Entregador"];
+function facCat(t){t=String(t||"").replace(/ recorrente| pré-autorizado/gi,"").trim();return /morador|colaborador/i.test(t)?"Morador":t}
+function facCatOk(dev,tipo){if(!dev||!Array.isArray(dev.catsFacial))return true;return dev.catsFacial.indexOf(facCat(tipo))>-1}
+function facCatsTxt(dev){return !dev||!Array.isArray(dev.catsFacial)?"todas as categorias":(dev.catsFacial.length?dev.catsFacial.join(", "):"nenhuma categoria")}
 function fdsp(id){if(!soAdmin())return;var l=L(),x=id?(db.dsp||[]).filter(function(y){return y.id==id})[0]:null;window._dspId=x?x.id:null;
 fgo(x?"Editar dispositivo":"Novo dispositivo",
 '<div class="g g2"><div><label>Nome do dispositivo*</label><input id="dpn" autocomplete="off" placeholder="Ex.: Facial portaria principal" value="'+esc(x?x.nome:"")+'"></div>'
@@ -2343,18 +2348,21 @@ fgo(x?"Editar dispositivo":"Novo dispositivo",
 +'<div><label>Senha do equipamento</label><div class="er"><input id="dpsenha" type="password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Senha do facial" value="'+esc(x?secGetDsp(x.id):"")+'"><button type="button" class="b s o" aria-label="Mostrar ou ocultar senha" onclick="var i=document.getElementById(\'dpsenha\');i.type=i.type==\'password\'?\'text\':\'password\'">👁</button></div><small class="lg">Fica só neste aparelho (administrador). Não sobe pra nuvem nem vai no backup.</small></div>'
 +'<div><label>Tipo de integração</label><select id="dpint">'+["Manual (sem integração)","Servidor local","Nuvem do fabricante"].map(function(t){return '<option'+(x&&x.integracao==t?" selected":"")+'>'+t+'</option>'}).join("")+'</select></div>'
 +'<div><label>Modo do facial (entrada/saída)</label><select id="dpmodo"><option value="alternado"'+(!x||!x.modoFacial||x.modoFacial=="alternado"?" selected":"")+'>Alternado — passou: entrada, passou de novo: saída</option><option value="entrada"'+(x&&x.modoFacial=="entrada"?" selected":"")+'>Somente entrada</option><option value="saida"'+(x&&x.modoFacial=="saida"?" selected":"")+'>Somente saída</option></select><small class="lg">Vale para este equipamento. Padrão: Alternado.</small></div>'
++'<div style="grid-column:1/-1"><label>Categorias que liberam neste facial</label><div style="display:flex;flex-wrap:wrap;gap:10px">'
++ FAC_CATS.map(function(c){var on=!x||!Array.isArray(x.catsFacial)||x.catsFacial.indexOf(c)>-1;return '<label style="display:flex;gap:6px;align-items:center;font-weight:600"><input type="checkbox" class="dpcat" value="'+c+'"'+(on?" checked":"")+'> '+(c=="Morador"?l.m:c)+'</label>'}).join("")
++'</div><small class="lg">Ex.: facial só de morador = deixe só '+l.m+' marcado. Quem não estiver marcado não é gravado neste equipamento e é removido dele ao sincronizar.</small></div>'
 +'<div><label>Status*</label><select id="dpst">'+["Ativo","Manutenção","Inativo"].map(function(t){return '<option'+(x&&x.status==t?" selected":"")+'>'+t+'</option>'}).join("")+'</select></div></div>'
 +'<label>Observação (opcional)</label><textarea id="dpobs" placeholder="Ex.: modelo, nº de série, empresa de manutenção">'+esc(x?x.obs||"":"")+'</textarea>'
 +'<p class="lg">A leitura facial roda pelo servidor local (Configuração → Servidor local de reconhecimento). O modo escolhido vale só para este equipamento; a assinatura automática fica “Facial — nome do dispositivo”.</p>',
 x?"Salvar dispositivo":"Cadastrar dispositivo",addDsp);
 if(x)setU("dpun",x.un)}
-function addDsp(){if(!soAdmin())return;var n=$("dpn").value.trim(),tp=$("dpdsp").value,u=$("dpun").value,loc=$("dploc").value.trim(),st=$("dpst").value,obs=$("dpobs").value.trim(),marca=$("dpfmm").value,ip=$("dpip").value.trim(),porta=$("dpporta").value.trim(),usuario=$("dpusr").value.trim(),senha=$("dpsenha").value,integracao=$("dpint").value,modoFacial=$("dpmodo")?$("dpmodo").value:"alternado";
+function addDsp(){if(!soAdmin())return;var n=$("dpn").value.trim(),tp=$("dpdsp").value,u=$("dpun").value,loc=$("dploc").value.trim(),st=$("dpst").value,obs=$("dpobs").value.trim(),marca=$("dpfmm").value,ip=$("dpip").value.trim(),porta=$("dpporta").value.trim(),usuario=$("dpusr").value.trim(),senha=$("dpsenha").value,integracao=$("dpint").value,modoFacial=$("dpmodo")?$("dpmodo").value:"alternado",catsFacial=[].slice.call(document.querySelectorAll(".dpcat:checked")).map(function(c){return c.value});
 if(!n)return toast("Informe o nome do dispositivo","wa");
 if(!tp)return toast("Escolha o tipo do dispositivo","wa");
 if(u&&!segUnId(u))return toast("Local é de outro segmento (Condomínio/Empresa)","wa");
 if((db.dsp||[]).some(function(x){return x.id!=window._dspId&&(x.seg||"condominio")==segAtual()&&nrm(x.nome)==nrm(n)}))return toast("Já existe um dispositivo com esse nome neste segmento","wa");
-if(window._dspId){var x=db.dsp.filter(function(y){return y.id==window._dspId})[0];if(x){x.nome=n;x.tipo=tp;x.un=u;x.local=loc;x.status=st;x.obs=obs;x.marca=marca;x.ip=ip;x.porta=porta;x.usuario=usuario;delete x.senha;x.integracao=integracao;x.modoFacial=modoFacial;x.assEd=assina();if(!secSetDsp(x.id,senha)&&senha)toast("⚠️ A senha não coube neste aparelho e não foi guardada","wa")}log("Dispositivo","Atualizado: "+n+" ("+tp+" · "+st+")");toast("Dispositivo atualizado")}
-else{var _nid=uid();db.dsp.unshift({id:_nid,nome:n,tipo:tp,un:u,local:loc,status:st,obs:obs,marca:marca,ip:ip,porta:porta,usuario:usuario,integracao:integracao,modoFacial:modoFacial,seg:segAtual(),t:Date.now(),ass:assina()});if(!secSetDsp(_nid,senha)&&senha)toast("⚠️ A senha não coube neste aparelho e não foi guardada","wa");log("Dispositivo",n+" ("+tp+" · "+st+")");toast("Dispositivo cadastrado")}
+if(window._dspId){var x=db.dsp.filter(function(y){return y.id==window._dspId})[0];if(x){x.nome=n;x.tipo=tp;x.un=u;x.local=loc;x.status=st;x.obs=obs;x.marca=marca;x.ip=ip;x.porta=porta;x.usuario=usuario;delete x.senha;x.integracao=integracao;x.modoFacial=modoFacial;x.catsFacial=catsFacial;x.assEd=assina();if(!secSetDsp(x.id,senha)&&senha)toast("⚠️ A senha não coube neste aparelho e não foi guardada","wa")}log("Dispositivo","Atualizado: "+n+" ("+tp+" · "+st+")");toast("Dispositivo atualizado")}
+else{var _nid=uid();db.dsp.unshift({id:_nid,nome:n,tipo:tp,un:u,local:loc,status:st,obs:obs,marca:marca,ip:ip,porta:porta,usuario:usuario,integracao:integracao,modoFacial:modoFacial,catsFacial:catsFacial,seg:segAtual(),t:Date.now(),ass:assina()});if(!secSetDsp(_nid,senha)&&senha)toast("⚠️ A senha não coube neste aparelho e não foi guardada","wa");log("Dispositivo",n+" ("+tp+" · "+st+")");toast("Dispositivo cadastrado")}
 window._dspId=null;save();fgc();render()}
 function delDsp(id){if(!soAdmin())return;var x=(db.dsp||[]).filter(function(y){return y.id==id})[0];if(!x)return;
 ask("Excluir o dispositivo "+x.nome+" ("+x.tipo+")?",function(){db.dsp=db.dsp.filter(function(y){return y.id!=id});secDelDsp(id);log("Dispositivo","Excluído: "+x.nome);save();toast("Dispositivo excluído");render()},"Excluir","Excluir dispositivo")}
@@ -2388,11 +2396,11 @@ function srvTest(){var h=$("svhost").value.trim(),p=$("svporta").value.trim()||"
 var FACEV_BUSCANDO=0,FACEV_ULTIMA=0;
 function facialModoTxt(m){return m=="entrada"?"Facial: somente entrada":m=="saida"?"Facial: somente saída":"Facial: alternado (entrada/saída)"}
 function facialEvDispositivos(){return (db.dsp||[]).filter(function(x){return x.ip&&/facial/.test(bn(x.tipo))&&x.status!="Inativo"})
-.map(function(x){return{id:x.id,nome:x.nome,ip:x.ip,porta:x.porta||80,usuario:x.usuario||"admin",senha:secGetDsp(x.id),modoFacial:x.modoFacial||"alternado"}})}
+.map(function(x){return{id:x.id,nome:x.nome,ip:x.ip,porta:x.porta||80,usuario:x.usuario||"admin",senha:secGetDsp(x.id),modoFacial:x.modoFacial||"alternado",catsFacial:Array.isArray(x.catsFacial)?x.catsFacial:null}})}
 function facialEvAparelho(ev){var ds=(db.dsp||[]).filter(function(x){return /facial/.test(bn(x.tipo))});
 var d=ds.filter(function(x){return (ev.dispositivo_id&&x.id==ev.dispositivo_id)||(ev.ip&&x.ip==ev.ip)||(ev.dispositivo&&bn(x.nome)==bn(ev.dispositivo))})[0];
 if(!d&&ds.length==1)d=ds[0];
-return{nome:(d&&d.nome)||ev.dispositivo||"facial",modo:(d&&d.modoFacial)||ev.modoFacial||"alternado",id:d?d.id:""}}
+return{nome:(d&&d.nome)||ev.dispositivo||"facial",modo:(d&&d.modoFacial)||ev.modoFacial||"alternado",id:d?d.id:"",catsFacial:d&&Array.isArray(d.catsFacial)?d.catsFacial:null}}
 function facialEvPid(ev){var pid=String(ev.pessoa_id==null?"":ev.pessoa_id).trim();
 if(!pid){var m=/^usu[aá]rio\s+(.+)$/i.exec(String(ev.nome||"").trim());if(m)pid=m[1].trim()}
 return pid}
@@ -2426,6 +2434,7 @@ db.cfg.facialEvChaves.push(chave);if(db.cfg.facialEvChaves.length>600)db.cfg.fac
 var evInfo={n:pes.nome,t:pes.tipo,u:un(pes.un),un:pes.un,doc:pes.doc||"",ref:pes.ref||"",mo:pes.mo||"",dispositivo:ap.nome,modo:ap.modo,valAte:pes.valAte||0};
 var negado=ev.tipo=="negado"||(ev.erro_codigo!=null&&String(ev.erro_codigo)!==""&&String(ev.erro_codigo)!=="0")||/negad|denied|fail/i.test(String(ev.status_bruto||""));
 if(negado){logFacial("Facial","Acesso negado pelo facial: "+pes.nome+" ("+pes.tipo+(pes.un?" · "+un(pes.un):"")+") em "+ap.nome+(ev.motivo?" — "+ev.motivo:(ev.erro_codigo?" — código de erro "+ev.erro_codigo:"")),evInfo,t,ap.nome);return 1}
+if(!facCatOk(ap,pes.tipo)){evInfo.sentido="negado";logFacial("Facial","Acesso negado pelo facial: "+pes.nome+" ("+pes.tipo+") em "+ap.nome+" — categoria não liberada neste dispositivo",evInfo,t,ap.nome);return 1}
 var direcao=ap.modo=="entrada"?"entrada":ap.modo=="saida"?"saida":(aberto?"saida":"entrada");evInfo.sentido=direcao=="entrada"?"entrando":"saindo";
 if(direcao=="entrada"&&!aberto&&pes.vencida){evInfo.sentido="negado";logFacial("Facial","Acesso negado pelo facial: "+pes.nome+" ("+pes.tipo+(pes.un?" · "+un(pes.un):"")+") em "+ap.nome+" — "+pes.vencida,evInfo,t,ap.nome);
 if(pes.rec&&pes.col&&temFacial()&&facialSrv()&&!(pes.rec.facialRemovidoEm&&pes.rec.facialRemovidoEm>(pes.valAte||0))){var _pr=pes.rec;facialRemoverUm(facialItem(pes.col,_pr,pes.tipo)).then(function(){_pr.facialRemovidoEm=Date.now();save();log("Facial","Removido do facial por validade vencida: "+pes.nome)}).catch(function(){})}
@@ -2503,10 +2512,10 @@ if(out.some(function(o){return dupSame(o.nome,o.doc,x.nome,x.doc)}))return;
 out.push(facialItem("vi",x,x.tipo||"Visitante"))});
 return out}
 function facialSrv(){var v=db.cfg.srv||{};return v.host?{host:v.host,porta:v.porta||"8765"}:null}
-function facialSyncUm(p){var v=facialSrv();if(!v)return Promise.reject(new Error("servidor local não cadastrado (Configuração → Servidor local de reconhecimento)"));
+function facialSyncUmRaw(p,devs){var v=facialSrv();if(!v)return Promise.reject(new Error("servidor local não cadastrado (Configuração → Servidor local de reconhecimento)"));
 var ctl=("AbortController" in window)?new AbortController():null,tm=setTimeout(function(){if(ctl)ctl.abort()},60000);
 return fetch("http://"+v.host+":"+v.porta+"/cadastro",{method:"POST",headers:{"Content-Type":"application/json","X-Token":secGetToken()},
-body:JSON.stringify({id:p.col+"-"+p.id,facial_id:p.facialId||"",nome:p.nome,tipo:p.tipo,documento:p.doc,unidade:p.unidade,foto:p.foto,validade_ate:p.valAte||0,dispositivos:facialEvDispositivos()}),signal:ctl?ctl.signal:undefined})
+body:JSON.stringify({id:p.col+"-"+p.id,facial_id:p.facialId||"",nome:p.nome,tipo:p.tipo,documento:p.doc,unidade:p.unidade,foto:p.foto,validade_ate:p.valAte||0,dispositivos:devs||facialEvDispositivos()}),signal:ctl?ctl.signal:undefined})
 .then(function(resp){return resp.json().catch(function(){return{}}).then(function(j){clearTimeout(tm);
 if(!resp.ok)throw new Error(j.erro||j.mensagem||("servidor respondeu "+resp.status+" — atualize o servidor.py (v1.7.0) no computador da portaria"));
 if(j.ok===false){var _t=(j.resultados&&j.resultados[0]&&j.resultados[0].tentativas)||[];throw new Error((j.mensagem||j.erro||"não gravado no equipamento").replace(/^🔴\s*/,"")+(_t.length?" Tentativas: "+_t.join(" | "):""))}
@@ -2515,10 +2524,13 @@ return j})})
 if(e&&e.message&&!/fetch|abort|network/i.test(e.message))throw e;
 throw new Error("servidor local não respondeu em "+v.host+":"+v.porta+" — confira o programa aberto no computador da portaria, a mesma rede e o token")})}
 
-function facialRemoverUm(p){var v=facialSrv();if(!v)return Promise.reject(new Error("servidor local não cadastrado (Configuração → Servidor local de reconhecimento) — remoção do facial não sincronizada"));
+function facialSyncUm(p){var devs=facialEvDispositivos(),ok=devs.filter(function(d){return facCatOk(d,p.tipo)}),nao=devs.filter(function(d){return !facCatOk(d,p.tipo)});
+var remover=nao.length?facialRemoverUm(p,nao).catch(function(){return null}):Promise.resolve(null);
+return remover.then(function(){if(!ok.length)return{ok:true,mensagem:"🟡 "+p.nome+" ("+facCat(p.tipo)+") não liberado em nenhum facial — removido dos equipamentos."};return facialSyncUmRaw(p,ok)})}
+function facialRemoverUm(p,devs){var v=facialSrv();if(!v)return Promise.reject(new Error("servidor local não cadastrado (Configuração → Servidor local de reconhecimento) — remoção do facial não sincronizada"));
 var ctl=("AbortController" in window)?new AbortController():null,tm=setTimeout(function(){if(ctl)ctl.abort()},30000);
 return fetch("http://"+v.host+":"+v.porta+"/remover-facial",{method:"POST",headers:{"Content-Type":"application/json","X-Token":secGetToken()},
-body:JSON.stringify({id:p.col+"-"+p.id,nome:p.nome,tipo:p.tipo,documento:p.doc,facial_id:p.facialId||"",dispositivos:facialEvDispositivos()}),signal:ctl?ctl.signal:undefined})
+body:JSON.stringify({id:p.col+"-"+p.id,nome:p.nome,tipo:p.tipo,documento:p.doc,facial_id:p.facialId||"",dispositivos:devs||facialEvDispositivos()}),signal:ctl?ctl.signal:undefined})
 .then(function(resp){return resp.json().catch(function(){return{}}).then(function(j){clearTimeout(tm);
 if(!resp.ok)throw new Error(j.erro||j.mensagem||("servidor respondeu "+resp.status+" — atualize o servidor.py (v1.7.0) no computador da portaria"));
 if(j.ok===false)throw new Error((j.mensagem||j.erro||"remoção do equipamento não confirmada").replace(/^🔴\s*/,""));
