@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- PJ Controle de Acesso — versão 1.46.8 (2026-12-28). Arquivo para o GitHub: index.html. REGRA DE VERSÃO (Paulo, 2026-12-20): toda atualização entregue incrementa PJ_VERSAO — correção +0.0.1, função nova +0.1.0 — e o resumo da entrega informa a versão nova. -->
+<!-- PJ Controle de Acesso — versão 1.46.9 (2026-12-28). Arquivo para o GitHub: index.html. REGRA DE VERSÃO (Paulo, 2026-12-20): toda atualização entregue incrementa PJ_VERSAO — correção +0.0.1, função nova +0.1.0 — e o resumo da entrega informa a versão nova. -->
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" id="mtc" content="#0b2a5b">
@@ -533,6 +533,17 @@ img[data-pjlogo]{object-fit:cover;border-radius:10px}
 :root[data-theme="dark"] #drw .drwh{background:#001233}
 #drw .drwlock{flex:none;width:100%;max-width:none;height:150px;object-fit:contain;object-position:center;border-radius:0;margin:0;background:#001233}
 #drw #drwx{position:absolute;top:8px;right:8px;z-index:2;background:rgba(4,16,31,.55);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+
+/* v1.46.9: balão do morador no celular — maior, informações na vertical,
+   leitura fácil e sem precisar rolar a tela. */
+body.morador-celular #ab2,body.morador-celular #dg{width:calc(var(--vvw,100vw) - 16px);max-width:calc(var(--vvw,100vw) - 16px);max-height:calc(var(--vvh,100dvh) - 24px)}
+body.morador-celular #ab2 .dy,body.morador-celular #dg .dy{overflow:hidden;padding:10px 18px 14px}
+body.morador-celular .bxinfo{font-size:18px;gap:2px}
+body.morador-celular .bxinfo .rw2{flex-direction:column;gap:1px;padding:7px 0}
+body.morador-celular .bxinfo .rw2 span{font-size:12.5px;text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+body.morador-celular .bxinfo .rw2 b{text-align:left;font-size:18px;line-height:1.35}
+body.morador-celular #ab2 .dh b,body.morador-celular #dg .dh b{font-size:19px}
+body.morador-celular #ab2 .df .b,body.morador-celular #dg .df .b{font-size:16px;padding:14px 10px}
 </style></head><body>
 <header id="hd"><button id="hm" type="button" aria-label="Abrir menu" aria-haspopup="true" aria-expanded="false" aria-controls="drw" onclick="drwt()">☰</button><img class="lg" data-pjlogo="hex" alt="Logo PJ Tecnologia e Sistemas"><div class="ht"><b>PJ Controle de Acesso</b><small>Tecnologia e Sistemas<span id="csync" class="syncpill local" onclick="cloudRefresh(1)" title="Toque para atualizar agora"><span class="sd"></span><span class="stx">Local</span><span class="sric" aria-hidden="true">↻</span></span></small></div><button id="bfb" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="bl" aria-label="Buscar por nome, documento, placa ou unidade" onclick="bft()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>Buscar</button></header>
 <nav id="nv" aria-label="Acesso rápido"></nav><div id="calert" role="alert"></div><div id="drw2" onclick="drwc()"></div><aside id="drw" aria-label="Menu" aria-hidden="true"><div class="drwh"><img class="drwlock" data-pjlogo="full" alt="PJ Tecnologia e Sistemas — Inovação que conecta. Tecnologia que transforma."><button id="drwx" type="button" aria-label="Fechar menu" onclick="drwc()">✕</button></div><div id="drwb"></div></aside><main id="mn"></main><div id="t" role="status" aria-live="polite"></div><div id="dv2" onclick="dgb()"></div><div id="dg" role="dialog" aria-modal="true" aria-hidden="true"></div>
@@ -567,7 +578,7 @@ img[data-pjlogo]{object-fit:cover;border-radius:10px}
 </div></div>
 <script>
 /* Versão do sistema: incrementar a cada entrega (correção +0.0.1, função nova +0.1.0) e informar a versão nova no resumo. */
-var PJ_VERSAO="1.46.8";
+var PJ_VERSAO="1.46.9";
 /* ===== Tema dia/noite: claro (dia) / escuro (noite) / automático (segue o celular).
    Preferência em chave própria (pj_tema_v1): não apaga nem altera dados, login ou turno do porteiro. ===== */
 function temaPref(){try{var p=localStorage.getItem("pj_tema_v1");return(p=="light"||p=="dark")?p:"auto"}catch(e){return"auto"}}
