@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- PJ Controle de Acesso — versão 1.45.3 (2026-12-28). Arquivo para o GitHub: index.html. REGRA DE VERSÃO (Paulo, 2026-12-20): toda atualização entregue incrementa PJ_VERSAO — correção +0.0.1, função nova +0.1.0 — e o resumo da entrega informa a versão nova. -->
+<!-- PJ Controle de Acesso — versão 1.45.4 (2026-12-28). Arquivo para o GitHub: index.html. REGRA DE VERSÃO (Paulo, 2026-12-20): toda atualização entregue incrementa PJ_VERSAO — correção +0.0.1, função nova +0.1.0 — e o resumo da entrega informa a versão nova. -->
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" id="mtc" content="#0b2a5b">
@@ -567,7 +567,7 @@ img[data-pjlogo]{object-fit:cover;border-radius:10px}
 </div></div>
 <script>
 /* Versão do sistema: incrementar a cada entrega (correção +0.0.1, função nova +0.1.0) e informar a versão nova no resumo. */
-var PJ_VERSAO="1.45.3";
+var PJ_VERSAO="1.45.4";
 /* ===== Tema dia/noite: claro (dia) / escuro (noite) / automático (segue o celular).
    Preferência em chave própria (pj_tema_v1): não apaga nem altera dados, login ou turno do porteiro. ===== */
 function temaPref(){try{var p=localStorage.getItem("pj_tema_v1");return(p=="light"||p=="dark")?p:"auto"}catch(e){return"auto"}}
@@ -2462,7 +2462,7 @@ else facialEvStatus("🟢 Eventos do facial: consulta ao equipamento respondeu �
 .catch(function(e){clearTimeout(tm);FACEV_BUSCANDO=0;
 facialEvStatus("🔴 Não consegui buscar eventos do facial: "+(e&&e.message?e.message:"servidor local não respondeu")+" — confira o programa aberto no computador da portaria, a mesma rede, o token e se o servidor.py está atualizado (v1.7.0).")})}
 function vv(){return typeof v!="undefined"?v:""}
-setInterval(function(){if(facialSrv()&&secGetToken())facialEvBuscar(0)},3000); /* v1.19.0: passagem quase instantanea (antes 20s) */
+setInterval(function(){if(facialSrv()&&secGetToken())facialEvBuscar(0)},1000); /* v1.19.0: passagem quase instantanea (antes 20s) */
 setTimeout(function(){if(facialSrv()&&secGetToken())facialEvBuscar(0)},1000);
 /* Relogio do facial: botao em Dispositivos + automatico a cada 10 min
    (o servidor tenta de novo em 1 min quando falha). */
