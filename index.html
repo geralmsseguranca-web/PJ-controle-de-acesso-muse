@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- PJ Controle de Acesso — versão 1.46.6 (2026-12-28). Arquivo para o GitHub: index.html. REGRA DE VERSÃO (Paulo, 2026-12-20): toda atualização entregue incrementa PJ_VERSAO — correção +0.0.1, função nova +0.1.0 — e o resumo da entrega informa a versão nova. -->
+<!-- PJ Controle de Acesso — versão 1.46.8 (2026-12-28). Arquivo para o GitHub: index.html. REGRA DE VERSÃO (Paulo, 2026-12-20): toda atualização entregue incrementa PJ_VERSAO — correção +0.0.1, função nova +0.1.0 — e o resumo da entrega informa a versão nova. -->
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" id="mtc" content="#0b2a5b">
@@ -515,7 +515,7 @@ img[data-pjlogo]{object-fit:cover;border-radius:10px}
 #drw .drwh{background:#04101f;padding:12px 14px}
 #drw .drwlock{flex:1;min-width:0;width:100%;max-width:250px;height:auto;display:block;margin:0 auto}
 #lgn .lgo{flex-direction:column;align-items:center;text-align:center;gap:8px}
-#lgn .lgolock{width:100%;max-width:270px;height:auto;display:block;border-radius:14px;box-shadow:0 8px 22px rgba(4,16,31,.35)}
+#lgn .lgolock{width:100%;max-width:270px;height:160px;object-fit:contain;background:#001233;display:block;border-radius:14px;box-shadow:0 8px 22px rgba(4,16,31,.35)}
 .verlock{width:100%;max-width:230px;height:auto;display:block;margin:0 auto 8px;border-radius:12px}
 
 /* v1.44.1: sombra 3D bem mais forte no entorno de todos os balões —
@@ -531,7 +531,7 @@ img[data-pjlogo]{object-fit:cover;border-radius:10px}
    no canto, sem roubar largura da logo. Só visual. */
 #drw .drwh{position:relative;display:block;flex:none;padding:0;background:#001233;overflow:hidden}
 :root[data-theme="dark"] #drw .drwh{background:#001233}
-#drw .drwlock{flex:none;width:100%;max-width:none;height:auto;object-fit:contain;border-radius:0;margin:0}
+#drw .drwlock{flex:none;width:100%;max-width:none;height:150px;object-fit:contain;object-position:center;border-radius:0;margin:0;background:#001233}
 #drw #drwx{position:absolute;top:8px;right:8px;z-index:2;background:rgba(4,16,31,.55);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 </style></head><body>
 <header id="hd"><button id="hm" type="button" aria-label="Abrir menu" aria-haspopup="true" aria-expanded="false" aria-controls="drw" onclick="drwt()">☰</button><img class="lg" data-pjlogo="hex" alt="Logo PJ Tecnologia e Sistemas"><div class="ht"><b>PJ Controle de Acesso</b><small>Tecnologia e Sistemas<span id="csync" class="syncpill local" onclick="cloudRefresh(1)" title="Toque para atualizar agora"><span class="sd"></span><span class="stx">Local</span><span class="sric" aria-hidden="true">↻</span></span></small></div><button id="bfb" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="bl" aria-label="Buscar por nome, documento, placa ou unidade" onclick="bft()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>Buscar</button></header>
@@ -567,7 +567,7 @@ img[data-pjlogo]{object-fit:cover;border-radius:10px}
 </div></div>
 <script>
 /* Versão do sistema: incrementar a cada entrega (correção +0.0.1, função nova +0.1.0) e informar a versão nova no resumo. */
-var PJ_VERSAO="1.46.6";
+var PJ_VERSAO="1.46.8";
 /* ===== Tema dia/noite: claro (dia) / escuro (noite) / automático (segue o celular).
    Preferência em chave própria (pj_tema_v1): não apaga nem altera dados, login ou turno do porteiro. ===== */
 function temaPref(){try{var p=localStorage.getItem("pj_tema_v1");return(p=="light"||p=="dark")?p:"auto"}catch(e){return"auto"}}
