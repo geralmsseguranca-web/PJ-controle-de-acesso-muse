@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- PJ Controle de Acesso — versão 1.46.1 (2026-12-28). Arquivo para o GitHub: index.html. REGRA DE VERSÃO (Paulo, 2026-12-20): toda atualização entregue incrementa PJ_VERSAO — correção +0.0.1, função nova +0.1.0 — e o resumo da entrega informa a versão nova. -->
+<!-- PJ Controle de Acesso — versão 1.46.2 (2026-12-28). Arquivo para o GitHub: index.html. REGRA DE VERSÃO (Paulo, 2026-12-20): toda atualização entregue incrementa PJ_VERSAO — correção +0.0.1, função nova +0.1.0 — e o resumo da entrega informa a versão nova. -->
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" id="mtc" content="#0b2a5b">
@@ -567,7 +567,7 @@ img[data-pjlogo]{object-fit:cover;border-radius:10px}
 </div></div>
 <script>
 /* Versão do sistema: incrementar a cada entrega (correção +0.0.1, função nova +0.1.0) e informar a versão nova no resumo. */
-var PJ_VERSAO="1.46.1";
+var PJ_VERSAO="1.46.2";
 /* ===== Tema dia/noite: claro (dia) / escuro (noite) / automático (segue o celular).
    Preferência em chave própria (pj_tema_v1): não apaga nem altera dados, login ou turno do porteiro. ===== */
 function temaPref(){try{var p=localStorage.getItem("pj_tema_v1");return(p=="light"||p=="dark")?p:"auto"}catch(e){return"auto"}}
@@ -2378,7 +2378,7 @@ if(u&&!segUnId(u))return toast("Local é de outro segmento (Condomínio/Empresa)
 if((db.dsp||[]).some(function(x){return x.id!=window._dspId&&(x.seg||"condominio")==segAtual()&&nrm(x.nome)==nrm(n)}))return toast("Já existe um dispositivo com esse nome neste segmento","wa");
 if(window._dspId){var x=db.dsp.filter(function(y){return y.id==window._dspId})[0];if(x){x.nome=n;x.tipo=tp;x.un=u;x.local=loc;x.status=st;x.obs=obs;x.marca=marca;x.ip=ip;x.porta=porta;x.usuario=usuario;delete x.senha;x.integracao=integracao;x.modoFacial=modoFacial;x.catsFacial=catsFacial;x.assEd=assina();if(!secSetDsp(x.id,senha)&&senha)toast("⚠️ A senha não coube neste aparelho e não foi guardada","wa")}log("Dispositivo","Atualizado: "+n+" ("+tp+" · "+st+")");toast("Dispositivo atualizado")}
 else{var _nid=uid();db.dsp.unshift({id:_nid,nome:n,tipo:tp,un:u,local:loc,status:st,obs:obs,marca:marca,ip:ip,porta:porta,usuario:usuario,integracao:integracao,modoFacial:modoFacial,catsFacial:catsFacial,seg:segAtual(),t:Date.now(),ass:assina()});if(!secSetDsp(_nid,senha)&&senha)toast("⚠️ A senha não coube neste aparelho e não foi guardada","wa");log("Dispositivo",n+" ("+tp+" · "+st+")");toast("Dispositivo cadastrado")}
-window._dspId=null;save();fgc();render()}
+window._dspId=null;save();fgc();render();if(/facial/.test(bn(tp))&&facialSrv()){toast("🙂 Sincronizando categorias com o facial…","wa");setTimeout(function(){facialSyncGeral("facres-dsp")},400)}}
 function delDsp(id){if(!soAdmin())return;var x=(db.dsp||[]).filter(function(y){return y.id==id})[0];if(!x)return;
 ask("Excluir o dispositivo "+x.nome+" ("+x.tipo+")?",function(){db.dsp=db.dsp.filter(function(y){return y.id!=id});secDelDsp(id);log("Dispositivo","Excluído: "+x.nome);save();toast("Dispositivo excluído");render()},"Excluir","Excluir dispositivo")}
 function dspTest(id){var x=(db.dsp||[]).filter(function(y){return y.id==id})[0];if(!x)return;var r=$("dspres");var v=db.cfg.srv||{};
