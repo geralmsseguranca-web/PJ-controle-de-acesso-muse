@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- PJ Controle de Acesso — versão 1.47.0 (2026-12-28). Arquivo para o GitHub: index.html. REGRA DE VERSÃO (Paulo, 2026-12-20): toda atualização entregue incrementa PJ_VERSAO — correção +0.0.1, função nova +0.1.0 — e o resumo da entrega informa a versão nova. -->
+<!-- PJ Controle de Acesso — versão 1.47.3 (2026-12-28). Arquivo para o GitHub: index.html. REGRA DE VERSÃO (Paulo, 2026-12-20): toda atualização entregue incrementa PJ_VERSAO — correção +0.0.1, função nova +0.1.0 — e o resumo da entrega informa a versão nova. -->
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" id="mtc" content="#0b2a5b">
@@ -552,6 +552,24 @@ body.morador-celular #ab2 .df .b,body.morador-celular #dg .df .b{font-size:16px;
 #fgb .g2,#pgb .g2{grid-template-columns:repeat(3,1fr)}
 #fgb .pby,#pgb .pby{overflow:hidden}
 }
+
+/* v1.47.1: tela da portaria no computador — botões de ação na lateral
+   direita, campos ocupando o resto sem sobrar nem esconder nada. */
+@media(min-width:900px){
+#pgb .pby{position:relative;padding-right:252px}
+#pgb .pbt{position:absolute;top:6px;right:18px;width:220px;flex-direction:column;margin:0}
+#pgb .pbt .b{width:100%;padding:16px 10px;font-size:15px}
+#pgb .pnt{margin-right:0}
+}
+
+/* v1.47.3: Monitoramento compacto — última passagem menor pra caber
+   junto com últimos 10 acessos e ao vivo na mesma tela. */
+@media(min-width:900px){
+.faclive{grid-template-columns:150px minmax(150px,1fr) minmax(280px,2.2fr);gap:10px;padding:10px 14px}
+.faclive .flfoto{width:150px;min-height:150px}
+.faclive .flinfo b{font-size:19px}
+.faclive .fldado{padding:6px 9px}
+}
 </style></head><body>
 <header id="hd"><button id="hm" type="button" aria-label="Abrir menu" aria-haspopup="true" aria-expanded="false" aria-controls="drw" onclick="drwt()">☰</button><img class="lg" data-pjlogo="hex" alt="Logo PJ Tecnologia e Sistemas"><div class="ht"><b>PJ Controle de Acesso</b><small>Tecnologia e Sistemas<span id="csync" class="syncpill local" onclick="cloudRefresh(1)" title="Toque para atualizar agora"><span class="sd"></span><span class="stx">Local</span><span class="sric" aria-hidden="true">↻</span></span></small></div><button id="bfb" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="bl" aria-label="Buscar por nome, documento, placa ou unidade" onclick="bft()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>Buscar</button></header>
 <nav id="nv" aria-label="Acesso rápido"></nav><div id="calert" role="alert"></div><div id="drw2" onclick="drwc()"></div><aside id="drw" aria-label="Menu" aria-hidden="true"><div class="drwh"><img class="drwlock" data-pjlogo="full" alt="PJ Tecnologia e Sistemas — Inovação que conecta. Tecnologia que transforma."><button id="drwx" type="button" aria-label="Fechar menu" onclick="drwc()">✕</button></div><div id="drwb"></div></aside><main id="mn"></main><div id="t" role="status" aria-live="polite"></div><div id="dv2" onclick="dgb()"></div><div id="dg" role="dialog" aria-modal="true" aria-hidden="true"></div>
@@ -586,7 +604,7 @@ body.morador-celular #ab2 .df .b,body.morador-celular #dg .df .b{font-size:16px;
 </div></div>
 <script>
 /* Versão do sistema: incrementar a cada entrega (correção +0.0.1, função nova +0.1.0) e informar a versão nova no resumo. */
-var PJ_VERSAO="1.47.0";
+var PJ_VERSAO="1.47.3";
 /* ===== Tema dia/noite: claro (dia) / escuro (noite) / automático (segue o celular).
    Preferência em chave própria (pj_tema_v1): não apaga nem altera dados, login ou turno do porteiro. ===== */
 function temaPref(){try{var p=localStorage.getItem("pj_tema_v1");return(p=="light"||p=="dark")?p:"auto"}catch(e){return"auto"}}
@@ -2015,9 +2033,13 @@ if(!open.length)return h+'<div class="em">'+((MONQ||MONF)?"Ninguém no local com
 return h+tbl(["Nome","Tipo",L().u,"Entrada","Permanência","Veículo",""],open.map(function(x){return "<tr class='cat-"+catCls(x.tipo)+" rowtap' role='button' tabindex='0' title='Toque para dar baixa' onclick=\"bxa('"+x.id+"')\" onkeydown=\"if(event.key=='Enter'||event.key==' '){event.preventDefault();bxa('"+x.id+"')}\"><td class='wr'><span class='nmav'>"+avatar(x.nome,x.foto||fotoDe(x.nome,x.doc),28)+"<span><b>"+esc(x.nome)+"</b>"+(x.tipo!="Morador"?"<small>"+esc(valTxt("vi",x))+"</small>":"")+"</span></span></td><td>"+catTag(x.tipo)+"</td><td class='uncol'>"+esc(un(x.un))+"</td><td class='dt'>"+fmt2(x.ent)+(x.origem=="facial"?"<br>"+sentidoTag("entrando"):"")+"</td><td class='m'><b>"+fd(Date.now()-x.ent)+"</b>"+(late(x)?'<br><span class="monlate">⚠️ acima do tempo máximo</span>':"")+"</td><td>"+(x.placa?"🚗 "+esc(x.placa):"Pedestre")+"</td><td><button type='button' class='b s r bxbtn' title='Registrar saída manual' onclick=\"event.stopPropagation();bxa('"+x.id+"')\">⬇ Saída</button></td></tr>"}),"","cols stick",[23,14,7,17,12,13,14],0)+'</div>'}
 function evRw(a,b){return b?'<div class="rw2"><span>'+a+'</span><b>'+b+'</b></div>':""}
 function monList(){return monOpenHtml()}
+/* v1.47.2: últimos 10 acessos no Monitoramento, do mais recente pra baixo */
+function monUltimos(){var xs=(db.vi||[]).filter(function(x){return segUnId(x.un)}).map(function(x){return{x:x,t:Math.max(x.ent||0,x.sai||0),saiu:!!x.sai&&(x.sai||0)>=(x.ent||0)}}).sort(function(a,b){return b.t-a.t}).slice(0,10);
+if(!xs.length)return "";
+return '<div class="c"><h3>🕘 Últimos 10 acessos</h3>'+xs.map(function(o){var x=o.x;return '<div style="display:flex;gap:10px;align-items:center;padding:6px 2px;border-bottom:1px solid var(--bd)"><b style="font-size:18px">'+(o.saiu?'<span style="color:#dc2626">⬇</span>':'<span style="color:#16a34a">⬆</span>')+'</b><span style="flex:1;min-width:0"><b>'+esc(x.nome)+'</b> '+catTag(x.tipo)+'<br><small>'+esc(un(x.un))+' · '+(o.saiu?"Saindo":"Entrando")+'</small></span><small>'+fmt(o.t)+'</small></div>'}).join("")+'</div>'}
 function monHtml(){var F=[["","Todos no local"],["Morador",(L().emp?"💼 ":"🏠 ")+tl("Morador")+"s"],["Visitante","🧍 Visitantes"],["Prestador","🛠️ Prestadores"],["Terceirizado","🦺 Terceirizados"],["Entregador","🛵 Entregadores"]];
 return facialLiveHtml()+'<div id="monc">'+monCounters()+'</div><div class="c"><h3>🔴 Monitoramento — ao vivo</h3><p class="lg">Última passagem e quem está no local agora. Entradas, saídas e eventos anteriores ficam no Histórico, sem duplicar aqui.</p><input id="monq" type="search" placeholder="Buscar por nome, '+L().u.toLowerCase()+', placa…" value="'+esc(MONQ)+'" oninput="MONQ=this.value;monTick()" autocomplete="off"><div class="monf">'+F.map(function(f){return '<button type="button" class="'+(MONF==f[0]?"on":"")+'" onclick="MONF=\''+f[0]+'\';render()">'+f[1]+'</button>'}).join("")+'</div><div id="monl">'+monList()+'</div><button type="button" class="b o" onclick="go(\'hist\')">🕘 Ver Histórico de acessos</button></div>'}
-function monTick(){var c=$("monc"),l=$("monl"),y=window.scrollY,f=$("faclive");if(f){var tmp=document.createElement("div");tmp.innerHTML=facialLiveHtml();f.replaceWith(tmp.firstChild)}if(c)c.innerHTML=monCounters();if(l)l.innerHTML=monList();if(Math.abs(window.scrollY-y)>2)window.scrollTo(0,y)}
+function monTick(){var c=$("monc"),l=$("monl"),y=window.scrollY,f=$("faclive");if(f){var tmp=document.createElement("div");tmp.innerHTML=facialLiveHtml();f.replaceWith(tmp.firstChild)}if(c)c.innerHTML=monCounters();var u=$("monu");if(u)u.innerHTML=monUltimos();if(l)l.innerHTML=monList();if(Math.abs(window.scrollY-y)>2)window.scrollTo(0,y)}
 
 /* Chaves */
 function chvHtml(){var ks=(db.chv||[]).filter(function(k){return segUnId(k.dep)}).slice().sort(function(a,b){return String(a.nome).localeCompare(String(b.nome),"pt-BR")});
