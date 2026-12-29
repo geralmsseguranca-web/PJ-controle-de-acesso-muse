@@ -761,27 +761,35 @@ main .b{min-height:34px;padding-top:6px;padding-bottom:6px}
 main th,main td{padding:4px 8px}
 }
 
-/* v1.49.18: cadastro de morador em colunas, botões pequenos (só CSS) */
-#dg:has(.fotobox){width:min(980px,calc(100vw - 16px))!important;max-width:none!important}
-#dg *:has(>.fotobox){columns:200px 4;column-gap:12px}
-#dg *:has(>.fotobox)>label{margin:4px 0 2px!important;font-size:12px;break-after:avoid;display:block}
-#dg *:has(>.fotobox)>*{break-inside:avoid}
-#dg *:has(>.fotobox)>input,#dg *:has(>.fotobox)>select{padding:6px 8px!important;min-height:0;margin:0!important;break-before:avoid}
-#dg *:has(>.fotobox) small.lg,#dg .fotobox .fb>small{display:none}
-#dg *:has(>.fotobox)>.fotobox{column-span:all;display:flex;gap:8px;padding:6px;margin:6px 0 0!important;align-items:center}
+/* v1.49.19: cadastro do morador em grade; veículos em linha própria */
+#dg:has(.fotobox){width:min(1000px,calc(100vw - 16px))!important;max-width:none!important}
+#dg .fotobox{display:flex;gap:8px;padding:6px;margin:6px 0 0;align-items:center}
 #dg .fotobox>span{zoom:.7}
+#dg .fotobox .fb>small{display:none}
 #dg .fotobox .fbtns{display:flex!important;flex-direction:row!important;flex-wrap:wrap;gap:6px;margin:4px 0 0!important}
-#dg .fotobox .b,#dg *:has(>.fotobox)>p .b,#dg *:has(>.fotobox)>div>.b{width:auto!important;min-height:30px!important;padding:4px 10px!important;margin:0!important;font-size:12.5px;flex:0 0 auto}
-#dg *:has(>.fotobox)>p{margin:6px 0 0!important}
-#dg *:has(>.fotobox) .g2{display:flex!important;gap:6px!important;margin:0}
-#dg *:has(>.fotobox) .g2>select{flex:1;min-width:0;width:100%;padding:6px 8px!important}
-#dg *:has(>.fotobox) .c{margin:6px 0 0!important;padding:8px!important}
-#dg *:has(>.fotobox) .c h3{font-size:13px;margin:0 0 4px}
-#dg *:has(>.fotobox) p.lg,#mveiL>p,#mveiL>small{display:none}
-#dg *:has(>.fotobox)>p.rh{margin:0!important;font-size:12px}
-#dg *:has(>.fotobox) .prw select{padding:6px 8px!important;min-height:0}
-#dg *:has(>.fotobox) .prw .b{min-height:30px!important;margin:0!important;padding:2px 10px!important}
-#dg .fotobox .fbtns .ck{flex:1 1 200px;font-size:12px;margin:0}
+#dg .fotobox .fbtns .ck{flex:1 1 180px;font-size:12px;margin:0}
+#dg .fotobox .b,.cadg .b{width:auto!important;min-height:30px!important;padding:4px 10px!important;margin:0!important;font-size:12.5px;flex:0 0 auto}
+.cadg{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px 12px;align-items:start;grid-auto-flow:row dense}
+.cadg>*{min-width:0;margin:0!important}
+.cadg>.full{grid-column:1/-1}
+.cadg>.topo{grid-column:1/-1;order:-1}
+.cadg>.fim{grid-column:1/-1;order:5}
+.cadg label{margin:0 0 2px!important;font-size:12px}
+.cadg input:not([type=checkbox]):not([type=file]),.cadg select{padding:6px 8px!important;min-height:0;margin:0!important;max-width:100%}
+.cadg small.lg,.cadg p.lg:not(#facres-pessoa),#mveiL>small{display:none}
+.cadg .g2{display:flex!important;gap:6px!important}
+.cadg .g2>select{flex:1;min-width:0}
+.cadg .c{padding:8px!important}
+.cadg .c h3{font-size:13px;margin:0 0 4px}
+.cadg #mveiL>*{margin:0 0 6px!important}
+.cadg .prw .b{padding:2px 10px!important}
+@media(max-width:700px){.cadg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.cadg{grid-template-columns:minmax(0,1fr)}}
+#dg .fotobox .fbtns{align-items:center}
+#dg .fotobox .fbtns .b{height:34px;align-self:center}
+.cadg .c{margin:0!important}
+.cadg>.topo{font-size:12px}
+.cadg .prw .b{height:32px;min-height:0!important;align-self:center}
 </style></head><body>
 <header id="hd"><button id="hm" type="button" aria-label="Abrir menu" aria-haspopup="true" aria-expanded="false" aria-controls="drw" onclick="drwt()">☰</button><img class="lg" data-pjlogo="hex" alt="Logo PJ Tecnologia e Sistemas"><div class="ht"><b>PJ Controle de Acesso</b><small>Tecnologia e Sistemas<span id="csync" class="syncpill local" onclick="cloudRefresh(1)" title="Toque para atualizar agora"><span class="sd"></span><span class="stx">Local</span><span class="sric" aria-hidden="true">↻</span></span></small></div><button id="bfb" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="bl" aria-label="Buscar por nome, documento, placa ou unidade" onclick="bft()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>Buscar</button></header>
 <nav id="nv" aria-label="Acesso rápido"></nav><div id="calert" role="alert"></div><div id="drw2" onclick="drwc()"></div><aside id="drw" aria-label="Menu" aria-hidden="true"><div class="drwh"><img class="drwlock" data-pjlogo="full" alt="PJ Tecnologia e Sistemas — Inovação que conecta. Tecnologia que transforma."><button id="drwx" type="button" aria-label="Fechar menu" onclick="drwc()">✕</button></div><div id="drwb"></div></aside><main id="mn"></main><div id="t" role="status" aria-live="polite"></div><div id="dv2" onclick="dgb()"></div><div id="dg" role="dialog" aria-modal="true" aria-hidden="true"></div>
@@ -816,7 +824,7 @@ main th,main td{padding:4px 8px}
 </div></div>
 <script>
 /* Versão do sistema: incrementar a cada entrega (correção +0.0.1, função nova +0.1.0) e informar a versão nova no resumo. */
-var PJ_VERSAO="1.49.18";
+var PJ_VERSAO="1.49.19";
 /* ===== Tema dia/noite: claro (dia) / escuro (noite) / automático (segue o celular).
    Preferência em chave própria (pj_tema_v1): não apaga nem altera dados, login ou turno do porteiro. ===== */
 function temaPref(){try{var p=localStorage.getItem("pj_tema_v1");return(p=="light"||p=="dark")?p:"auto"}catch(e){return"auto"}}
@@ -1027,8 +1035,21 @@ function facialIdUsados(){var u={};["mo","rcr","prea"].forEach(function(c){(db[c
 function facialIdLivre(){var u=facialIdUsados(),n=1;while(u[String(n)])n++;return String(n)}
 function facialIdGarantir(col,x){if(x.facialId&&!facialIdDup(x.facialId,col,x.id,{nome:x.nome,doc:x.cpf||x.doc||"",ref:col=="mo"?"mo:"+x.id:"cad:"+x.id}))return x.facialId;var novo=facialIdLivre();x.facialId=novo;save();toast("🆔 ID no facial gerado para "+x.nome+": "+novo,"ok");return novo}
 function facialIdAutoCampo(fidId){var e=$(fidId);if(!e||e.value.trim())return;e.value=facialIdLivre();toast("🆔 ID no facial gerado: "+e.value+" (pode trocar, se quiser)","ok")}
+/* v1.49.19: junta rótulo+campo em células; chamado uma vez ao abrir */
+function cadArruma(){var n=$("xn");if(!n)return;var pai=n.parentNode,cel=null;if(pai.classList.contains("cadg"))return;
+[].slice.call(pai.children).forEach(function(e){
+if(e.tagName=="LABEL"&&!e.querySelector("input")){cel=document.createElement("div");pai.insertBefore(cel,e);cel.appendChild(e);return}
+if(cel&&/^(INPUT|SELECT|SMALL)$/.test(e.tagName)){cel.appendChild(e);return}
+if(cel&&e.matches(".g,.prw,.prn")){cel.appendChild(e);return}
+cel=null;
+if(e.querySelector("#mveiL"))e.classList.add("fim");
+else if(e.matches(".fotobox")||e.querySelector(".fotobox"))e.classList.add("full");
+else if(e.matches("p.rh")||e.querySelector(".ass")||e.matches(".ass"))e.classList.add("topo")});
+var sy=pai.querySelector('[onclick^="facialSyncPessoa"]'),mg=pai.querySelector('[onclick^="migrarMo"]');
+if(sy&&mg){var box=sy.parentNode,c=mg.parentNode;c.appendChild(box);box.style.marginTop="4px"}
+pai.classList.add("cadg")}
 function edMo(id){var m=db.mo.filter(function(x){return x.id==id})[0];if(!m)return;bfc();
-mbox({t:"ed",title:"Editar "+L().m.toLowerCase(),html:(mdn(m)?"<p class='rh' style='margin:0 0 8px'>🟢 Situação: <b>No local</b> desde "+fmt(mdn(m).ent)+"</p>":"<p class='rh' style='margin:0 0 8px'>⚪ Situação: <b>Fora</b></p>")+assHtml(assUlt(m),m.assEd?"editado":"cadastrado")+fld("xn","Nome*",m.nome)+fld("xt","Telefone",m.tel,"tel")+fld("xc","CPF",bcm(m.cpf||""),"tel")+"<label>"+L().u+"*</label>"+selU("xu","parU('xu','"+m.id+"');mveiUn(this.value)")+parFld("xu")+autFld("xaut",autz(m))+mveiFld()+facialIdFld("xfid",m.facialId)+fotoFld("x")+'<p style="margin:12px 0 0"><button type="button" class="b o" style="width:100%;padding:14px" onclick="migrarMo(\''+m.id+'\')">🔀 Migrar de '+L().u.toLowerCase()+'</button><small class="lg">Troca de '+L().u.toLowerCase()+' é só por aqui, com confirmação da administração — o vínculo, o titular e as encomendas pendentes acompanham.</small></p>'+facialBtnHtml("mo",m.id,m),ok:"Salvar alterações",init:function(){fotoInit("x",m.foto,m.nome,m.fotoFacial);mveiInit(m,m.un);setU("xu",m.un);parU("xu",m.id,m.par);var c=$("xc");c.maxLength=14;c.setAttribute("inputmode","numeric");c.oninput=function(){this.value=bcm(this.value)}},
+mbox({t:"ed",title:"Editar "+L().m.toLowerCase(),html:(mdn(m)?"<p class='rh' style='margin:0 0 8px'>🟢 Situação: <b>No local</b> desde "+fmt(mdn(m).ent)+"</p>":"<p class='rh' style='margin:0 0 8px'>⚪ Situação: <b>Fora</b></p>")+assHtml(assUlt(m),m.assEd?"editado":"cadastrado")+fld("xn","Nome*",m.nome)+fld("xt","Telefone",m.tel,"tel")+fld("xc","CPF",bcm(m.cpf||""),"tel")+"<label>"+L().u+"*</label>"+selU("xu","parU('xu','"+m.id+"');mveiUn(this.value)")+parFld("xu")+autFld("xaut",autz(m))+mveiFld()+facialIdFld("xfid",m.facialId)+fotoFld("x")+'<p style="margin:12px 0 0"><button type="button" class="b o" style="width:100%;padding:14px" onclick="migrarMo(\''+m.id+'\')">🔀 Migrar de '+L().u.toLowerCase()+'</button><small class="lg">Troca de '+L().u.toLowerCase()+' é só por aqui, com confirmação da administração — o vínculo, o titular e as encomendas pendentes acompanham.</small></p>'+facialBtnHtml("mo",m.id,m),ok:"Salvar alterações",init:function(){fotoInit("x",m.foto,m.nome,m.fotoFacial);mveiInit(m,m.un);setU("xu",m.un);parU("xu",m.id,m.par);cadArruma();var c=$("xc");c.maxLength=14;c.setAttribute("inputmode","numeric");c.oninput=function(){this.value=bcm(this.value)}},
 onOk:function(){var n=$("xn").value.trim(),u=$("xu").value;if(!n||!u){toast("Informe nome e "+L().u.toLowerCase());return false}if(isArea(unRec(u))){toast(L().m+" não se cadastra em área comum — escolha "+L().um+" "+L().u.toLowerCase(),"wa");return false}if(u!=m.un){toast("Para trocar de "+L().u.toLowerCase()+", use o botão 🔀 Migrar de "+L().u.toLowerCase()+" neste cadastro (confirmação da administração)","wa");return false}var par="";if(parOn()){par=tit(u,m.id)?$("xupr").value:"Titular";if(!par){toast("Selecione o grau de parentesco");return false}}var cf=$("xc").value.replace(/\D/g,"");if(cf&&!cpf(cf)){toast("CPF inválido");return false}var _ja2=dupFindMo(n,cf,m.id);if(_ja2){toast("Já cadastrado como "+L().m.toLowerCase()+" d"+L().ua+" "+L().u.toLowerCase()+" "+un(_ja2.un),"wa");return false}var _fv2=dupFindVi(n,cf);if(_fv2&&!dupSame(m.nome,m.cpf,n,cf)){toast("Esta pessoa já existe como "+_fv2.tipo.toLowerCase()+". Resolva em Configuração → Pessoas duplicadas antes de salvar.","wa");return false}var _mv2=mveiVal(m.id,u);if(_mv2.err){toast(_mv2.err,"wa");return false}var _fid=$("xfid").value.trim();if(!_fid&&fotoFacialVal("x"))_fid=facialIdLivre();var _dupFid=facialIdDup(_fid,"mo",m.id,{nome:n,doc:cf,ref:"mo:"+m.id});if(_dupFid){toast("Este ID no facial já está com "+(_dupFid.nome||"outra pessoa")+" — apague o campo ID para gerar um livre","wa");return false}var _ou=m.un;m.nome=n;m.tel=$("xt").value.trim();m.cpf=cf;m.un=u;m.par=par;if(_ou!=u)promTit(_ou);m.autoriza=$("xaut").checked;m.facialId=_fid;m.foto=FOTOS.x||"";m.fotoFacial=fotoFacialVal("x");m.vei=_mv2.list;m.assEd=assina();_mv2.list.forEach(function(v){veiAprende(v.marca,v.modelo)});mveiSync(m);log("Edição",L().m+": "+n);toast("Cadastro atualizado");rfr();facialSalvarAuto("mo",m)}})}
 /* v1.44.0: migrar morador/colaborador de unidade/setor com confirmação da
    administração (documentação conferida). Atualiza vínculo e parentesco/titular
