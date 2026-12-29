@@ -750,6 +750,16 @@ body:has(.monlive) #nv button{min-height:0;padding-top:5px;padding-bottom:5px}
 
 /* v1.49.16: card colado no topo da tela. */
 #dg{margin-top:8px;margin-bottom:auto}
+
+/* v1.49.17: janelas sempre a partir do topo; telas compactas no computador */
+#pgb,#fgb,#dg,#bl,#ab2{top:8px!important;bottom:auto!important;margin-top:0!important;max-height:calc(100dvh - 16px)}
+#pgb,#pgb.on,#fgb,#fgb.on{transform:translate(-50%,0)!important}
+@media(min-width:900px){
+main .c{padding:8px 12px;margin-bottom:8px}
+main h3{margin:0 0 6px;font-size:15px}
+main .b{min-height:34px;padding-top:6px;padding-bottom:6px}
+main th,main td{padding:4px 8px}
+}
 </style></head><body>
 <header id="hd"><button id="hm" type="button" aria-label="Abrir menu" aria-haspopup="true" aria-expanded="false" aria-controls="drw" onclick="drwt()">☰</button><img class="lg" data-pjlogo="hex" alt="Logo PJ Tecnologia e Sistemas"><div class="ht"><b>PJ Controle de Acesso</b><small>Tecnologia e Sistemas<span id="csync" class="syncpill local" onclick="cloudRefresh(1)" title="Toque para atualizar agora"><span class="sd"></span><span class="stx">Local</span><span class="sric" aria-hidden="true">↻</span></span></small></div><button id="bfb" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="bl" aria-label="Buscar por nome, documento, placa ou unidade" onclick="bft()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>Buscar</button></header>
 <nav id="nv" aria-label="Acesso rápido"></nav><div id="calert" role="alert"></div><div id="drw2" onclick="drwc()"></div><aside id="drw" aria-label="Menu" aria-hidden="true"><div class="drwh"><img class="drwlock" data-pjlogo="full" alt="PJ Tecnologia e Sistemas — Inovação que conecta. Tecnologia que transforma."><button id="drwx" type="button" aria-label="Fechar menu" onclick="drwc()">✕</button></div><div id="drwb"></div></aside><main id="mn"></main><div id="t" role="status" aria-live="polite"></div><div id="dv2" onclick="dgb()"></div><div id="dg" role="dialog" aria-modal="true" aria-hidden="true"></div>
@@ -784,7 +794,7 @@ body:has(.monlive) #nv button{min-height:0;padding-top:5px;padding-bottom:5px}
 </div></div>
 <script>
 /* Versão do sistema: incrementar a cada entrega (correção +0.0.1, função nova +0.1.0) e informar a versão nova no resumo. */
-var PJ_VERSAO="1.49.16";
+var PJ_VERSAO="1.49.17";
 /* ===== Tema dia/noite: claro (dia) / escuro (noite) / automático (segue o celular).
    Preferência em chave própria (pj_tema_v1): não apaga nem altera dados, login ou turno do porteiro. ===== */
 function temaPref(){try{var p=localStorage.getItem("pj_tema_v1");return(p=="light"||p=="dark")?p:"auto"}catch(e){return"auto"}}
@@ -3186,4 +3196,13 @@ var F=CL.F;F.deleteDoc(F.doc(CL.fs,SP+"usuarios/"+uid2)).then(function(){
 log("Usuário","Excluído: "+(u.nome||lgLoginDoUser(u)||u.email));toast("Acesso excluído","ok");usrLoad()})
 .catch(function(e){toast(lgMsgErro(e),"er")})},"Excluir acesso","Excluir usuário")}
 
-</script></body></html>
+</script><script>
+/* v1.49.17: se faltar pouco para caber, reduz a tela ou a janela (nunca abaixo de 72%) */
+(function(){var t;function ajusta(el,sobra){el.style.zoom="";var h=el.getBoundingClientRect().height,ex=sobra(el);if(ex<=2||!h)return;var z=(h-ex)/h;if(z>=.72)el.style.zoom=Math.floor(z*100)/100}
+function fit(){if(innerWidth<900)return;var m=document.querySelector("main");if(m)ajusta(m,function(){return document.documentElement.scrollHeight-innerHeight});
+["dg","pgb","fgb","bl","ab2"].forEach(function(id){var c=document.getElementById(id);if(c&&getComputedStyle(c).visibility!="hidden"&&c.offsetHeight)ajusta(c,function(e){return e.getBoundingClientRect().bottom+8-innerHeight})})}
+function agenda(){clearTimeout(t);t=setTimeout(fit,120)}
+new MutationObserver(agenda).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});
+addEventListener("resize",agenda);agenda()})();
+</script>
+</body></html>
