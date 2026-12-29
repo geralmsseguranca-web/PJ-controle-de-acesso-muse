@@ -768,7 +768,7 @@ body:has(.monlive) #nv button{min-height:0;padding-top:5px;padding-bottom:5px}
 </div></div>
 <script>
 /* Versão do sistema: incrementar a cada entrega (correção +0.0.1, função nova +0.1.0) e informar a versão nova no resumo. */
-var PJ_VERSAO="1.49.12";
+var PJ_VERSAO="1.49.13";
 /* ===== Tema dia/noite: claro (dia) / escuro (noite) / automático (segue o celular).
    Preferência em chave própria (pj_tema_v1): não apaga nem altera dados, login ou turno do porteiro. ===== */
 function temaPref(){try{var p=localStorage.getItem("pj_tema_v1");return(p=="light"||p=="dark")?p:"auto"}catch(e){return"auto"}}
@@ -947,7 +947,7 @@ function toast(m,k){k=k||tk(m);var fe=$("fge");if(fe&&typeof fgOn=="function"&&f
 var DG={};
 function mbox(o){var d=$("dg"),t=o.t||"in",ic={ok:"✅",er:"⛔",wa:"⚠️",in:"💬",ed:"✏️"}[t];DG=o;d.className="k-"+t;
 d.innerHTML='<div class="dh"><i>'+ic+'</i><b>'+esc(o.title||"")+'</b></div><div class="dy">'+(o.msg?"<p>"+esc(o.msg)+"</p>":"")+(o.html||"")+'</div><div class="df">'+(o.cancel===false?"":'<button type="button" class="b dc" onclick="dgx()">'+(o.cancel||"Cancelar")+"</button>")+'<button type="button" class="b dk '+(o.okCls||"")+'" onclick="dgo()">'+(o.ok||"OK")+"</button></div>";
-if(o.init)o.init();void d.offsetWidth;$("dv2").classList.add("on");d.classList.add("on");d.setAttribute("aria-hidden","false");
+var _fb=d.querySelector(".fotobox"),_dy=d.querySelector(".dy");if(_fb&&_dy)_dy.insertBefore(_fb,_dy.firstChild);if(o.init)o.init();void d.offsetWidth;$("dv2").classList.add("on");d.classList.add("on");d.setAttribute("aria-hidden","false");
 var f=d.querySelector("input,select,textarea");if(f)setTimeout(function(){f.focus()},150)}
 function dgx(){$("dg").classList.remove("on");$("dv2").classList.remove("on");$("dg").setAttribute("aria-hidden","true");DG={}}
 function dgb(){if(DG.t!="ed"&&DG.t!="in")dgx()}
