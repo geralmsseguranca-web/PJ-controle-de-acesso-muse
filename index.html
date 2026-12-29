@@ -761,10 +761,27 @@ main .b{min-height:34px;padding-top:6px;padding-bottom:6px}
 main th,main td{padding:4px 8px}
 }
 
-/* v1.49.19: cadastro morador compacto. */
-#dg .dy{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px}
-#dg .fotobox,#dg .pbt{grid-column:1/-1}
-#dg input,#dg select{width:100%}
+/* v1.49.18: cadastro de morador em colunas, botões pequenos (só CSS) */
+#dg:has(.fotobox){width:min(980px,calc(100vw - 16px))!important;max-width:none!important}
+#dg *:has(>.fotobox){columns:200px 4;column-gap:12px}
+#dg *:has(>.fotobox)>label{margin:4px 0 2px!important;font-size:12px;break-after:avoid;display:block}
+#dg *:has(>.fotobox)>*{break-inside:avoid}
+#dg *:has(>.fotobox)>input,#dg *:has(>.fotobox)>select{padding:6px 8px!important;min-height:0;margin:0!important;break-before:avoid}
+#dg *:has(>.fotobox) small.lg,#dg .fotobox .fb>small{display:none}
+#dg *:has(>.fotobox)>.fotobox{column-span:all;display:flex;gap:8px;padding:6px;margin:6px 0 0!important;align-items:center}
+#dg .fotobox>span{zoom:.7}
+#dg .fotobox .fbtns{display:flex!important;flex-direction:row!important;flex-wrap:wrap;gap:6px;margin:4px 0 0!important}
+#dg .fotobox .b,#dg *:has(>.fotobox)>p .b,#dg *:has(>.fotobox)>div>.b{width:auto!important;min-height:30px!important;padding:4px 10px!important;margin:0!important;font-size:12.5px;flex:0 0 auto}
+#dg *:has(>.fotobox)>p{margin:6px 0 0!important}
+#dg *:has(>.fotobox) .g2{display:flex!important;gap:6px!important;margin:0}
+#dg *:has(>.fotobox) .g2>select{flex:1;min-width:0;width:100%;padding:6px 8px!important}
+#dg *:has(>.fotobox) .c{margin:6px 0 0!important;padding:8px!important}
+#dg *:has(>.fotobox) .c h3{font-size:13px;margin:0 0 4px}
+#dg *:has(>.fotobox) p.lg,#mveiL>p,#mveiL>small{display:none}
+#dg *:has(>.fotobox)>p.rh{margin:0!important;font-size:12px}
+#dg *:has(>.fotobox) .prw select{padding:6px 8px!important;min-height:0}
+#dg *:has(>.fotobox) .prw .b{min-height:30px!important;margin:0!important;padding:2px 10px!important}
+#dg .fotobox .fbtns .ck{flex:1 1 200px;font-size:12px;margin:0}
 </style></head><body>
 <header id="hd"><button id="hm" type="button" aria-label="Abrir menu" aria-haspopup="true" aria-expanded="false" aria-controls="drw" onclick="drwt()">☰</button><img class="lg" data-pjlogo="hex" alt="Logo PJ Tecnologia e Sistemas"><div class="ht"><b>PJ Controle de Acesso</b><small>Tecnologia e Sistemas<span id="csync" class="syncpill local" onclick="cloudRefresh(1)" title="Toque para atualizar agora"><span class="sd"></span><span class="stx">Local</span><span class="sric" aria-hidden="true">↻</span></span></small></div><button id="bfb" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="bl" aria-label="Buscar por nome, documento, placa ou unidade" onclick="bft()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>Buscar</button></header>
 <nav id="nv" aria-label="Acesso rápido"></nav><div id="calert" role="alert"></div><div id="drw2" onclick="drwc()"></div><aside id="drw" aria-label="Menu" aria-hidden="true"><div class="drwh"><img class="drwlock" data-pjlogo="full" alt="PJ Tecnologia e Sistemas — Inovação que conecta. Tecnologia que transforma."><button id="drwx" type="button" aria-label="Fechar menu" onclick="drwc()">✕</button></div><div id="drwb"></div></aside><main id="mn"></main><div id="t" role="status" aria-live="polite"></div><div id="dv2" onclick="dgb()"></div><div id="dg" role="dialog" aria-modal="true" aria-hidden="true"></div>
@@ -799,7 +816,7 @@ main th,main td{padding:4px 8px}
 </div></div>
 <script>
 /* Versão do sistema: incrementar a cada entrega (correção +0.0.1, função nova +0.1.0) e informar a versão nova no resumo. */
-var PJ_VERSAO="1.49.19";
+var PJ_VERSAO="1.49.18";
 /* ===== Tema dia/noite: claro (dia) / escuro (noite) / automático (segue o celular).
    Preferência em chave própria (pj_tema_v1): não apaga nem altera dados, login ou turno do porteiro. ===== */
 function temaPref(){try{var p=localStorage.getItem("pj_tema_v1");return(p=="light"||p=="dark")?p:"auto"}catch(e){return"auto"}}
