@@ -830,7 +830,7 @@ main th,main td{padding:4px 8px}
 #hl .b{min-height:28px;padding:3px 9px;font-size:12px}
 #hl small.lg{font-size:11.5px}
 /* v1.49.29: menu lateral compacto (morador e demais) */
-#drw{width:min(340px,88vw)!important}
+#drw{width:min(300px,82vw)!important}
 #drw #drwb{padding:2px 8px 6px}
 #drwb h4{margin:3px 6px 1px!important;font-size:9.5px}
 #drwb>button{min-height:26px!important;margin:0 0 3px!important;padding:2px 7px!important;font-size:12px}
@@ -839,6 +839,49 @@ main th,main td{padding:4px 8px}
 #drwb .drwp{margin:6px 4px 0;padding:7px 9px}
 #drwb .drwp .b{min-height:28px;padding:4px 8px;font-size:12.5px}
 #drwb.drwmor{grid-template-columns:1fr}
+/* v1.49.32: botões Moradores no tamanho do texto + filtro compacto */
+.pquick{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.pquick .b{width:auto;padding:6px 22px}
+/* v1.49.32: Moradores filtros esquerda / botões direita */
+.motop{display:flex;gap:12px;align-items:stretch;margin-bottom:10px}
+.mofilt{flex:1;margin:0;padding:10px 14px}
+.mobtns{display:flex;flex-direction:column;gap:8px;justify-content:center;min-width:210px}
+.mobtns .pquick{display:flex;flex-direction:column;gap:8px;margin:0}
+.mobtns .pquick .b,.mobtns>.b{width:100%;margin:0!important}
+@media(max-width:640px){.motop{flex-direction:column}.mobtns{min-width:0}}
+/* v1.49.32b: filtro Moradores mais compacto, botões no topo */
+.mofilt{padding:7px 12px;max-width:760px}
+.mofilt label{font-size:11px;margin:0 0 2px}
+.mofilt input,.mofilt select{padding:5px 9px!important;font-size:13px;min-height:30px}
+.mobtns{justify-content:flex-start}
+/* v1.49.32c: botões Moradores centrados; Buscar sem comer a faixa */
+.mobtns{justify-content:center}
+#bfb{height:42px;margin-right:10px}
+/* v1.49.32d: botões Moradores centrados no espaço da direita */
+.mobtns{flex:1;align-items:center}
+.mobtns .pquick{width:210px}
+.mobtns>.b{width:210px!important}
+@media(max-width:640px){.mobtns{align-items:stretch}.mobtns .pquick,.mobtns>.b{width:100%!important}}
+/* v1.49.32e: contagem + limpar filtro sob os botões */
+.mocnt{display:flex;align-items:center;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:2px}
+.mocnt b{font-size:13px}
+/* v1.49.32f: limpar filtro à esquerda dos botões, contagem abaixo */
+.mobtns{flex-direction:row;align-items:flex-start;justify-content:center;gap:14px}
+.mocnt{flex-direction:column;align-items:flex-start;gap:8px;margin-top:2px}
+.mocnt b{max-width:150px;line-height:1.3}
+@media(max-width:640px){.mobtns{flex-direction:column;align-items:stretch}.mocnt{flex-direction:row;align-items:center}}
+.mocol{display:flex;flex-direction:column;gap:8px;align-items:center}
+.mocol .pquick{width:210px}
+.mocol>.b{width:210px!important;margin:0!important}
+@media(max-width:640px){.mocol{align-items:stretch}.mocol .pquick,.mocol>.b{width:100%!important}}
+/* v1.49.32g: limpar mais à esquerda, contagem em quadradinho sutil */
+.mobtns{gap:34px}
+.mocnt b{background:rgba(37,99,235,.08);border:1px solid rgba(37,99,235,.18);border-radius:9px;padding:7px 10px}
+/* v1.49.32h: limpar junto ao formulário, contagem centrada */
+.mocnt{margin-right:auto}
+.mocnt b{text-align:center;display:flex;align-items:center;justify-content:center;min-height:44px}
+/* v1.49.32i: botões de volta, limpar centrado sobre o card */
+.mocnt{margin-right:34px;align-items:center}
 </style></head><body>
 <header id="hd"><button id="hm" type="button" aria-label="Abrir menu" aria-haspopup="true" aria-expanded="false" aria-controls="drw" onclick="drwt()">☰</button><img class="lg" data-pjlogo="hex" alt="Logo PJ Tecnologia e Sistemas"><div class="ht"><b>PJ Controle de Acesso</b><small>Tecnologia e Sistemas<span id="csync" class="syncpill local" onclick="cloudRefresh(1)" title="Toque para atualizar agora"><span class="sd"></span><span class="stx">Local</span><span class="sric" aria-hidden="true">↻</span></span></small></div><button id="bfb" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="bl" aria-label="Buscar por nome, documento, placa ou unidade" onclick="bft()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>Buscar</button></header>
 <nav id="nv" aria-label="Acesso rápido"></nav><div id="calert" role="alert"></div><div id="drw2" onclick="drwc()"></div><aside id="drw" aria-label="Menu" aria-hidden="true"><div class="drwh"><img class="drwmini" data-pjlogo="hex" alt="PJ Tecnologia e Sistemas — Inovação que conecta. Tecnologia que transforma."><button id="drwx" type="button" aria-label="Fechar menu" onclick="drwc()">✕</button></div><div id="drwb"></div></aside><main id="mn"></main><div id="t" role="status" aria-live="polite"></div><div id="dv2" onclick="dgb()"></div><div id="dg" role="dialog" aria-modal="true" aria-hidden="true"></div>
@@ -873,7 +916,7 @@ main th,main td{padding:4px 8px}
 </div></div>
 <script>
 /* Versão do sistema: incrementar a cada entrega (correção +0.0.1, função nova +0.1.0) e informar a versão nova no resumo. */
-var PJ_VERSAO="1.49.30";
+var PJ_VERSAO="1.49.32";
 /* ===== Tema dia/noite: claro (dia) / escuro (noite) / automático (segue o celular).
    Preferência em chave própria (pj_tema_v1): não apaga nem altera dados, login ou turno do porteiro. ===== */
 function temaPref(){try{var p=localStorage.getItem("pj_tema_v1");return(p=="light"||p=="dark")?p:"auto"}catch(e){return"auto"}}
@@ -1371,7 +1414,7 @@ $("nv").innerHTML=h;drwRender(l)}
 function drwRender(l){var b=$("drwb");if(!b)return;if(isMorador()){var _nv=moradorNotifNaoVistas(),_cnt=function(m){return _nv.filter(function(n){return n.mod==m}).length},_pend=_cnt("encomendas"),_vis=_cnt("visitas"),_rec=_cnt("recados"),_res=_cnt("reservas");
 var _mods=[["unidade","🔔","Notificações",_nv.length],["visitas","🗓️","Liberação de visitas",_vis],["recados","📌","Recados",_rec],["encomendas","📦","Encomendas",_pend],["reservas","📅","Reservas",_res]];b.classList.add("drwmor");
 b.innerHTML="<h4>Morador</h4>"+_mods.map(function(m){var on=MV==m[0];return '<button type="button" class="'+(on?"on":"")+'"'+(on?' aria-current="page"':"")+' onclick="go(\''+m[0]+'\')"><i aria-hidden="true">'+m[1]+'</i><span>'+m[2]+'</span>'+(m[3]?'<span class="dbdg">'+m[3]+"</span>":"")+"</button>"}).join("")
-+'<h4>Sincronização</h4><div><span class="syncpill '+CL.st+'" onclick="drwc();cloudRefresh(1)"><span class="sd"></span><span class="stx">'+esc(csyncTxt())+'</span><span class="sric" aria-hidden="true">↻</span></span></div>'+'<button type="button" onclick="drwc();cloudRefresh(1)"><i aria-hidden="true">🔄</i><span>Atualizar agora</span></button>'
++'<h4>Sincronização</h4><button type="button" onclick="drwc();cloudRefresh(1)"><i aria-hidden="true">🔄</i><span>Atualizar agora</span></button><div><span class="syncpill '+CL.st+'" onclick="drwc();cloudRefresh(1)"><span class="sd"></span><span class="stx">'+esc(csyncTxt())+'</span><span class="sric" aria-hidden="true">↻</span></span></div>'
 +temaDrawer()+perfilSwitcher()+'<div style="padding:10px 14px 4px;text-align:center"><small style="opacity:.75">PJ Controle de Acesso · <b>'+verTxt()+'</b></small></div>'
 +(AU.prof?'<div class="drwp"><b>'+esc(usrNomeReal()||usrNome())+'</b><small>🏠 Morador · Unidade '+esc(un(AU.prof.un))+'</small><button type="button" class="b s r" onclick="lgSair()">Sair</button></div>':"");
 var _hm=$("hm");if(_hm)_hm.innerHTML="☰"+(_nv.length?'<span class="hbdg" aria-label="'+_nv.length+' notificação(ões) não vista(s)">'+_nv.length+"</span>":"");return}l=l||L();
@@ -1719,7 +1762,7 @@ if(v=="painel"){var no=db.vi.filter(function(x){return !x.sai&&segUnId(x.un)}),n
 h='';
 h+=painelCards(no,pe,hoje);h+=painelRecRes();h+='<div class="c"><h3>Últimos eventos</h3><p class="lg">Resumo rápido — o acompanhamento ao vivo fica no Monitoramento.</p>'+tbl(["Quando","Evento","Nome","Tipo",l.u],db.lg.filter(function(x){return (!x.seg||x.seg==segAtual())&&!/^Encomenda/.test(x.a)&&!/^Encomenda:/.test(x.d||"")}).slice(0,5).map(function(x){var e=evp(x);return "<tr><td class='dt'>"+fmt2(x.t)+"</td><td>"+esc(x.a)+(sentidoLog(x)?"<br>"+sentidoTag(sentidoLog(x)):"")+(x.por?"<br><small>✍️ por "+esc(porTxt(x.por,x.perfil,x.turno))+"</small>":"")+"</td>"+(e?"<td>"+esc(e.n)+"</td><td>"+catTag(e.t)+"</td><td>"+esc(e.u)+"</td>":"<td colspan='3'>"+esc(x.d)+(x.por?"<br><small>✍️ por "+esc(porTxt(x.por,x.perfil,x.turno))+" · "+fmt(x.t)+"</small>":"")+"</td>")+"</tr>"}),"Sem eventos.","cols",[19,26,30,16,9])+"</div>"}
 if(v=="mo"){moNormSel();var E2=est(),uns=segUnidades().slice().sort(function(a,b){return String(a.nome).localeCompare(String(b.nome),"pt-BR",{numeric:true})});
-h=dupCard()+'<div class="pquick"><button type="button" class="b g" onclick="meGo(\'ent\')"><span class="bic" aria-hidden="true">'+(l.emp?"💼":"🏠")+'</span><span>Entrada de '+l.m.toLowerCase()+'</span></button><button type="button" class="b r" onclick="meGo(\'sai\')"><span class="bic" aria-hidden="true">'+(l.emp?"💼":"🏠")+'</span><span>Saída de '+l.m.toLowerCase()+'</span></button></div><button type="button" class="b" style="display:block;width:100%;margin:0 0 10px;padding:8px;font-size:14px;min-height:38px" onclick="fmo()">＋ Novo '+l.m.toLowerCase()+'</button><div class="c"><div class="g" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr))"><div><label>Nome</label><input id="mon" type="search" placeholder="Nome, CPF ou telefone" value="'+esc(MON)+'" oninput="MON=this.value;moList()" autocomplete="off"></div>'+(E2.g?'<div><label>'+E2.g+'</label><select id="mog" onchange="moSetG(this.value)">'+moSelOpts(moParts("g"),MOG,"Todas as "+E2.g.toLowerCase()+"s")+'</select></div><div><label>'+E2.n+'</label><select id="moa" onchange="moSetA(this.value)">'+moSelOpts(moParts("n",MOG),MOA,"Todos os "+E2.n.toLowerCase()+"s")+'</select></div>':'<div><label>'+l.u+'</label><select id="mou" onchange="MOU=this.value;moList()"><option value="">'+(l.emp?"Todos os ":"Todas as ")+l.us.toLowerCase()+'</option>'+uns.map(function(u){return '<option value="'+u.id+'"'+(u.id==MOU?" selected":"")+'>'+esc(u.nome)+'</option>'}).join("")+'</select></div>')+'</div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0"><b id="moc"></b><button type="button" class="b s o" onclick="moClear()">✕ Limpar filtro</button></div><div id="mol"></div></div>'}
+h=dupCard()+'<div class="motop"><div class="c mofilt"><div class="g" style="grid-template-columns:1fr;gap:6px"><div><label>Nome</label><input id="mon" type="search" placeholder="Nome, CPF ou telefone" value="'+esc(MON)+'" oninput="MON=this.value;moList()" autocomplete="off"></div>'+(E2.g?'<div><label>'+E2.g+'</label><select id="mog" onchange="moSetG(this.value)">'+moSelOpts(moParts("g"),MOG,"Todas as "+E2.g.toLowerCase()+"s")+'</select></div><div><label>'+E2.n+'</label><select id="moa" onchange="moSetA(this.value)">'+moSelOpts(moParts("n",MOG),MOA,"Todos os "+E2.n.toLowerCase()+"s")+'</select></div>':'<div><label>'+l.u+'</label><select id="mou" onchange="MOU=this.value;moList()"><option value="">'+(l.emp?"Todos os ":"Todas as ")+l.us.toLowerCase()+'</option>'+uns.map(function(u){return '<option value="'+u.id+'"'+(u.id==MOU?" selected":"")+'>'+esc(u.nome)+'</option>'}).join("")+'</select></div>')+'</div></div><div class="mobtns"><div class="mocnt"><button type="button" class="b s o" onclick="moClear()">✕ Limpar filtro</button><b id="moc"></b></div><div class="mocol"><div class="pquick"><button type="button" class="b g" onclick="meGo(\'ent\')"><span class="bic" aria-hidden="true">'+(l.emp?"💼":"🏠")+'</span><span>Entrada de '+l.m.toLowerCase()+'</span></button><button type="button" class="b r" onclick="meGo(\'sai\')"><span class="bic" aria-hidden="true">'+(l.emp?"💼":"🏠")+'</span><span>Saída de '+l.m.toLowerCase()+'</span></button></div><button type="button" class="b" style="display:block;width:auto;margin:0 auto 10px;padding:8px 22px;font-size:14px;min-height:38px" onclick="fmo()">＋ Novo '+l.m.toLowerCase()+'</button></div></div></div><div class="c"><div id="mol"></div></div>'}
 if(v=="un"){var E3=est(),nUn=segUnidades().length,nAr=segAreas().length;
 h='<div style="display:flex;gap:10px;flex-wrap:wrap;margin:0 0 14px"><button class="b" style="flex:1;min-width:160px" onclick="fun()">➕ '+l.nov+' '+l.u.toLowerCase()+'</button><button class="b o" style="flex:1;min-width:160px" onclick="fun(\'area\')">➕ Nova área comum</button></div>'
 +'<div style="display:flex;gap:8px;margin:0 0 12px" role="tablist"><button type="button" class="b s'+(UNT=="unidade"?"":" o")+'" onclick="unTab(\'unidade\')">'+l.us+' ('+nUn+')</button><button type="button" class="b s'+(UNT=="area"?"":" o")+'" onclick="unTab(\'area\')">🏛️ Áreas comuns ('+nAr+')</button></div>'
