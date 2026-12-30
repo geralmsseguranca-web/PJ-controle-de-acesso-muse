@@ -965,6 +965,8 @@ select{color-scheme:light}
 :root[data-theme="dark"] select{color-scheme:dark}
 select option{background:#ffffff;color:#14213d}
 :root[data-theme="dark"] select option{background:#112443;color:#eaf1fb}
+.faclive .flfoto{width:110px!important;height:124px!important}
+.faclive{grid-template-columns:110px minmax(220px,1fr) minmax(0,3fr);gap:14px}
 </style></head><body>
 <header id="hd"><button id="hm" type="button" aria-label="Abrir menu" aria-haspopup="true" aria-expanded="false" aria-controls="drw" onclick="drwt()">☰</button><img class="lg" data-pjlogo="hex" alt="Logo PJ Tecnologia e Sistemas"><div class="ht"><b>PJ Controle de Acesso</b><small>Tecnologia e Sistemas<span id="csync" class="syncpill local" onclick="cloudRefresh(1)" title="Toque para atualizar agora"><span class="sd"></span><span class="stx">Local</span><span class="sric" aria-hidden="true">↻</span></span></small></div><button id="bfb" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="bl" aria-label="Buscar por nome, documento, placa ou unidade" onclick="bft()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>Buscar</button></header>
 <nav id="nv" aria-label="Acesso rápido"></nav><div id="calert" role="alert"></div><div id="drw2" onclick="drwc()"></div><aside id="drw" aria-label="Menu" aria-hidden="true"><div class="drwh"><img class="drwmini" data-pjlogo="hex" alt="PJ Tecnologia e Sistemas — Inovação que conecta. Tecnologia que transforma."><button id="drwx" type="button" aria-label="Fechar menu" onclick="drwc()">✕</button></div><div id="drwb"></div></aside><main id="mn"></main><div id="t" role="status" aria-live="polite"></div><div id="dv2" onclick="dgb()"></div><div id="dg" role="dialog" aria-modal="true" aria-hidden="true"></div>
@@ -999,7 +1001,7 @@ select option{background:#ffffff;color:#14213d}
 </div></div>
 <script>
 /* Versão do sistema: incrementar a cada entrega (correção +0.0.1, função nova +0.1.0) e informar a versão nova no resumo. */
-var PJ_VERSAO="1.51.9";
+var PJ_VERSAO="1.51.10";
 /* ===== Tema dia/noite: claro (dia) / escuro (noite) / automático (segue o celular).
    Preferência em chave própria (pj_tema_v1): não apaga nem altera dados, login ou turno do porteiro. ===== */
 function temaPref(){try{var p=localStorage.getItem("pj_tema_v1");return(p=="light"||p=="dark")?p:"auto"}catch(e){return"auto"}}
@@ -1551,16 +1553,13 @@ var hid=x.mo||moId||(cad&&cad.mo)||"";
 if(!m&&hid&&db.mo.some(function(y){return y.id==hid}))add(L().m+" responsável",esc(mo(hid)));
 if(x.emp)add("Empresa",esc(x.emp));
 add("Telefone",tel?esc(tel):"não informado");
-add("Documento",doc?esc(mask(doc)):"não informado");
 if(m)itens.push('<div class="fldado clk" role="button" tabindex="0" title="Toque para adicionar novo veículo" onclick="facialVeiculo(\''+m.id+'\')" onkeydown="if(event.key==\'Enter\'||event.key==\' \'){event.preventDefault();facialVeiculo(\''+m.id+'\')}"><small>Veículo</small><span>'+(veis.length?"🚗 "+esc(veis.join(" · ")):"Pedestre / sem veículo")+'</span><small style="text-transform:none;letter-spacing:0;color:var(--pr);margin-top:3px">＋ toque para adicionar novo veículo ›</small></div>');
 else add("Veículo",veis.length?"🚗 "+esc(veis.join(" · ")):"Pedestre / sem veículo");
 add("Situação",sit,aberto?"verde":(u.sentido=="negado"?"vermelho":"cinza"));
-add("Última entrada",ultEnt?'<span class="flarr">⬆</span>'+fmt(ultEnt.ent):"—",(ultEnt?"verde":"cinza")+" es");
-add("Última saída",ultSai?'<span class="flarr">⬇</span>'+fmt(ultSai.sai):(aberto?"ainda no local":"—"),(ultSai?"laranja":"cinza")+" es");
 if(enc!==null){var rot="Encomendas "+L().up+" "+L().u.toLowerCase();
 if(enc>0)itens.push('<div class="fldado encdestaque clk" role="button" tabindex="0" title="Toque para dar baixa/entrega" onclick="facialEnc(\''+unId+'\',\''+(m?m.id:"")+'\')" onkeydown="if(event.key==\'Enter\'||event.key==\' \'){event.preventDefault();facialEnc(\''+unId+'\',\''+(m?m.id:"")+'\')}"><small>'+rot+'</small><span>📦 '+enc+" pendente"+(enc>1?"s":"")+' · toque para entregar ›</span></div>');
 else add(rot,"nenhuma pendente","cinza")}
-if(m)add("Autoriza visitas e entregas",autz(m)?"✅ Sim":"🚫 Não",autz(m)?"verde":"vermelho");
+if(m){}
 else{var _vr=regs.slice().sort(function(a,b){return (b.ent||0)-(a.ent||0)})[0];var _vt=cad?valTxt((db.rcr||[]).indexOf(cad)>-1?"rcr":"prea",cad):(_vr?valTxt("vi",_vr):"");if(_vt)add("Validade da liberação",esc(_vt),/⛔/.test(_vt)?"vermelho":/🟢/.test(_vt)?"verde":"cinza")}
 return '<div class="fldados">'+itens.join("")+'</div>'}
 /* v1.24.0: quadradinho Encomendas clicável — abre DIRETO a janela de baixa (quem está retirando);
@@ -1577,7 +1576,7 @@ function facialLiveHtml(){var u=facialUltima();
 if(!u)return '<div class="c faclive" id="faclive"><div class="flfoto">🙂</div><div class="flinfo"><small class="lg">ÚLTIMA PASSAGEM</small><b>Aguardando passagem…</b><div class="flhora">Quando alguém entrar ou sair — pelo facial ou manual — aparece aqui na hora.</div></div><div class="fldados"><div class="fldado"><small>Foto</small><span>🙂 de quem passar</span></div><div class="fldado"><small>Sentido</small><span>⬆ Entrando · ⬇ Saindo</span></div><div class="fldado"><small>Cadastro</small><span>'+L().u+', telefone e veículo</span></div></div></div>';
 var foto=(u.foto&&fotoOk(u.foto))?u.foto:fotoDe(u.nome,u.doc);
 var fotoHtml=fotoOk(foto)?'<img src="'+foto+'" alt="Foto de '+esc(u.nome)+'">':esc(iniNome(u.nome));
-var sent=u.sentido=="negado"?'<span class="tag" style="background:#dc2626;color:#fff">⛔ Acesso negado</span>':sentidoTag(u.sentido);
+var sent="";
 var _arr='<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 3 L94 48 H69 V97 H31 V48 H6 Z" fill="'+(u.sentido=="entrando"?"#16a34a":"#dc2626")+'" stroke="'+(u.sentido=="entrando"?"#14532d":"#7f1d1d")+'" stroke-width="4" stroke-linejoin="round"/></svg>';
 var _ab=(db.vi||[]).filter(function(y){return !y.sai&&segUnId(y.un)&&dupSame(u.nome,u.doc,y.nome,y.doc)}).sort(function(a,b){return (b.ent||0)-(a.ent||0)})[0]||null;
 var _clk=_ab?' clk" role="button" tabindex="0" title="Toque para registrar a saída manual de '+esc(u.nome)+'" onclick="bxa(\''+_ab.id+'\')" onkeydown="if(event.key==\'Enter\'||event.key==\' \'){event.preventDefault();bxa(\''+_ab.id+'\')}':"";
