@@ -953,6 +953,10 @@ table.cols td.dt{white-space:nowrap}
 .enfilcard{flex:1;margin:0;padding:10px 14px}
 .enfilcard h3{margin:0 0 6px;font-size:15px}
 @media(max-width:1100px){.enhead{flex-wrap:wrap}}
+/* v1.51.6: Registrar encomenda centrado, foto menor */
+#fgb[data-t="Registrar encomenda"]{width:min(980px,calc(100vw - 32px));top:50%!important;bottom:auto!important;transform:translate(-50%,-50%)!important}
+
+#fgb[data-t="Registrar encomenda"] .fbtns .b{padding:5px 14px;font-size:13px;min-height:32px}
 </style></head><body>
 <header id="hd"><button id="hm" type="button" aria-label="Abrir menu" aria-haspopup="true" aria-expanded="false" aria-controls="drw" onclick="drwt()">☰</button><img class="lg" data-pjlogo="hex" alt="Logo PJ Tecnologia e Sistemas"><div class="ht"><b>PJ Controle de Acesso</b><small>Tecnologia e Sistemas<span id="csync" class="syncpill local" onclick="cloudRefresh(1)" title="Toque para atualizar agora"><span class="sd"></span><span class="stx">Local</span><span class="sric" aria-hidden="true">↻</span></span></small></div><button id="bfb" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="bl" aria-label="Buscar por nome, documento, placa ou unidade" onclick="bft()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>Buscar</button></header>
 <nav id="nv" aria-label="Acesso rápido"></nav><div id="calert" role="alert"></div><div id="drw2" onclick="drwc()"></div><aside id="drw" aria-label="Menu" aria-hidden="true"><div class="drwh"><img class="drwmini" data-pjlogo="hex" alt="PJ Tecnologia e Sistemas — Inovação que conecta. Tecnologia que transforma."><button id="drwx" type="button" aria-label="Fechar menu" onclick="drwc()">✕</button></div><div id="drwb"></div></aside><main id="mn"></main><div id="t" role="status" aria-live="polite"></div><div id="dv2" onclick="dgb()"></div><div id="dg" role="dialog" aria-modal="true" aria-hidden="true"></div>
@@ -987,7 +991,7 @@ table.cols td.dt{white-space:nowrap}
 </div></div>
 <script>
 /* Versão do sistema: incrementar a cada entrega (correção +0.0.1, função nova +0.1.0) e informar a versão nova no resumo. */
-var PJ_VERSAO="1.51.5";
+var PJ_VERSAO="1.51.6";
 /* ===== Tema dia/noite: claro (dia) / escuro (noite) / automático (segue o celular).
    Preferência em chave própria (pj_tema_v1): não apaga nem altera dados, login ou turno do porteiro. ===== */
 function temaPref(){try{var p=localStorage.getItem("pj_tema_v1");return(p=="light"||p=="dark")?p:"auto"}catch(e){return"auto"}}
@@ -2378,7 +2382,7 @@ var LKEY={tp:"etp",tr:"eor",tt:"etr",oc:"oct",emp:"emp",par:"par",ar:"areas",dsp
 function etl(){var m={};elst("tp").forEach(function(x){m[x]=1});db.en.forEach(function(e){if(e.tp)m[e.tp]=1});return Object.keys(m).sort(function(a,b){return a.localeCompare(b,"pt-BR")})}
 function eopt(k,sel){return '<option value="">Selecione…</option>'+elst(k).map(function(x){return "<option"+(x==sel?" selected":"")+">"+esc(x)+"</option>"}).join("")}
 function efld(p,e){e=e||{};var row=function(k,lab,ph){return '<div><label>'+lab+'*</label><div class="er"><select id="'+p+k+'">'+eopt(k,e[k])+'</select><button type="button" class="b s" aria-label="Adicionar à lista" onclick="eadd(\''+p+"','"+k+'\')">+</button></div><div class="er en" id="'+p+k+'n"><input id="'+p+k+'i" placeholder="'+ph+'" autocomplete="off"><button type="button" class="b s o" onclick="eok(\''+p+"','"+k+'\')">Adicionar</button></div></div>'};
-return row("tp","Descrição","Nova descrição (ex.: Caixa grande)")+row("tr","Origem","Nova origem")+row("tt","Transporte","Novo transporte")+'<div><label>Código de rastreio / referência</label><input id="'+p+'rf" value="'+esc(e.rf||"")+'" autocomplete="off"></div><div><label>Local guardado (prateleira/armário)</label><input id="'+p+'lg" value="'+esc(e.lg||"")+'" autocomplete="off"></div><div><label>Peso (kg)</label><input id="'+p+'ps" value="'+esc(e.ps||"")+'" inputmode="decimal" autocomplete="off"></div><div><label>Medidas (ex.: 30x20x10 cm)</label><input id="'+p+'md" value="'+esc(e.md||"")+'" autocomplete="off"></div><div><label>Observações do recebimento</label><input id="'+p+'ob" value="'+esc(e.ob||"")+'" autocomplete="off"></div>'}
+return row("tp","Descrição","Nova descrição (ex.: Caixa grande)")+row("tr","Origem","Nova origem")+row("tt","Transporte","Novo transporte")+'<div><label>Código de rastreio / referência</label><input id="'+p+'rf" value="'+esc(e.rf||"")+'" autocomplete="off"></div><div><label>Observações do recebimento</label><input id="'+p+'ob" value="'+esc(e.ob||"")+'" autocomplete="off"></div>'}
 function eget(p){var g=function(i){return $(p+i).value.trim()};return{tp:g("tp"),tr:g("tr"),tt:g("tt"),rf:g("rf"),ob:g("ob"),lg:g("lg"),ps:g("ps"),md:g("md")}}
 function eadd(p,k){var n=$(p+k+"n");n.classList.toggle("on");if(n.classList.contains("on"))$(p+k+"i").focus()}
 function eok(p,k){var i=$(p+k+"i"),v=i.value.trim().replace(/\s+/g," ");if(!v)return toast("Digite o nome para adicionar");var a=elst(k).slice(),ex=a.filter(function(x){return bn(x)==bn(v)})[0];if(ex)v=ex;else a.push(v);db.cfg[LKEY[k]]=a;db.cfg.lstAss=db.cfg.lstAss||{};db.cfg.lstAss[k]=assina();save();var s=$(p+k);s.innerHTML=eopt(k,v);s.value=v;i.value="";$(p+k+"n").classList.remove("on");toast(ex?"Já existe na lista":"Adicionado à lista",ex?"wa":"ok")}
