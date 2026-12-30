@@ -896,6 +896,11 @@ main th,main td{padding:4px 8px}
 /* v1.50.1: campos da encomenda maiores */
 #fgb[data-t="Registrar encomenda"] input,#fgb[data-t="Registrar encomenda"] select{min-height:54px;font-size:17px}
 #fgb[data-t="Registrar encomenda"] label{font-size:15px}
+/* v1.50.2: pop-ups de confirmação/aviso centrados e enxutos */
+#dg.k-er,#dg.k-wa,#dg.k-in,#dg.k-ok{width:min(600px,calc(100vw - 32px));top:50%!important;bottom:auto!important;margin:0 auto!important;transform:translateY(-50%);max-height:calc(100dvh - 32px)}
+#dg.k-er.on,#dg.k-wa.on,#dg.k-in.on,#dg.k-ok.on{transform:translateY(-50%)}
+#ab2{width:min(600px,calc(100vw - 32px));top:50%!important;bottom:auto!important;margin:0 auto!important;transform:translateY(-50%)}
+#ab2.on{transform:translateY(-50%)}
 </style></head><body>
 <header id="hd"><button id="hm" type="button" aria-label="Abrir menu" aria-haspopup="true" aria-expanded="false" aria-controls="drw" onclick="drwt()">☰</button><img class="lg" data-pjlogo="hex" alt="Logo PJ Tecnologia e Sistemas"><div class="ht"><b>PJ Controle de Acesso</b><small>Tecnologia e Sistemas<span id="csync" class="syncpill local" onclick="cloudRefresh(1)" title="Toque para atualizar agora"><span class="sd"></span><span class="stx">Local</span><span class="sric" aria-hidden="true">↻</span></span></small></div><button id="bfb" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="bl" aria-label="Buscar por nome, documento, placa ou unidade" onclick="bft()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>Buscar</button></header>
 <nav id="nv" aria-label="Acesso rápido"></nav><div id="calert" role="alert"></div><div id="drw2" onclick="drwc()"></div><aside id="drw" aria-label="Menu" aria-hidden="true"><div class="drwh"><img class="drwmini" data-pjlogo="hex" alt="PJ Tecnologia e Sistemas — Inovação que conecta. Tecnologia que transforma."><button id="drwx" type="button" aria-label="Fechar menu" onclick="drwc()">✕</button></div><div id="drwb"></div></aside><main id="mn"></main><div id="t" role="status" aria-live="polite"></div><div id="dv2" onclick="dgb()"></div><div id="dg" role="dialog" aria-modal="true" aria-hidden="true"></div>
@@ -930,7 +935,7 @@ main th,main td{padding:4px 8px}
 </div></div>
 <script>
 /* Versão do sistema: incrementar a cada entrega (correção +0.0.1, função nova +0.1.0) e informar a versão nova no resumo. */
-var PJ_VERSAO="1.50.1";
+var PJ_VERSAO="1.51.0";
 /* ===== Tema dia/noite: claro (dia) / escuro (noite) / automático (segue o celular).
    Preferência em chave própria (pj_tema_v1): não apaga nem altera dados, login ou turno do porteiro. ===== */
 function temaPref(){try{var p=localStorage.getItem("pj_tema_v1");return(p=="light"||p=="dark")?p:"auto"}catch(e){return"auto"}}
@@ -1636,6 +1641,7 @@ function moradorNotifSalvar(o){o.vistas=(o.vistas||[]).slice(-400);o.avisadas=(o
 function moradorDestTxt(e){var n=enDestNome(e);if(!n)return "para a sua unidade";var eu=(AU.prof&&AU.prof.mo&&e.dest==AU.prof.mo)||bn(n)==bn(usrNomeReal()||usrNome());return eu?"para você":"para "+n+" (mesma unidade)"}
 function moradorNotifs(){var out=[],u=moradorUnId();if(!u)return out;
 moradorEncomendas().forEach(function(e){if(!e.ret)out.push({key:"enc:"+e.id,mod:"encomendas",ic:"📦",foto:encFoto(e),t:e.t||0,tit:"Encomenda na portaria",sub:esum(e)+" · "+moradorDestTxt(e),id:e.id})});
+(db.vi||[]).filter(function(x){return x.un==u&&x.ent&&Date.now()-x.ent<7*864e5&&!/^Morador$/i.test(x.tipo||"")}).forEach(function(x){out.push({key:"vi:"+x.id,mod:"visitas",ic:"🚶",t:x.ent,tit:"Visita entrou: "+x.nome,sub:(x.tipo||"Visitante")+" · entrada registrada na portaria",id:x.id})});
 moradorReservas().forEach(function(x){out.push({key:"res:"+x.id,mod:"reservas",ic:"📅",t:x.t||0,tit:"Reserva: "+x.area,sub:dBR(x.data)+" · "+x.ini+"–"+x.fim,id:x.id})});
 moradorRecados().forEach(function(x){out.push({key:"rec:"+x.id,mod:"recados",ic:"📌",t:x.t||0,tit:"Recado: "+x.tit,sub:(x.dest=="todos"?"Para todos":"Para a sua unidade"),id:x.id})});
 moradorPrea().forEach(function(x){var st=x.usada?"usada":x.cancelada?"cancelada":x.data<hojeISO()?"vencida":"ativa";
@@ -1765,6 +1771,7 @@ ouvir(F.query(F.collection(CL.fs,SP+"rec"),F.where("dest","==","todos")),aplicar
 ouvir(F.query(F.collection(CL.fs,SP+"rec"),F.where("dest","==",u)),aplicarRec);
 ouvir(F.query(F.collection(CL.fs,SP+"res"),F.where("un","==",u)),function(s){db.res=s.docs.map(function(d){var o=d.data();o.id=d.id;return o});moradorCheckNotifs()});
 ouvir(F.query(F.collection(CL.fs,SP+"prea"),F.where("un","==",u)),function(s){db.prea=s.docs.filter(function(d){return idOk(d.id)}).map(function(d){var o=d.data();o.id=d.id;return o});moradorCheckNotifs()});
+ouvir(F.query(F.collection(CL.fs,SP+"vi"),F.where("un","==",u)),function(s){db.vi=s.docs.map(function(d){var o=d.data();o.id=d.id;return o});moradorCheckNotifs()});
 ouvir(F.query(F.collection(CL.fs,SP+"mo"),F.where("un","==",u)),function(s){db.mo=s.docs.map(function(d){var o=d.data();o.id=d.id;return o})});
 ouvir(F.doc(CL.fs,SP+"un/"+u),function(s){if(s.exists()){var o=s.data();o.id=s.id;db.un=[o]}});
 ouvir(F.doc(CL.fs,SP+"cfg/main"),function(s){if(s.exists()){var sd=Object.assign({},db.cfg,s.data());secStripCfg(sd);db.cfg=sd;if(db.cfg.pushVapid&&("Notification" in window)&&Notification.permission=="granted")moradorPushAssinar()}});

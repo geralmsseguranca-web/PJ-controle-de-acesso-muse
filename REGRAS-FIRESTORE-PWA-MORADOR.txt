@@ -250,7 +250,7 @@ service cloud.firestore {
         // moradores da unidade, recados para todos ou para a unidade,
         // e o documento da própria unidade. Nada de outras unidades,
         // visitantes, histórico, dispositivos ou chaves.
-        || (morador() && colecao in ['en', 'res', 'mo', 'prea']
+        || (morador() && colecao in ['en', 'res', 'mo', 'prea', 'vi']
             && resource.data.un == minhaUnidade())
         || (morador() && colecao == 'rec'
             && (resource.data.dest == 'todos'
