@@ -956,7 +956,9 @@ table.cols td.dt{white-space:nowrap}
 /* v1.51.6: Registrar encomenda centrado, foto menor */
 #fgb[data-t="Registrar encomenda"]{width:min(980px,calc(100vw - 32px));top:50%!important;bottom:auto!important;transform:translate(-50%,-50%)!important}
 
-#fgb[data-t="Registrar encomenda"] .fbtns .b{padding:5px 14px;font-size:13px;min-height:32px}
+#fgb[data-t="Registrar encomenda"] .fbtns .b{padding:9px 22px;font-size:14.5px;min-height:42px}
+/* v1.51.7: Buscar centrado com sombra 3D verde */
+#bl{top:0!important;bottom:0!important;margin:auto!important;border:2px solid #22c55e!important;box-shadow:0 0 0 3px rgba(34,197,94,.35),0 8px 0 #14532d,0 18px 34px -8px rgba(20,83,45,.65),0 34px 70px -18px rgba(34,197,94,.75),inset 0 1px 0 rgba(255,255,255,.4)!important}
 </style></head><body>
 <header id="hd"><button id="hm" type="button" aria-label="Abrir menu" aria-haspopup="true" aria-expanded="false" aria-controls="drw" onclick="drwt()">☰</button><img class="lg" data-pjlogo="hex" alt="Logo PJ Tecnologia e Sistemas"><div class="ht"><b>PJ Controle de Acesso</b><small>Tecnologia e Sistemas<span id="csync" class="syncpill local" onclick="cloudRefresh(1)" title="Toque para atualizar agora"><span class="sd"></span><span class="stx">Local</span><span class="sric" aria-hidden="true">↻</span></span></small></div><button id="bfb" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="bl" aria-label="Buscar por nome, documento, placa ou unidade" onclick="bft()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>Buscar</button></header>
 <nav id="nv" aria-label="Acesso rápido"></nav><div id="calert" role="alert"></div><div id="drw2" onclick="drwc()"></div><aside id="drw" aria-label="Menu" aria-hidden="true"><div class="drwh"><img class="drwmini" data-pjlogo="hex" alt="PJ Tecnologia e Sistemas — Inovação que conecta. Tecnologia que transforma."><button id="drwx" type="button" aria-label="Fechar menu" onclick="drwc()">✕</button></div><div id="drwb"></div></aside><main id="mn"></main><div id="t" role="status" aria-live="polite"></div><div id="dv2" onclick="dgb()"></div><div id="dg" role="dialog" aria-modal="true" aria-hidden="true"></div>
@@ -991,7 +993,7 @@ table.cols td.dt{white-space:nowrap}
 </div></div>
 <script>
 /* Versão do sistema: incrementar a cada entrega (correção +0.0.1, função nova +0.1.0) e informar a versão nova no resumo. */
-var PJ_VERSAO="1.51.6";
+var PJ_VERSAO="1.51.7";
 /* ===== Tema dia/noite: claro (dia) / escuro (noite) / automático (segue o celular).
    Preferência em chave própria (pj_tema_v1): não apaga nem altera dados, login ou turno do porteiro. ===== */
 function temaPref(){try{var p=localStorage.getItem("pj_tema_v1");return(p=="light"||p=="dark")?p:"auto"}catch(e){return"auto"}}
