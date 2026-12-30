@@ -1048,7 +1048,7 @@ select option{background:#ffffff;color:#14213d}
 </div></div>
 <script>
 /* Versão do sistema: incrementar a cada entrega (correção +0.0.1, função nova +0.1.0) e informar a versão nova no resumo. */
-var PJ_VERSAO="1.52.6";
+var PJ_VERSAO="1.52.7";
 /* ===== Tema dia/noite: claro (dia) / escuro (noite) / automático (segue o celular).
    Preferência em chave própria (pj_tema_v1): não apaga nem altera dados, login ou turno do porteiro. ===== */
 function temaPref(){try{var p=localStorage.getItem("pj_tema_v1");return(p=="light"||p=="dark")?p:"auto"}catch(e){return"auto"}}
@@ -2017,8 +2017,11 @@ if(!$("pa").checked)return perr("Toque em Confirmar autorização do "+L().m.toL
 var dn=d.replace(/\D/g,"");if(dn.length==11&&!cpf(dn))return perr("CPF inválido — confira os números do documento.","pd");
 var _fid=$("pfid")?$("pfid").value.trim():"";if(!_fid&&fotoFacialVal("p")&&FOTOS.p)_fid=facialIdLivre();
 if(facialIdDup(_fid,"prea","",{nome:n,doc:d}))return perr("Este ID no facial já está com outra pessoa — apague o campo ID para gerar um livre.","pfid");
-var _pa={id:uid(),facialId:_fid,nome:n,doc:d,tipo:$("pt").value,data:hojeISO(),hora:"",un:u,mo:m,obs:"",emp:$("pe")?$("pe").value:"",foto:FOTOS.p||fotoDe(n,d)||"",fotoFacial:fotoFacialVal("p"),t:Date.now(),ass:assina()};
-db.prea.unshift(_pa);log("Pré-autorização","Cadastro salvo: "+n+" → "+un(u)+" ("+_pa.tipo+")");save();toast("💾 Cadastro salvo — entrada depois, manual ou pelo facial","ok");pgc();render();facialSalvarAuto("prea",_pa,1)}
+var _ex=(db.prea||[]).filter(function(x){return !x.usada&&!x.cancelada&&x.un==u&&x.data==hojeISO()&&dupSame(n,d,x.nome,x.doc)})[0];
+var _pa=_ex||{id:uid(),data:hojeISO(),hora:"",obs:"",t:Date.now()};
+_pa.facialId=_fid||_pa.facialId||"";_pa.nome=n;_pa.doc=d;_pa.tipo=$("pt").value;_pa.un=u;_pa.mo=m;_pa.emp=$("pe")?$("pe").value:"";_pa.foto=FOTOS.p||_pa.foto||fotoDe(n,d)||"";_pa.fotoFacial=photoFacialValSafe();_pa.ass=assina();
+function photoFacialValSafe(){return fotoFacialVal("p")}
+if(!_ex)db.prea.unshift(_pa);log("Pré-autorização","Cadastro salvo: "+n+" → "+un(u)+" ("+_pa.tipo+")");save();toast("💾 Cadastro salvo — entrada depois, manual ou pelo facial","ok");pgc();render();facialSalvarAuto("prea",_pa,1)}
 function sai(id,placaSai,modo){var x=db.vi.filter(function(y){return y.id==id})[0];if(!x)return toast("Registro não encontrado — atualize a tela e tente de novo","wa");if(x.sai)return toast(x.nome+" já teve a saída registrada às "+fmt(x.sai),"wa");x.sai=Date.now();x.saiOrigem="manual";x.porSai=usrNomeReal()||usrNome();x.assSai=assina();if(modo){x.saiModo=modo;x.placaSai=modo=="veiculo"?placaNorm(placaSai):""}log("Baixa",x.nome+" → "+un(x.un)+" ("+tl(x.tipo)+(modo?(modo=="veiculo"?" · 🚗 "+placaNorm(placaSai):" · pedestre"):"")+")",{n:x.nome,t:x.tipo,u:un(x.un)});bfc();toast("Saída registrada: "+x.nome);render()}
 
 /* ===== Balão de cadastro ===== */
