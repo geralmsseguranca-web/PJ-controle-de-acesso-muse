@@ -996,6 +996,24 @@ select option{background:#ffffff;color:#14213d}
 #fgb[data-t="Nova pré-autorização"] .b,#fgb[data-t="Editar pré-autorização"] .b{padding:12px 26px;font-size:16px}
 #pgb{left:50%!important;right:auto!important;margin:0!important}
 #pgb.on{transform:translate(-50%,-50%) scale(1)!important}
+.fcamwait{display:flex;flex-direction:column;align-items:center;justify-content:center;width:96px;height:96px;border-radius:14px;background:#0e5bb5;color:#fff;font-size:34px}
+.fcamwait small{font-size:11px;font-weight:700}
+.fcamimg{width:96px;height:96px;object-fit:cover;border-radius:14px;display:block}
+#pgb .fotobox>span{zoom:1}
+.fcamwait{width:100%;height:118px}
+.fcamimg{width:100%;height:118px}
+#pgb .fotobox>span{flex:1 1 100%}
+#pgb .fotobox{top:148px}
+#pgb .pmod{display:flex;gap:8px}
+#pgb .pmod .b{width:auto;flex:none;padding:8px 18px;min-height:40px;font-size:15px}
+#pgb .fotobox{top:118px}
+.fcamwait{height:100px}
+.fcamimg{height:100px}
+#pgb{max-height:calc(100vh - 16px)}
+#pgb .fotobox{max-height:calc(100vh - 140px);overflow-y:auto}
+#pgb .fotobox>div[aria-live] .fbtns{display:flex;flex-direction:column;gap:6px}
+#pgb .fotobox>div[aria-live] .fbtns .b{width:100%;min-height:36px}
+#pgb{min-height:min(660px,calc(100vh - 16px))}
 </style></head><body>
 <header id="hd"><button id="hm" type="button" aria-label="Abrir menu" aria-haspopup="true" aria-expanded="false" aria-controls="drw" onclick="drwt()">☰</button><img class="lg" data-pjlogo="hex" alt="Logo PJ Tecnologia e Sistemas"><div class="ht"><b>PJ Controle de Acesso</b><small>Tecnologia e Sistemas<span id="csync" class="syncpill local" onclick="cloudRefresh(1)" title="Toque para atualizar agora"><span class="sd"></span><span class="stx">Local</span><span class="sric" aria-hidden="true">↻</span></span></small></div><button id="bfb" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="bl" aria-label="Buscar por nome, documento, placa ou unidade" onclick="bft()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>Buscar</button></header>
 <nav id="nv" aria-label="Acesso rápido"></nav><div id="calert" role="alert"></div><div id="drw2" onclick="drwc()"></div><aside id="drw" aria-label="Menu" aria-hidden="true"><div class="drwh"><img class="drwmini" data-pjlogo="hex" alt="PJ Tecnologia e Sistemas — Inovação que conecta. Tecnologia que transforma."><button id="drwx" type="button" aria-label="Fechar menu" onclick="drwc()">✕</button></div><div id="drwb"></div></aside><main id="mn"></main><div id="t" role="status" aria-live="polite"></div><div id="dv2" onclick="dgb()"></div><div id="dg" role="dialog" aria-modal="true" aria-hidden="true"></div>
@@ -1030,7 +1048,7 @@ select option{background:#ffffff;color:#14213d}
 </div></div>
 <script>
 /* Versão do sistema: incrementar a cada entrega (correção +0.0.1, função nova +0.1.0) e informar a versão nova no resumo. */
-var PJ_VERSAO="1.52.5";
+var PJ_VERSAO="1.52.6";
 /* ===== Tema dia/noite: claro (dia) / escuro (noite) / automático (segue o celular).
    Preferência em chave própria (pj_tema_v1): não apaga nem altera dados, login ou turno do porteiro. ===== */
 function temaPref(){try{var p=localStorage.getItem("pj_tema_v1");return(p=="light"||p=="dark")?p:"auto"}catch(e){return"auto"}}
@@ -2817,14 +2835,14 @@ var FOTOFACIAL={};
 function fotoFacialTirar(p){var box=$(p+"ffacial");function avisa(m){if(box)box.innerHTML='<p class="lg" style="background:#fee2e2;color:#7f1d1d;border:1px solid #fca5a5;border-radius:10px;padding:10px;font-weight:600">'+esc(m)+'</p>';toast(m,"er")} var dev=(db.dsp||[]).filter(function(x){return (x.seg||"condominio")==segAtual()&&/facial/.test(bn(x.tipo))&&x.status!="Inativo"&&x.ip})[0];
 if(!dev){avisa('🔴 Nenhum facial ativo com IP cadastrado neste segmento — cadastre em Dispositivos.');return}
 var v=facialSrv();if(!v){avisa('🔴 Servidor local não cadastrado — salve em Configuração → Servidor local de reconhecimento.');return}
-toast('📷 Pedindo foto ao facial…','wa');if(box)box.innerHTML='<p class="lg">📷 Pedindo foto ao facial '+esc(dev.nome)+' ('+esc(dev.ip)+')… peça pra pessoa olhar pro equipamento.</p>';
+toast('📷 Pedindo foto ao facial…','wa');var _pv=$(p+"fprev");if(_pv)_pv.innerHTML='<span class="fcamwait">📷<small>olhe pro facial…</small></span>';if(box)box.innerHTML='<p class="lg">📷 Pedindo foto ao facial '+esc(dev.nome)+' ('+esc(dev.ip)+')… peça pra pessoa olhar pro equipamento.</p>';
 var ctl=("AbortController" in window)?new AbortController():null,tm=setTimeout(function(){if(ctl)ctl.abort()},30000);
 fetch("http://"+v.host+":"+v.porta+"/foto-facial",{method:"POST",headers:{"Content-Type":"application/json","X-Token":secGetToken()},
 body:JSON.stringify({ip:dev.ip,porta:dev.porta||"",usuario:dev.usuario||"",senha:secGetDsp(dev.id)}),signal:ctl?ctl.signal:undefined})
 .then(function(resp){return resp.json().catch(function(){return{}})}).then(function(j){clearTimeout(tm);
 if(!j.ok||!j.foto){avisa(j.mensagem||'🔴 Não consegui tirar foto pelo facial.');return}
 FOTOFACIAL[p]=j.foto;
-if(box)box.innerHTML='<p class="lg">🟢 Foto tirada pelo facial — confira:</p><img src="'+j.foto+'" alt="Foto tirada pelo facial" style="max-width:220px;width:100%;border-radius:12px;display:block;margin:6px 0">'
+var _pv2=$(p+"fprev");if(_pv2)_pv2.innerHTML='<img class="fcamimg" src="'+j.foto+'" alt="Foto tirada pelo facial">';if(box)box.innerHTML='<p class="lg">🟢 Foto tirada pelo facial — confira ali em cima:</p>'
 +'<div class="fbtns"><button type="button" class="b s g" onclick="fotoFacialUsar(\''+p+'\')">✔ Usar esta foto</button>'
 +'<button type="button" class="b s o" onclick="fotoFacialTirar(\''+p+'\')">↻ Tirar outra</button>'
 +'<button type="button" class="b s r" onclick="document.getElementById(\''+p+'ffacial\').innerHTML=\'\'">Cancelar</button></div>'})
