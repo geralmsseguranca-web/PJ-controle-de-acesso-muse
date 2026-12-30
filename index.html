@@ -1028,7 +1028,7 @@ select option{background:#ffffff;color:#14213d}
 </div></div>
 <script>
 /* Versão do sistema: incrementar a cada entrega (correção +0.0.1, função nova +0.1.0) e informar a versão nova no resumo. */
-var PJ_VERSAO="1.52.3";
+var PJ_VERSAO="1.52.4";
 /* ===== Tema dia/noite: claro (dia) / escuro (noite) / automático (segue o celular).
    Preferência em chave própria (pj_tema_v1): não apaga nem altera dados, login ou turno do porteiro. ===== */
 function temaPref(){try{var p=localStorage.getItem("pj_tema_v1");return(p=="light"||p=="dark")?p:"auto"}catch(e){return"auto"}}
@@ -1411,7 +1411,7 @@ function addPrea(){var n=$("pan").value.trim(),d=$("pada").value,u=$("pau").valu
 function darEntradaPrea(id){var x=db.prea.filter(function(y){return y.id==id})[0];if(!x)return;pre({nome:x.nome,doc:x.doc,tipo:x.tipo||"Visitante",un:x.un,mo:x.mo,prea:x.id,aut:1,foto:x.foto||"",fotoFacial:x.fotoFacial,valAte:Date.parse(x.data+"T23:59:59")||0})}
 /* v1.46.4: porteiro libera a visita esperada no facial e avisa pra passar o rosto */
 function liberarFacialPrea(id){var x=(db.prea||[]).filter(function(y){return y.id==id})[0];if(!x)return;
-if(!x.foto&&!fotoDe(x.nome,x.doc))return toast("🔴 "+x.nome+" sem foto — tire a foto no cadastro antes de liberar no facial","er");
+if(!x.foto&&!fotoDe(x.nome,x.doc)){toast("📸 "+x.nome+" sem foto — tire a foto para liberar no facial e finalizar a entrada","wa");darEntradaPrea(id);return}
 toast("🙂 Liberando "+x.nome+" no facial…","wa");
 facialIdGarantir("prea",x);var p=facialItem("prea",x,(x.tipo||"Visitante")+" pré-autorizado");
 facialSyncUm(p).then(function(j){x.facialSyncEm=Date.now();x.facialLiberadoEm=Date.now();save();
