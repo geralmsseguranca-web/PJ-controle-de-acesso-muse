@@ -999,7 +999,7 @@ select option{background:#ffffff;color:#14213d}
 </div></div>
 <script>
 /* Versão do sistema: incrementar a cada entrega (correção +0.0.1, função nova +0.1.0) e informar a versão nova no resumo. */
-var PJ_VERSAO="1.51.8";
+var PJ_VERSAO="1.51.9";
 /* ===== Tema dia/noite: claro (dia) / escuro (noite) / automático (segue o celular).
    Preferência em chave própria (pj_tema_v1): não apaga nem altera dados, login ou turno do porteiro. ===== */
 function temaPref(){try{var p=localStorage.getItem("pj_tema_v1");return(p=="light"||p=="dark")?p:"auto"}catch(e){return"auto"}}
@@ -1454,8 +1454,8 @@ function placaSai(id){bxa(id)}/* mesma confirmação do Monitoramento: toque aci
 function placaNova(id){var x=db.vi.filter(function(y){return y.id==id})[0];if(!x)return;pre({nome:x.nome,doc:x.doc,tipo:x.tipo,placa:x.placa,marca:x.marca,modelo:x.modelo,un:x.un,mo:x.mo,foto:x.foto})}
 function purge(){if(!isAdmin()||isMorador())return;var lim=Date.now()-db.cfg.ret*864e5;if(!db.cfg.ret)return;db.vi=db.vi.filter(function(x){return !x.sai||x.sai>lim});db.lg=db.lg.filter(function(x){return x.t>lim});save()}
 var TABS=[["painel","Painel"],["mon","Monitoramento"],["portaria","Portaria"],["pre","Pré-autorizações"],["bloq","Bloqueio"],["mo",""],["un",""],["enc","Encomendas"],["chv","Chaves"],["dsp","Dispositivos"],["vag","Vagas"],["oc","Ocorrências"],["res","Reservas"],["rec","Recados"],["rcr","Recorrentes"],["hist","Histórico"],["cfg","Configuração"],["usr","Usuários"]];
-var MAIN=["painel","mon","portaria","mo"];
-var DRWG=[["Acesso",["pre","bloq","rcr","chv"]],["Cadastros",["un","vag","dsp"]],["Gestão",["oc","res","rec","enc","hist","cfg","usr"]]];
+var MAIN=["painel"];
+var DRWG=[];
 var TICO={painel:"🏠",mon:"👁️",portaria:"🚪",mo:"🏠",enc:"📦",pre:"✅",bloq:"⛔",rcr:"🔁",chv:"🔑",un:"🏢",vag:"🚗",dsp:"🔌",oc:"⚠️",res:"📅",rec:"📌",hist:"🕘",cfg:"⚙️",usr:"👥"};
 function tabRec(id){return TABS.filter(function(t){return t[0]==id})[0]||[id,id]}
 function tabNome(id,l){l=l||L();return id=="mo"?l.ms:id=="un"?l.us:tabRec(id)[1]}
