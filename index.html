@@ -863,7 +863,7 @@ main th,main td{padding:4px 8px}
 </div></div>
 <script>
 /* Versão do sistema: incrementar a cada entrega (correção +0.0.1, função nova +0.1.0) e informar a versão nova no resumo. */
-var PJ_VERSAO="1.49.26";
+var PJ_VERSAO="1.49.27";
 /* ===== Tema dia/noite: claro (dia) / escuro (noite) / automático (segue o celular).
    Preferência em chave própria (pj_tema_v1): não apaga nem altera dados, login ou turno do porteiro. ===== */
 function temaPref(){try{var p=localStorage.getItem("pj_tema_v1");return(p=="light"||p=="dark")?p:"auto"}catch(e){return"auto"}}
@@ -2686,7 +2686,7 @@ fgo(x?"Editar dispositivo":"Novo dispositivo",
 +'<div><label>IP / endereço do equipamento</label><input id="dpip" autocomplete="off" placeholder="Ex.: 192.168.0.50" value="'+esc(x?x.ip||"":"")+'"></div>'
 +'<div><label>Porta</label><input id="dpporta" type="number" min="1" max="65535" placeholder="Ex.: 80" value="'+esc(x?x.porta||"":"")+'"></div>'
 +'<div><label>Usuário do equipamento</label><input id="dpusr" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Ex.: admin" value="'+esc(x?x.usuario||"":"")+'"></div>'
-+'<div><label>Senha do equipamento</label><div class="er"><input id="dpsenha" type="password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Senha do facial" value="'+esc(x?secGetDsp(x.id):"")+'"><button type="button" class="b s o" aria-label="Mostrar ou ocultar senha" onclick="var i=document.getElementById(\'dpsenha\');i.type=i.type==\'password\'?\'text\':\'password\'">👁</button></div><small class="lg">Fica só neste aparelho (administrador). Não sobe pra nuvem nem vai no backup.</small>'<div style="margin-top:6px"><button type="button" class="b s o" onclick="dspTestLogin()">🔐 Testar usuário e senha</button> <span id="dptestres" class="lg"></span></div></div>'
++'<div><label>Senha do equipamento</label><div class="er"><input id="dpsenha" type="password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Senha do facial" value="'+esc(x?secGetDsp(x.id):"")+'"><button type="button" class="b s o" aria-label="Mostrar ou ocultar senha" onclick="var i=document.getElementById(\'dpsenha\');i.type=i.type==\'password\'?\'text\':\'password\'">👁</button></div><small class="lg">Fica só neste aparelho (administrador). Não sobe pra nuvem nem vai no backup.</small>'+'<div style="margin-top:6px"><button type="button" class="b s o" onclick="dspTestLogin()">🔐 Testar usuário e senha</button> <span id="dptestres" class="lg"></span></div></div>'
 +'<div><label>Tipo de integração</label><select id="dpint">'+["Manual (sem integração)","Servidor local","Nuvem do fabricante"].map(function(t){return '<option'+(x&&x.integracao==t?" selected":"")+'>'+t+'</option>'}).join("")+'</select></div>'
 +'<div><label>Modo do facial (entrada/saída)</label><select id="dpmodo"><option value="alternado"'+(!x||!x.modoFacial||x.modoFacial=="alternado"?" selected":"")+'>Alternado — passou: entrada, passou de novo: saída</option><option value="entrada"'+(x&&x.modoFacial=="entrada"?" selected":"")+'>Somente entrada</option><option value="saida"'+(x&&x.modoFacial=="saida"?" selected":"")+'>Somente saída</option></select><small class="lg">Vale para este equipamento. Padrão: Alternado.</small></div>'
 +'<div style="grid-column:1/-1"><label>Categorias que liberam neste facial</label><div style="display:flex;flex-wrap:wrap;gap:10px">'
