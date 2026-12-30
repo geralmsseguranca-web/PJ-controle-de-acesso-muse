@@ -987,6 +987,13 @@ select option{background:#ffffff;color:#14213d}
 .kperf .chk{display:flex;align-items:center;gap:6px;font-size:15px}
 #fgb[data-t="Cadastrar chave"] .fgby,#fgb[data-t="Editar chave"] .fgby{flex:0 1 auto}
 #fgb[data-t="Cadastrar chave"] .pby,#fgb[data-t="Editar chave"] .pby{min-height:0!important}
+/* v1.52.3: todos os cards centralizados */
+#fgb,#dg,#pgb{top:50%!important;bottom:auto!important}
+#fgb.on,#dg.on,#pgb.on{transform:translate(-50%,-50%)!important}
+#fgb[data-t="Nova pré-autorização"],#fgb[data-t="Editar pré-autorização"]{width:min(980px,calc(100vw - 24px))!important}
+#fgb[data-t="Nova pré-autorização"] label,#fgb[data-t="Editar pré-autorização"] label{font-size:15px}
+#fgb[data-t="Nova pré-autorização"] input,#fgb[data-t="Nova pré-autorização"] select,#fgb[data-t="Nova pré-autorização"] textarea,#fgb[data-t="Editar pré-autorização"] input,#fgb[data-t="Editar pré-autorização"] select,#fgb[data-t="Editar pré-autorização"] textarea{min-height:48px;font-size:16px}
+#fgb[data-t="Nova pré-autorização"] .b,#fgb[data-t="Editar pré-autorização"] .b{padding:12px 26px;font-size:16px}
 </style></head><body>
 <header id="hd"><button id="hm" type="button" aria-label="Abrir menu" aria-haspopup="true" aria-expanded="false" aria-controls="drw" onclick="drwt()">☰</button><img class="lg" data-pjlogo="hex" alt="Logo PJ Tecnologia e Sistemas"><div class="ht"><b>PJ Controle de Acesso</b><small>Tecnologia e Sistemas<span id="csync" class="syncpill local" onclick="cloudRefresh(1)" title="Toque para atualizar agora"><span class="sd"></span><span class="stx">Local</span><span class="sric" aria-hidden="true">↻</span></span></small></div><button id="bfb" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="bl" aria-label="Buscar por nome, documento, placa ou unidade" onclick="bft()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>Buscar</button></header>
 <nav id="nv" aria-label="Acesso rápido"></nav><div id="calert" role="alert"></div><div id="drw2" onclick="drwc()"></div><aside id="drw" aria-label="Menu" aria-hidden="true"><div class="drwh"><img class="drwmini" data-pjlogo="hex" alt="PJ Tecnologia e Sistemas — Inovação que conecta. Tecnologia que transforma."><button id="drwx" type="button" aria-label="Fechar menu" onclick="drwc()">✕</button></div><div id="drwb"></div></aside><main id="mn"></main><div id="t" role="status" aria-live="polite"></div><div id="dv2" onclick="dgb()"></div><div id="dg" role="dialog" aria-modal="true" aria-hidden="true"></div>
@@ -1021,7 +1028,7 @@ select option{background:#ffffff;color:#14213d}
 </div></div>
 <script>
 /* Versão do sistema: incrementar a cada entrega (correção +0.0.1, função nova +0.1.0) e informar a versão nova no resumo. */
-var PJ_VERSAO="1.52.2";
+var PJ_VERSAO="1.52.3";
 /* ===== Tema dia/noite: claro (dia) / escuro (noite) / automático (segue o celular).
    Preferência em chave própria (pj_tema_v1): não apaga nem altera dados, login ou turno do porteiro. ===== */
 function temaPref(){try{var p=localStorage.getItem("pj_tema_v1");return(p=="light"||p=="dark")?p:"auto"}catch(e){return"auto"}}
