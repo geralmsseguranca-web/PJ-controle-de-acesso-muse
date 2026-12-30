@@ -978,6 +978,15 @@ select option{background:#ffffff;color:#14213d}
 .kdot.disp{background:#16a34a}.kdot.emp{background:#f59e0b}.kdot.venc{background:#dc2626}
 .kq.venc{border-color:#dc2626;background:color-mix(in srgb,#dc2626 12%,var(--card))}
 .kperf{display:flex;gap:16px;margin:6px 0}
+#fgb[data-t="Cadastrar chave"],#fgb[data-t="Editar chave"]{width:min(760px,calc(100vw - 24px))!important;top:50%!important;transform:translate(-50%,-50%)!important}
+#fgb[data-t="Cadastrar chave"] label,#fgb[data-t="Editar chave"] label{font-size:15px}
+#fgb[data-t="Cadastrar chave"] input,#fgb[data-t="Cadastrar chave"] select,#fgb[data-t="Editar chave"] input,#fgb[data-t="Editar chave"] select{min-height:46px;font-size:16px}
+#fgb[data-t="Cadastrar chave"] .b,#fgb[data-t="Editar chave"] .b{padding:12px 28px;font-size:16px}
+#fgb[data-t="Cadastrar chave"],#fgb[data-t="Editar chave"]{height:auto!important;max-height:calc(100dvh - 24px)!important}
+#fgb[data-t="Cadastrar chave"] input[type="checkbox"],#fgb[data-t="Editar chave"] input[type="checkbox"]{width:20px;height:20px;min-height:0}
+.kperf .chk{display:flex;align-items:center;gap:6px;font-size:15px}
+#fgb[data-t="Cadastrar chave"] .fgby,#fgb[data-t="Editar chave"] .fgby{flex:0 1 auto}
+#fgb[data-t="Cadastrar chave"] .pby,#fgb[data-t="Editar chave"] .pby{min-height:0!important}
 </style></head><body>
 <header id="hd"><button id="hm" type="button" aria-label="Abrir menu" aria-haspopup="true" aria-expanded="false" aria-controls="drw" onclick="drwt()">☰</button><img class="lg" data-pjlogo="hex" alt="Logo PJ Tecnologia e Sistemas"><div class="ht"><b>PJ Controle de Acesso</b><small>Tecnologia e Sistemas<span id="csync" class="syncpill local" onclick="cloudRefresh(1)" title="Toque para atualizar agora"><span class="sd"></span><span class="stx">Local</span><span class="sric" aria-hidden="true">↻</span></span></small></div><button id="bfb" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="bl" aria-label="Buscar por nome, documento, placa ou unidade" onclick="bft()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>Buscar</button></header>
 <nav id="nv" aria-label="Acesso rápido"></nav><div id="calert" role="alert"></div><div id="drw2" onclick="drwc()"></div><aside id="drw" aria-label="Menu" aria-hidden="true"><div class="drwh"><img class="drwmini" data-pjlogo="hex" alt="PJ Tecnologia e Sistemas — Inovação que conecta. Tecnologia que transforma."><button id="drwx" type="button" aria-label="Fechar menu" onclick="drwc()">✕</button></div><div id="drwb"></div></aside><main id="mn"></main><div id="t" role="status" aria-live="polite"></div><div id="dv2" onclick="dgb()"></div><div id="dg" role="dialog" aria-modal="true" aria-hidden="true"></div>
@@ -1012,7 +1021,7 @@ select option{background:#ffffff;color:#14213d}
 </div></div>
 <script>
 /* Versão do sistema: incrementar a cada entrega (correção +0.0.1, função nova +0.1.0) e informar a versão nova no resumo. */
-var PJ_VERSAO="1.52.0";
+var PJ_VERSAO="1.52.1";
 /* ===== Tema dia/noite: claro (dia) / escuro (noite) / automático (segue o celular).
    Preferência em chave própria (pj_tema_v1): não apaga nem altera dados, login ou turno do porteiro. ===== */
 function temaPref(){try{var p=localStorage.getItem("pj_tema_v1");return(p=="light"||p=="dark")?p:"auto"}catch(e){return"auto"}}
@@ -2487,7 +2496,7 @@ k.com=m?m.id:"prestador";k.comNome=nome;k.desde=ent;k.venc=venc;k.obsEnt=$("kobs
 function kBusca(q){var s=$("kquem");if(!s)return;var aut=segMos().filter(autz).filter(function(m){return !q||bn(m.nome).indexOf(bn(q))>-1}).sort(function(a,b){return String(a.nome).localeCompare(String(b.nome),"pt-BR")});s.innerHTML='<option value="">Selecione…</option>'+aut.map(function(m){return '<option value="'+m.id+'">'+esc(m.nome)+'</option>'}).join("");if(aut.length==1)s.value=aut[0].id}
 function fchv(id){var k=id?(db.chv||[]).filter(function(x){return x.id==id})[0]:null;if(id&&!k)return;
 var _rmo=segMos().slice();if(k&&k.resp&&!_rmo.some(function(m){return m.id==k.resp})){var _kr=db.mo.filter(function(m){return m.id==k.resp})[0];if(_kr)_rmo.push(_kr)}var resp='<option value="">Sem responsável</option>'+_rmo.sort(function(a,b){return String(a.nome).localeCompare(String(b.nome),"pt-BR")}).map(function(m){return '<option value="'+m.id+'"'+(k&&k.resp==m.id?" selected":"")+'>'+esc(m.nome)+'</option>'}).join("");
-fgo(k?"Editar chave":"Cadastrar chave",'<div class="g g2"><div><label>Nome / número da chave*</label><input id="kn" value="'+esc(k?k.nome:"")+'" placeholder="Ex.: Chave 12" autocomplete="off"></div><div><label>'+(L().emp?'Setor / departamento':L().u)+'</label>'+selU("kdep",null,1)+'</div><div><label>Responsável (opcional)</label><select id="kresp">'+resp+'</select></div><div><label>Descrição</label><input id="kobs" value="'+esc(k?k.obs||"":"")+'" autocomplete="off"></div></div>',k?"Salvar alterações":"Cadastrar chave",function(){
+fgo(k?"Editar chave":"Cadastrar chave",'<div class="g g2"><div><label>Nome / número da chave*</label><input id="kn" value="'+esc(k?k.nome:"")+'" placeholder="Ex.: Chave 12" autocomplete="off"></div><div><label>'+(L().emp?'Setor / departamento':L().u)+'</label>'+selU("kdep",null,1)+'</div><div><label>Responsável (opcional)</label><select id="kresp">'+resp+'</select></div><div><label>Descrição</label><input id="kobs" value="'+esc(k?k.obs||"":"")+'" autocomplete="off"></div></div><label>Perfil da chave</label><div class="kperf"><label class="chk"><input type="checkbox" id="kpm"'+(!k||!k.perfil||k.perfil.indexOf("morador")>-1?" checked":"")+'> Morador</label><label class="chk"><input type="checkbox" id="kpp"'+(k&&k.perfil&&k.perfil.indexOf("prestador")>-1?" checked":"")+'> Prestador</label></div>',k?"Salvar alterações":"Cadastrar chave",function(){
 var n=$("kn").value.trim();if(!n)return toast("Informe o nome/número da chave");
 if((db.chv||[]).some(function(x){return x.id!=(k?k.id:"")&&bn(x.nome)==bn(n)}))return toast("Já existe uma chave com esse nome","wa");
 var _pf=[];if($("kpm").checked)_pf.push("morador");if($("kpp").checked)_pf.push("prestador");if(k){k.nome=n;k.dep=$("kdep").value;k.resp=$("kresp").value;k.obs=$("kobs").value.trim();k.perfil=_pf;k.assEd=assina();log("Chave","Editada: "+n);toast("Chave atualizada")}
