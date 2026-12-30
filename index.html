@@ -790,9 +790,28 @@ main th,main td{padding:4px 8px}
 .cadg .c{margin:0!important}
 .cadg>.topo{font-size:12px}
 .cadg .prw .b{height:32px;min-height:0!important;align-self:center}
+
+/* v1.49.20: menu lateral — só o símbolo PJ no topo e itens compactos */
+#drw .drwh{padding:4px 10px!important;justify-content:space-between;min-height:0}
+#drw .drwmini{width:32px;height:36px;object-fit:contain}
+#drw #drwx{width:32px;height:32px}
+#drw #drwb{padding:4px 8px 8px}
+#drwb h4{margin:6px 6px 2px!important;font-size:10px}
+#drwb button{min-height:32px!important;margin:0 0 2px!important;padding:3px 8px!important;font-size:13px}
+#drwb button i{font-size:15px;width:20px}
+#drwb .thseg button{min-height:32px!important;padding:2px 4px!important}
+#drw .drwp{margin:6px 0 0;padding:8px}
+#drw .drwp .b{margin-top:4px;min-height:30px}
+#drw .syncpill{margin:2px 10px 4px}
+@media(min-width:700px){
+#drw{width:400px!important;max-width:90vw!important}
+#drwb{display:grid;grid-template-columns:1fr 1fr;column-gap:6px;align-content:start}
+#drwb>:not(button){grid-column:1/-1}
+#drwb>button{min-width:0;text-align:left;line-height:1.15}
+}
 </style></head><body>
 <header id="hd"><button id="hm" type="button" aria-label="Abrir menu" aria-haspopup="true" aria-expanded="false" aria-controls="drw" onclick="drwt()">☰</button><img class="lg" data-pjlogo="hex" alt="Logo PJ Tecnologia e Sistemas"><div class="ht"><b>PJ Controle de Acesso</b><small>Tecnologia e Sistemas<span id="csync" class="syncpill local" onclick="cloudRefresh(1)" title="Toque para atualizar agora"><span class="sd"></span><span class="stx">Local</span><span class="sric" aria-hidden="true">↻</span></span></small></div><button id="bfb" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="bl" aria-label="Buscar por nome, documento, placa ou unidade" onclick="bft()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>Buscar</button></header>
-<nav id="nv" aria-label="Acesso rápido"></nav><div id="calert" role="alert"></div><div id="drw2" onclick="drwc()"></div><aside id="drw" aria-label="Menu" aria-hidden="true"><div class="drwh"><img class="drwlock" data-pjlogo="full" alt="PJ Tecnologia e Sistemas — Inovação que conecta. Tecnologia que transforma."><button id="drwx" type="button" aria-label="Fechar menu" onclick="drwc()">✕</button></div><div id="drwb"></div></aside><main id="mn"></main><div id="t" role="status" aria-live="polite"></div><div id="dv2" onclick="dgb()"></div><div id="dg" role="dialog" aria-modal="true" aria-hidden="true"></div>
+<nav id="nv" aria-label="Acesso rápido"></nav><div id="calert" role="alert"></div><div id="drw2" onclick="drwc()"></div><aside id="drw" aria-label="Menu" aria-hidden="true"><div class="drwh"><img class="drwmini" data-pjlogo="hex" alt="PJ Tecnologia e Sistemas — Inovação que conecta. Tecnologia que transforma."><button id="drwx" type="button" aria-label="Fechar menu" onclick="drwc()">✕</button></div><div id="drwb"></div></aside><main id="mn"></main><div id="t" role="status" aria-live="polite"></div><div id="dv2" onclick="dgb()"></div><div id="dg" role="dialog" aria-modal="true" aria-hidden="true"></div>
 <div id="bv" onclick="bfc()"></div>
 <div id="pgv" onclick="pgbk()"></div><div id="pgb" role="dialog" aria-modal="true" aria-label="Registrar entrada" aria-hidden="true"></div>
 
@@ -824,7 +843,7 @@ main th,main td{padding:4px 8px}
 </div></div>
 <script>
 /* Versão do sistema: incrementar a cada entrega (correção +0.0.1, função nova +0.1.0) e informar a versão nova no resumo. */
-var PJ_VERSAO="1.49.19";
+var PJ_VERSAO="1.49.20";
 /* ===== Tema dia/noite: claro (dia) / escuro (noite) / automático (segue o celular).
    Preferência em chave própria (pj_tema_v1): não apaga nem altera dados, login ou turno do porteiro. ===== */
 function temaPref(){try{var p=localStorage.getItem("pj_tema_v1");return(p=="light"||p=="dark")?p:"auto"}catch(e){return"auto"}}
