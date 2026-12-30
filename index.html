@@ -1083,7 +1083,7 @@ table.cols td:last-child{text-align:right}
 </div></div>
 <script>
 /* Versão do sistema: incrementar a cada entrega (correção +0.0.1, função nova +0.1.0) e informar a versão nova no resumo. */
-var PJ_VERSAO="1.52.18";
+var PJ_VERSAO="1.53.0";
 /* ===== Tema dia/noite: claro (dia) / escuro (noite) / automático (segue o celular).
    Preferência em chave própria (pj_tema_v1): não apaga nem altera dados, login ou turno do porteiro. ===== */
 function temaPref(){try{var p=localStorage.getItem("pj_tema_v1");return(p=="light"||p=="dark")?p:"auto"}catch(e){return"auto"}}
@@ -3186,6 +3186,22 @@ var p=lista[i];if(r)r.innerHTML="Sincronizando com o facial… "+(i+1)+" de "+li
 .catch(function(e){erros.push(p.nome);linhas.push("🔴 "+esc(p.nome)+" ("+esc(p.tipo)+") — "+esc(e.message))})
 .then(function(){i++;passo()})};
 passo()}
+/* v1.53.0: sincronização automática com o facial — a cada 30 segundos confere quem
+   está marcado com foto e sem sincronização recente (ou com foto nova) e
+   reenvia sozinho, sem botão. Silencioso: só registra no log. */
+var FACAUTO=0;
+function facialAutoSync(){try{
+if(FACAUTO||FACSYNC||!facialSrv()||!secGetToken()||!temFacial())return;
+var agora=Date.now(),lista=facialPessoas().filter(function(p){return p.marcado&&p.foto&&!p.vencida&&(!p.ref.facialSyncEm||agora-p.ref.facialSyncEm>86400000)});
+if(!lista.length)return;
+FACAUTO=1;var i=0;
+var passo=function(){if(i>=lista.length){FACAUTO=0;return}
+var p=lista[i];if(!p.facialId)p.facialId=facialIdGarantir(p.col,p.ref);
+facialSyncUm(p).then(function(){p.ref.facialSyncEm=Date.now();db.cfg.facialSyncEm=p.ref.facialSyncEm;save();log("Facial","Auto-sincronizado: "+p.nome)})
+.catch(function(e){log("Facial","Auto-sync falhou: "+p.nome+" — "+e.message)})
+.then(function(){i++;setTimeout(passo,800)})};
+passo()}catch(e){FACAUTO=0}}
+setInterval(facialAutoSync,30000);setTimeout(facialAutoSync,5000);
 function facialSyncCard(resId){var v=db.cfg.srv||{};
 return '<div class="c"><h3>🙂 Sincronizar com o facial</h3>'
 +'<p class="lg">Envia <b>cadastro + foto</b> de todas as pessoas marcadas "Enviar foto para o facial" ('+L().ms.toLowerCase()+', visitantes, prestadores, terceirizados, entregadores, recorrentes e pré-autorizações) para o <b>servidor local</b> da portaria e <b>remove do facial</b> quem estiver sem foto ou desmarcado (não será mais lido). A gravação/remoção dentro do equipamento (ex.: Intelbras) usa o ID no facial do perfil; se não confirmar, a tela mostra o motivo.</p>'
