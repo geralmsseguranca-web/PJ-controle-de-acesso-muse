@@ -1083,7 +1083,7 @@ table.cols td:last-child{text-align:right}
 </div></div>
 <script>
 /* Versão do sistema: incrementar a cada entrega (correção +0.0.1, função nova +0.1.0) e informar a versão nova no resumo. */
-var PJ_VERSAO="1.52.17";
+var PJ_VERSAO="1.52.18";
 /* ===== Tema dia/noite: claro (dia) / escuro (noite) / automático (segue o celular).
    Preferência em chave própria (pj_tema_v1): não apaga nem altera dados, login ou turno do porteiro. ===== */
 function temaPref(){try{var p=localStorage.getItem("pj_tema_v1");return(p=="light"||p=="dark")?p:"auto"}catch(e){return"auto"}}
@@ -2148,7 +2148,7 @@ var cnt={Visitante:0,Prestador:0,Terceirizado:0,Entregador:0,Morador:0},nl=0;R.f
 var y1=438,y2=PH-39-14,per1=Math.floor((y1-hh-46)/rh),per2=Math.floor((y2-hh-46)/rh),pg=[R.slice(0,per1)];for(var q=per1;q<R.length;q+=per2)pg.push(R.slice(q,q+per2));var np=pg.length,cl=[],xs=[M];cw.forEach(function(w,i){xs.push(xs[i]+w)});
 pg.forEach(function(rs,p){o=[];var top;
 if(p==0){band(64,0,46);txt("PJ Controle de Acesso",M+60,567,18,WH,1);txt("Tecnologia e Sistemas",M+60,551,9,CY,1);txt("Histórico de Acessos",W-M,567,15,WH,1,"r");txt((I.local?I.local+"  ·  ":"")+"Gerado em "+I.gen,W-M,551,8,"0.75 0.88 1","","r");
-var cd=[["Total de registros",R.length,NV],["Visitantes",cnt.Visitante,AM],["Prestadores",cnt.Prestador,BL],["Terceirizados",cnt.Terceirizado,"0.06 0.46 0.43"],["Entregadores",cnt.Entregador,"0.5 0.2 0.8"],[L().ms,cnt.Morador,"0.05 0.58 0.53"],["No local agora",nl,GR]],cwd=(W-2*M-40)/7;
+var cd=[["Visitas da casa",cnt.Visitante+cnt.Prestador+cnt.Terceirizado+cnt.Entregador,AM],[L().ms+" (da casa)",cnt.Morador,"0.05 0.58 0.53"],["No local agora",nl,GR]],cwd=(W-2*M-16)/3;
 cd.forEach(function(c,i){var x=M+i*(cwd+8);rect(x,472,cwd,40,ZB);rect(x,472,4,40,c[2]);o.push(LN+" RG .6 w "+n(x)+" 472 "+n(cwd)+" 40 re S");txt(String(c[1]),x+14,490,17,NV,1);txt(c[0].toUpperCase(),x+14,478,6.5,MU,1)});
 rect(M,446,W-2*M,18,ZB);rect(M,446,4,18,CY);txt("FILTROS",M+12,452,6.5,MU,1);txt(cut(I.filt,560,8),M+55,452,8,TX);txt(R.length+" registro(s)",W-M-8,452,8,NV,1,"r");top=y1}
 else{band(36,0,26);txt("PJ Controle de Acesso",M+40,PH-22,12,WH,1);txt("Histórico de Acessos",W-M,PH-22,10,WH,1,"r");top=y2}
