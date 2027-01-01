@@ -3422,7 +3422,7 @@ var qrcode = function() {
 
 </script><script>
 /* Versão do sistema: incrementar a cada entrega (correção +0.0.1, função nova +0.1.0) e informar a versão nova no resumo. */
-var PJ_VERSAO="1.61.1";
+var PJ_VERSAO="1.61.2";
 /* ===== Tema dia/noite: claro (dia) / escuro (noite) / automático (segue o celular).
    Preferência em chave própria (pj_tema_v1): não apaga nem altera dados, login ou turno do porteiro. ===== */
 function temaPref(){try{var p=localStorage.getItem("pj_tema_v1");return(p=="light"||p=="dark")?p:"auto"}catch(e){return"auto"}}
@@ -6036,7 +6036,7 @@ function moradorLinkFoto(rec){
  var id=q.get("selfie"),banco={};
  try{banco=JSON.parse(atob(q.get("b")||""))}catch(e){}
  document.addEventListener("DOMContentLoaded",function(){
-  document.body.innerHTML='<div style="min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:18px;background:linear-gradient(160deg,#071a3d,#0b2a5b);font-family:system-ui,sans-serif">'
+  document.documentElement.style.overflow='hidden';document.body.style.cssText='margin:0;overflow:hidden;height:100dvh';document.body.innerHTML='<div style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;box-sizing:border-box;background:linear-gradient(160deg,#071a3d,#0b2a5b);font-family:system-ui,sans-serif">'
   +'<div style="background:#fff;border-radius:22px;max-width:440px;width:100%;padding:28px 24px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.45)">'
   +'<h1 style="color:#0b2a5b;margin:0 0 8px;font-size:24px">🙂 Foto para liberação</h1>'
   +'<p style="color:#475569">Tire uma foto de frente, rosto bem iluminado, sem óculos escuros nem boné. Ela vai direto pro cadastro da portaria.</p>'
@@ -6063,10 +6063,10 @@ function moradorLinkFoto(rec){
    var msg=document.getElementById("sf-msg");msg.style.color="#475569";msg.textContent="Enviando…";
    var url="https://firestore.googleapis.com/v1/projects/"+banco.projectId+"/databases/(default)/documents/sites/principal/prea/"+encodeURIComponent(id)+"?updateMask.fieldPaths=foto&updateMask.fieldPaths=fotoFacial&updateMask.fieldPaths=selfieEm&key="+banco.apiKey;
    fetch(url,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({fields:{foto:{stringValue:foto},fotoFacial:{booleanValue:true},selfieEm:{integerValue:String(Date.now())}}})})
-   .then(function(r){if(!r.ok)throw new Error(r.status);
-    document.body.innerHTML='<div style="min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:18px;background:linear-gradient(160deg,#071a3d,#0b2a5b);font-family:system-ui,sans-serif"><div style="background:#fff;border-radius:22px;max-width:440px;width:100%;padding:36px 24px;text-align:center"><div style="font-size:56px">✅</div><h1 style="color:#0b2a5b">Foto enviada!</h1><p style="color:#475569">Pronto — na chegada, é só olhar pro aparelho facial da portaria.</p></div></div>';
+   .then(function(r){if(!r.ok)return r.text().then(function(t){throw new Error(r.status+" "+t.slice(0,120))});
+    document.body.innerHTML='<div style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;box-sizing:border-box;background:linear-gradient(160deg,#071a3d,#0b2a5b);font-family:system-ui,sans-serif"><div style="background:#fff;border-radius:22px;max-width:440px;width:100%;padding:36px 24px;text-align:center"><div style="font-size:56px">✅</div><h1 style="color:#0b2a5b">Foto enviada!</h1><p style="color:#475569">Pronto — na chegada, é só olhar pro aparelho facial da portaria.</p></div></div>';
    })
-   .catch(function(){msg.style.color="#dc2626";msg.textContent="Não foi possível enviar. Confira a internet e tente de novo."});
+   .catch(function(e){msg.style.color="#dc2626";msg.textContent="Não foi possível enviar ("+(e&&e.message?e.message:e)+"). Tente de novo."});
   });
  });
 })();
