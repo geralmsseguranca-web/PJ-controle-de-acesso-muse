@@ -3401,7 +3401,7 @@ var qrcode = function() {
 
 </script><script>
 /* Versão do sistema: incrementar a cada entrega (correção +0.0.1, função nova +0.1.0) e informar a versão nova no resumo. */
-var PJ_VERSAO="1.57.1";
+var PJ_VERSAO="1.57.2";
 /* ===== Tema dia/noite: claro (dia) / escuro (noite) / automático (segue o celular).
    Preferência em chave própria (pj_tema_v1): não apaga nem altera dados, login ou turno do porteiro. ===== */
 function temaPref(){try{var p=localStorage.getItem("pj_tema_v1");return(p=="light"||p=="dark")?p:"auto"}catch(e){return"auto"}}
@@ -4952,7 +4952,10 @@ try{var _sy=JSON.parse(localStorage.getItem(KEY+"_syn")||"{}");CL.P=_sy.P||{};CL
 function cj(o){if(o===null||typeof o!="object")return JSON.stringify(o);if(Array.isArray(o))return"["+o.map(cj).join(",")+"]";return"{"+Object.keys(o).sort().filter(function(k){return o[k]!==undefined}).map(function(k){return JSON.stringify(k)+":"+cj(o[k])}).join(",")+"}"}
 function chs(o){var s=cj(o),h=5381;for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return h.toString(36)+"."+s.length}
 function cclone(o){return JSON.parse(JSON.stringify(o))}
-function lsave(){if(_saindo)return;secStripDb(db);try{localStorage.setItem(KEY,JSON.stringify(db));dbGravou(true)}catch(e){dbGravou(false)}}
+function lsave(){if(_saindo)return;secStripDb(db);try{localStorage.setItem(KEY,JSON.stringify(db));dbGravou(true)}catch(e){
+/* memória local cheia (fotos): salva sem as fotos — elas ficam na nuvem e voltam ao sincronizar */
+try{var leve=JSON.parse(JSON.stringify(db));["mo","vi","en","prea","rcr"].forEach(function(c){(leve[c]||[]).forEach(function(x){if(x.foto&&String(x.foto).length>2000)x.foto="";if(x.fotoEnc&&String(x.fotoEnc).length>2000)x.fotoEnc=""})});
+localStorage.setItem(KEY,JSON.stringify(leve));dbGravou(true)}catch(e2){dbGravou(false)}}}
 function cpers(){if(_dbFalhou||_saindo)return;try{localStorage.setItem(KEY+"_syn",JSON.stringify({P:CL.P,cfg:CL.cfgP}))}catch(e){}}
 function cmig(){var ch=0;CL.cols.forEach(function(c){(db[c]=db[c]||[]).forEach(function(x){if(!x.id){x.id="m"+uid();ch=1}})});if(ch)lsave()}
 function csyncHora(){return CL.last?new Date(CL.last).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}):""}
