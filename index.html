@@ -3422,7 +3422,7 @@ var qrcode = function() {
 
 </script><script>
 /* Versão do sistema: incrementar a cada entrega (correção +0.0.1, função nova +0.1.0) e informar a versão nova no resumo. */
-var PJ_VERSAO="1.59.0";
+var PJ_VERSAO="1.61.0";
 /* ===== Tema dia/noite: claro (dia) / escuro (noite) / automático (segue o celular).
    Preferência em chave própria (pj_tema_v1): não apaga nem altera dados, login ou turno do porteiro. ===== */
 function temaPref(){try{var p=localStorage.getItem("pj_tema_v1");return(p=="light"||p=="dark")?p:"auto"}catch(e){return"auto"}}
@@ -4214,17 +4214,18 @@ return true})}).catch(function(){return false})}
 var MV="unidade"; /* módulo aberto do morador: unidade|encomendas|visitas|reservas|recados */
 function moradorPrea(){var u=moradorUnId();return (db.prea||[]).filter(function(x){return x.un==u}).sort(function(a,b){return (a.data+(a.hora||"")).localeCompare(b.data+(b.hora||""))||(b.t||0)-(a.t||0)})}
 function moradorVisitaForm(){if(!moradorUnId())return toast("Seu acesso ainda não está vinculado a uma unidade — peça ao administrador para conferir","wa");
-fgo("🗓️ Liberar visita",'<p class="lg">Pré-cadastre quem vai te visitar: cai direto em <b>Pré-autorizações</b> da portaria, já autorizado por você para a sua unidade.</p><div class="g g2"><div><label>Nome da visita*</label><input id="mvn" autocomplete="off" maxlength="120" placeholder="Nome completo"></div><div><label>Documento (RG/CPF, opcional)</label><input id="mvd" autocomplete="off" maxlength="30"></div><div><label>Tipo*</label><select id="mvt"><option>Visitante</option><option>Prestador</option><option>Terceirizado</option><option>Entregador</option></select></div><div><label>Data da visita*</label><input id="mvda" type="date" min="'+hojeISO()+'" value="'+hojeISO()+'"></div><div><label>Horário previsto (opcional)</label><input id="mvh" type="time"></div>'+valPreaFld("mvval")+'</div><label>Observação (opcional)</label><textarea id="mvo" maxlength="300" placeholder="Ex.: vem buscar documentos"></textarea>',"Enviar para a portaria",moradorVisitaSalvar)}
+fgo("🗓️ Liberar visita",'<p class="lg">Pré-cadastre quem vai te visitar: cai direto em <b>Pré-autorizações</b> da portaria, já autorizado por você para a sua unidade.</p><div class="g g2"><div><label>Nome da visita*</label><input id="mvn" autocomplete="off" maxlength="120" placeholder="Nome completo"></div><div><label>Documento (RG/CPF, opcional)</label><input id="mvd" autocomplete="off" maxlength="30"></div><div><label>Tipo*</label><select id="mvt"><option>Visitante</option><option>Prestador</option><option>Terceirizado</option><option>Entregador</option></select></div><div><label>Data da visita*</label><input id="mvda" type="date" min="'+hojeISO()+'" value="'+hojeISO()+'"></div><div><label>Horário previsto (opcional)</label><input id="mvh" type="time"></div>'+valPreaFld("mvval")+'</div>'+fotoFld("mv")+'<label>Como o visitante entra?</label><select id="mvmodo"><option value="qr">▦ QR Code (mando pro visitante)</option><option value="foto">🙂 Foto no facial (ele só olha pro aparelho)</option><option value="ambos">▦🙂 QR Code e foto no facial</option><option value="link">🔗 Mandar link pro visitante tirar a foto</option></select><p class="lg">Com <b>foto</b>: tire uma foto de frente, rosto bem iluminado — se a qualidade for compatível, o facial aceita e o visitante entra só olhando pro aparelho. Com <b>QR Code</b>: você compartilha o código no WhatsApp dele.</p><label>Observação (opcional)</label><textarea id="mvo" maxlength="300" placeholder="Ex.: vem buscar documentos"></textarea>',"Enviar para a portaria",moradorVisitaSalvar);fotoInit("mv","","",true)}
 function moradorVisitaSalvar(){var n=$("mvn").value.trim(),doc=$("mvd").value.trim(),tipo=$("mvt").value,data=$("mvda").value,hora=$("mvh").value,obs=$("mvo").value.trim(),u=moradorUnId();
 if(!n)return toast("Informe o nome da visita","wa");
+if($("mvmodo")&&$("mvmodo").value=="foto"&&!FOTOS.mv)return toast("Tire a foto do visitante ou escolha QR Code","wa");
 if(!data)return toast("Informe a data da visita","wa");
 if(data<hojeISO())return toast("A data da visita já passou — escolha hoje ou uma data futura","wa");
 if(moradorPrea().some(function(x){return !x.usada&&!x.cancelada&&x.data==data&&dupSame(n,doc,x.nome,x.doc)}))return toast("Essa visita já está pré-cadastrada para esta data","wa");
 if(!CL.fs||!CL.user)return toast("Sem conexão com a nuvem agora — conecte e tente de novo","er");
-var rec={id:uid(),nome:n,doc:doc,tipo:tipo,data:data,hora:hora,un:u,mo:(AU.prof&&AU.prof.mo)||"",obs:obs,foto:"",fotoFacial:false,facialId:"",origem:"morador",qr:qrNovo(),valAte:valPreaCalc($("mvvalsel").value,$("mvval").value,data),t:Date.now(),ass:assina()};
+var rec={id:uid(),nome:n,doc:doc,tipo:tipo,data:data,hora:hora,un:u,mo:(AU.prof&&AU.prof.mo)||"",obs:obs,foto:FOTOS.mv||"",fotoFacial:!!FOTOS.mv,facialId:"",modo:$("mvmodo")?$("mvmodo").value:"qr",origem:"morador",qr:qrNovo(),valAte:valPreaCalc($("mvvalsel").value,$("mvval").value,data),t:Date.now(),ass:assina()};
 db.prea=db.prea||[];db.prea.unshift(rec);render();
 var feito=false;
-var ok=function(){if(feito)return;feito=true;fgc();toast("🗓️ Visita pré-cadastrada — a portaria já vê em Pré-autorizações ✅","ok");MV="visitas";render();moradorQr(rec.id)};
+var ok=function(){if(feito)return;feito=true;fgc();toast("🗓️ Visita pré-cadastrada — a portaria já vê em Pré-autorizações ✅","ok");MV="visitas";render();if(rec.modo=="foto")toast("🙂 Foto enviada — a portaria sincroniza no facial","ok");else if(rec.modo=="link")moradorLinkFoto(rec);else moradorQr(rec.id)};
 var falhou=function(e){if(feito)return;feito=true;db.prea=db.prea.filter(function(x){return x.id!=rec.id});render();toast("Não foi possível enviar: "+(e&&e.code=="permission-denied"?"as regras do Firestore ainda não liberam o pré-cadastro do morador — peça ao administrador para republicar as regras da v1.30.0":"sem conexão com a nuvem, tente de novo"),"er")};
 try{CL.F.setDoc(CL.F.doc(CL.fs,SP+"prea/"+rec.id),rec).then(ok,falhou)}catch(e){falhou(e);return}
 setTimeout(function(){if(!feito){feito=true;fgc();toast("🗓️ Visita salva neste aparelho — sincroniza com a portaria quando a conexão voltar","wa");MV="visitas";render()}},4000)}
@@ -5177,10 +5178,15 @@ function ocCard(id){var o=(db.oc||[]).filter(function(y){return y.id==id})[0];if
 var b='<div class="bxinfo">'+evRw("Quando",fmt(o.t))+evRw("Tipo",esc(o.tp||"—"))+evRw("Gravidade",esc(o.g||"—"))+evRw(L().u,esc(o.un?un(o.un):"—"))+evRw("Descrição",esc(o.d))+evRw("✍️ Assinatura",esc(assTxt(assUlt(o))||"—"))+(o.assEd?evRw("✍️ Editada",esc(assTxt(o.assEd))):"")+'</div>';
 b+=detBtns('<button type="button" class="b" onclick="edOc(\''+o.id+'\')">✏️ Editar</button>');
 mbox({t:"in",title:"📋 Detalhes da ocorrência",html:b,ok:"Fechar",cancel:false})}
+function preaFotoTrocar(id){var x=(db.prea||[]).filter(function(y){return y.id==id})[0];if(!x)return;
+fgo("📷 Foto de "+x.nome,'<p class="lg">Tire uma foto nova do visitante, de frente e bem iluminada. Ao salvar, ela troca no cadastro e sincroniza no facial na hora.</p>'+fotoFld("pt"),"Salvar foto e sincronizar",function(){
+if(!FOTOS.pt)return toast("Tire ou escolha a foto nova","wa");
+x.foto=FOTOS.pt;x.fotoFacial=true;x.assFoto=assina();save();fgc();render();
+toast("📷 Foto trocada — sincronizando no facial","ok");facialSalvarAuto("prea",x,1)});fotoInit("pt",x.foto||"",x.nome,true)}
 function preaCard(id){var x=(db.prea||[]).filter(function(y){return y.id==id})[0];if(!x)return;var venc=x.data<hojeISO(),sit=x.usada?"✅ Utilizada":x.cancelada?"⛔ Cancelada":venc?"Vencida":"🟢 Esperado";
 var b='<div class="bxinfo"><div style="display:flex;gap:10px;align-items:center">'+avatar(x.nome,x.foto||fotoDe(x.nome,x.doc),44)+'<div><b style="font-size:17px">'+esc(x.nome)+'</b><br>'+catTag(x.tipo||"Visitante")+'</div></div>'
 +evRw("Documento",esc(mask(x.doc)||"—"))+evRw("Data",x.data.split("-").reverse().join("/")+(x.hora?" às "+esc(x.hora):""))+evRw("Destino",esc(un(x.un)))+evRw("Autorizado por",esc(mo(x.mo)))+evRw("Situação",sit)+(x.obs?evRw("Observação",esc(x.obs)):"")+(x.facialId?evRw("ID no facial",esc(x.facialId)):"")+evRw("✍️ Assinatura",esc(assTxt(x.ass)||"—"))+(x.usada?evRw("Entrada registrada",fmt(x.usada))+evRw("✍️ Assinatura da entrada",esc(assTxt(x.assUsada)||"—")):"")+(x.cancelada?evRw("Cancelada em",fmt(x.cancelada))+evRw("✍️ Assinatura do cancelamento",esc(assTxt(x.assCanc)||"—")):"")+'</div>';
-if(!x.usada&&!x.cancelada&&!venc)b+=detBtns('<button type="button" class="b g" onclick="darEntradaPrea(\''+x.id+'\')">Dar entrada</button><button type="button" class="b o" onclick="liberarFacialPrea(\''+x.id+'\')">🙂 Liberar no facial</button><button type="button" class="b r" onclick="cancPrea(\''+x.id+'\')">Cancelar</button>');
+if(!x.usada&&!x.cancelada&&!venc)b+=detBtns('<button type="button" class="b g" onclick="darEntradaPrea(\''+x.id+'\')">Dar entrada</button><button type="button" class="b o" onclick="liberarFacialPrea(\''+x.id+'\')">🙂 Liberar no facial</button><button type="button" class="b o" onclick="preaFotoTrocar(\''+x.id+'\')">📷 Trocar foto</button><button type="button" class="b r" onclick="cancPrea(\''+x.id+'\')">Cancelar</button>');
 else if(x.usada||x.cancelada)b+=detBtns('<button type="button" class="b r" onclick="del(\'prea\',\''+x.id+'\')">Excluir</button>');
 mbox({t:"in",title:"🗓️ Detalhes da pré-autorização",html:b,ok:"Fechar",cancel:false})}
 function rcrCard(id){var x=(db.rcr||[]).filter(function(y){return y.id==id})[0];if(!x)return;var exp=x.exp&&x.exp<hojeISO();
@@ -6013,5 +6019,55 @@ function licBoot(){
  setInterval(function(){var a=licGet();if(a&&a.chave)licBuscar(a.chave).then(function(n){licSet(n);licAplica(n)}).catch(function(){})},6*3600*1000);
 }
 if(document.readyState=="loading")document.addEventListener("DOMContentLoaded",licBoot);else licBoot();
+</script>
+<script>
+function moradorLinkFoto(rec){
+ var banco=(typeof FBC!=="undefined"&&FBC)?FBC:{};
+ var link=location.origin+location.pathname+"?selfie="+encodeURIComponent(rec.id)+"&b="+encodeURIComponent(btoa(JSON.stringify({apiKey:banco.apiKey||"",projectId:banco.projectId||""})));
+ var msg="Olá "+rec.nome+"! Para liberar sua entrada, tire uma foto do seu rosto neste link: "+link;
+ if(navigator.share){navigator.share({title:"Foto para liberação",text:msg}).catch(function(){})}
+ else{window.open("https://wa.me/?text="+encodeURIComponent(msg),"_blank")}
+ toast("🔗 Link da foto pronto para compartilhar","ok");
+}
+(function(){
+ var q=new URLSearchParams(location.search);
+ if(!q.get("selfie"))return;
+ var id=q.get("selfie"),banco={};
+ try{banco=JSON.parse(atob(q.get("b")||""))}catch(e){}
+ document.addEventListener("DOMContentLoaded",function(){
+  document.body.innerHTML='<div style="min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:18px;background:linear-gradient(160deg,#071a3d,#0b2a5b);font-family:system-ui,sans-serif">'
+  +'<div style="background:#fff;border-radius:22px;max-width:440px;width:100%;padding:28px 24px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.45)">'
+  +'<h1 style="color:#0b2a5b;margin:0 0 8px;font-size:24px">🙂 Foto para liberação</h1>'
+  +'<p style="color:#475569">Tire uma foto de frente, rosto bem iluminado, sem óculos escuros nem boné. Ela vai direto pro cadastro da portaria.</p>'
+  +'<img id="sf-prev" style="display:none;width:190px;height:190px;object-fit:cover;border-radius:50%;margin:14px auto;border:4px solid #16a34a">'
+  +'<label style="display:block;background:linear-gradient(180deg,#22c55e,#16a34a);color:#fff;font-weight:700;font-size:17px;padding:16px;border-radius:14px;cursor:pointer">📷 Tirar foto<input id="sf-inp" type="file" accept="image/*" capture="user" style="display:none"></label>'
+  +'<button id="sf-env" style="display:none;width:100%;margin-top:12px;background:#0b2a5b;color:#fff;font-weight:700;font-size:17px;padding:16px;border:0;border-radius:14px;cursor:pointer">Enviar foto</button>'
+  +'<p id="sf-msg" style="color:#dc2626;min-height:22px"></p></div></div>';
+  var foto="";
+  document.getElementById("sf-inp").addEventListener("change",function(ev){
+   var f=ev.target.files[0];if(!f)return;
+   var img=new Image(),url=URL.createObjectURL(f);
+   img.onload=function(){
+    var c=document.createElement("canvas"),lado=Math.min(img.width,img.height);
+    c.width=c.height=480;
+    c.getContext("2d").drawImage(img,(img.width-lado)/2,(img.height-lado)/2,lado,lado,0,0,480,480);
+    foto=c.toDataURL("image/jpeg",0.82);
+    var pv=document.getElementById("sf-prev");pv.src=foto;pv.style.display="block";
+    document.getElementById("sf-env").style.display="block";
+    URL.revokeObjectURL(url);
+   };
+   img.src=url;
+  });
+  document.getElementById("sf-env").addEventListener("click",function(){
+   var msg=document.getElementById("sf-msg");msg.style.color="#475569";msg.textContent="Enviando…";
+   var url="https://firestore.googleapis.com/v1/projects/"+banco.projectId+"/databases/(default)/documents/sites/principal/prea/"+encodeURIComponent(id)+"?updateMask.fieldPaths=foto&updateMask.fieldPaths=fotoFacial&updateMask.fieldPaths=selfieEm&key="+banco.apiKey;
+   fetch(url,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({fields:{foto:{stringValue:foto},fotoFacial:{booleanValue:true},selfieEm:{integerValue:String(Date.now())}}})})
+   .then(function(r){if(!r.ok)throw new Error(r.status);
+    document.body.innerHTML='<div style="min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:18px;background:linear-gradient(160deg,#071a3d,#0b2a5b);font-family:system-ui,sans-serif"><div style="background:#fff;border-radius:22px;max-width:440px;width:100%;padding:36px 24px;text-align:center"><div style="font-size:56px">✅</div><h1 style="color:#0b2a5b">Foto enviada!</h1><p style="color:#475569">Pronto — na chegada, é só olhar pro aparelho facial da portaria.</p></div></div>';
+   })
+   .catch(function(){msg.style.color="#dc2626";msg.textContent="Não foi possível enviar. Confira a internet e tente de novo."});
+  });
+ });
+})();
 </script>
 </body></html>
