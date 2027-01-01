@@ -1108,6 +1108,26 @@ body.morador-celular #drwb button i{font-size:19px;width:26px}
 body.morador-celular #drwb .thseg button{min-height:44px!important;padding:8px 4px!important;font-size:13px}
 body.morador-celular #drw .drwp{margin:10px 0 0;padding:10px}
 body.morador-celular #drw .drwp .b{min-height:44px}
+/* v1.66.1: admin/porteiro mobile — monitoramento inteiro na tela, PC intacto */
+body.morador-celular #mn{max-width:100%;overflow-x:hidden}
+body.morador-celular .faclive{grid-template-columns:1fr;gap:10px}
+body.morador-celular .faclive .flfoto{width:100%;min-height:180px;max-height:240px}
+body.morador-celular .faclive .fldados{grid-template-columns:1fr 1fr}
+body.morador-celular table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
+body.morador-celular th,body.morador-celular td{padding:8px 6px;font-size:13px}
+body.morador-celular #hd{flex-wrap:nowrap;height:auto;min-height:56px}
+body.morador-celular nav{overflow-x:auto;white-space:nowrap}
+body.morador-celular #hd .ht small{display:none}
+body.morador-celular #hd .ht b{font-size:15px;white-space:nowrap}
+body.morador-celular #bfb{margin-left:auto;padding:8px 12px;font-size:14px;flex:none;min-width:0;height:40px}
+/* cards mobile no sistema inteiro (so celular) */
+body.morador-celular .modgrid{grid-template-columns:repeat(2,1fr)!important;gap:10px}
+body.morador-celular .modcard{min-height:96px;padding:14px 12px;border-radius:16px}
+body.morador-celular .modcard b{font-size:26px}
+body.morador-celular .c{padding:14px;border-radius:16px}
+body.morador-celular .g2,body.morador-celular .g4,body.morador-celular .cadg{grid-template-columns:1fr!important}
+body.morador-celular .kgrid{grid-template-columns:repeat(2,1fr)}
+body.morador-celular .ctgls{grid-template-columns:1fr}
 </style></head><body>
 <header id="hd"><button id="hm" type="button" aria-label="Abrir menu" aria-haspopup="true" aria-expanded="false" aria-controls="drw" onclick="drwt()">☰</button><img class="lg" data-pjlogo="hex" alt="Logo PJ Tecnologia e Sistemas"><div class="ht"><b>PJ Controle de Acesso</b><small>Tecnologia e Sistemas<span id="csync" class="syncpill local" onclick="cloudRefresh(1)" title="Toque para atualizar agora"><span class="sd"></span><span class="stx">Local</span><span class="sric" aria-hidden="true">↻</span></span></small></div><button id="bfb" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="bl" aria-label="Buscar por nome, documento, placa ou unidade" onclick="bft()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>Buscar</button></header>
 <nav id="nv" aria-label="Acesso rápido"></nav><div id="calert" role="alert"></div><div id="drw2" onclick="drwc()"></div><aside id="drw" aria-label="Menu" aria-hidden="true"><div class="drwh"><img class="drwmini" data-pjlogo="hex" alt="PJ Tecnologia e Sistemas — Inovação que conecta. Tecnologia que transforma."><button id="drwx" type="button" aria-label="Fechar menu" onclick="drwc()">✕</button></div><div id="drwb"></div></aside><main id="mn"></main><div id="t" role="status" aria-live="polite"></div><div id="dv2" onclick="dgb()"></div><div id="dg" role="dialog" aria-modal="true" aria-hidden="true"></div>
@@ -3451,7 +3471,7 @@ var qrcode = function() {
 
 </script><script>
 /* Versão do sistema: incrementar a cada entrega (correção +0.0.1, função nova +0.1.0) e informar a versão nova no resumo. */
-var PJ_VERSAO="1.66.0";
+var PJ_VERSAO="1.66.1";
 /* ===== Tema dia/noite: claro (dia) / escuro (noite) / automático (segue o celular).
    Preferência em chave própria (pj_tema_v1): não apaga nem altera dados, login ou turno do porteiro. ===== */
 function temaPref(){try{var p=localStorage.getItem("pj_tema_v1");return(p=="light"||p=="dark")?p:"auto"}catch(e){return"auto"}}
