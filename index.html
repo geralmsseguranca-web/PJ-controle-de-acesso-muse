@@ -3391,7 +3391,7 @@ var qrcode = function() {
 
 </script><script>
 /* Versão do sistema: incrementar a cada entrega (correção +0.0.1, função nova +0.1.0) e informar a versão nova no resumo. */
-var PJ_VERSAO="1.55.0";
+var PJ_VERSAO="1.55.1";
 /* ===== Tema dia/noite: claro (dia) / escuro (noite) / automático (segue o celular).
    Preferência em chave própria (pj_tema_v1): não apaga nem altera dados, login ou turno do porteiro. ===== */
 function temaPref(){try{var p=localStorage.getItem("pj_tema_v1");return(p=="light"||p=="dark")?p:"auto"}catch(e){return"auto"}}
@@ -3771,7 +3771,7 @@ function qrNovo(){var c="";for(var i=0;i<10;i++)c+=Math.floor(Math.random()*10);
 function qrGarantir(x){if(!x.qr){x.qr=qrNovo()}return x.qr}
 function qrImg(cod,px){try{var q=qrcode(0,"M");q.addData(String(cod));q.make();return q.createSvgTag({cellSize:Math.max(2,Math.floor((px||220)/q.getModuleCount())),margin:8,scalable:true})}catch(e){return ""}}
 function preaQr(id){var x=(db.prea||[]).filter(function(y){return y.id==id})[0];if(!x)return;qrGarantir(x);facialIdGarantir("prea",x);save();facialSalvarAuto("prea",x,1);
-var b='<div style="text-align:center"><b style="font-size:18px">'+esc(x.nome)+'</b><br><span class="lg">'+esc(un(x.un))+' · '+x.data.split("-").reverse().join("/")+(x.hora?" às "+esc(x.hora):"")+'</span><div style="width:240px;height:240px;margin:14px auto;background:#fff;padding:8px;border-radius:14px">'+qrImg(x.qr,224)+'</div><p class="lg">O visitante aponta este QR Code para o <b>facial</b> na chegada e o portão libera automaticamente.<br>Visitante: <b>'+esc(x.nome)+'</b><br>Válido até <b>'+valPreaTxt(x)+'</b> · código <b>'+esc(x.qr)+'</b></p></div>';
+var b='<div style="text-align:center"><b style="font-size:18px">'+esc(x.nome)+'</b><br><span class="lg">'+esc(un(x.un))+' · '+x.data.split("-").reverse().join("/")+(x.hora?" às "+esc(x.hora):"")+'</span><div style="width:190px;height:190px;margin:8px auto;background:#fff;padding:8px;border-radius:14px">'+qrImg(x.qr,174)+'</div><p class="lg">O visitante aponta este QR Code para o <b>facial</b> na chegada e o portão libera automaticamente.<br>Visitante: <b>'+esc(x.nome)+'</b><br>Válido até <b>'+valPreaTxt(x)+'</b> · código <b>'+esc(x.qr)+'</b></p></div>';
 mbox({t:"in",title:"▦ QR Code da pré-autorização",html:b,ok:"Fechar",cancel:false})}
 function valPreaTxt(x){var v=valAteDe("prea",x);return v?fmt(v):dBR(x.data)+" 23:59"}
 function valPreaCalc(sel,custom,data){var base=Date.parse(data+"T23:59:59")||0;
@@ -4202,7 +4202,7 @@ qrPngBlob(x.qr,function(blob){
 if(blob&&navigator.share&&navigator.canShare){var arq=new File([blob],"qr-visita.png",{type:"image/png"});if(navigator.canShare({files:[arq]})){navigator.share({files:[arq],title:"QR Code da visita",text:txt}).catch(function(){});return}}
 window.open("https://wa.me/?text="+encodeURIComponent(txt)," _blank".trim())})}
 function moradorQr(id){var x=(db.prea||[]).filter(function(y){return y.id==id})[0];if(!x)return;qrGarantir(x);
-var b='<div style="text-align:center"><b style="font-size:18px">'+esc(x.nome)+'</b><br><span class="lg">'+dBR(x.data)+(x.hora?" às "+esc(x.hora):"")+'</span><div style="width:240px;height:240px;margin:14px auto;background:#fff;padding:8px;border-radius:14px">'+qrImg(x.qr,224)+'</div><p class="lg">Envie este QR Code para a visita. Na chegada, ela aponta para o <b>facial</b> da portaria e o portão libera automaticamente.<br>Visitante: <b>'+esc(x.nome)+'</b><br>Válido até <b>'+valPreaTxt(x)+'</b> · código <b>'+esc(x.qr)+'</b></p><button type="button" class="b g" style="width:100%;padding:14px;font-size:16px" onclick="moradorQrCompartilhar(\''+x.id+'\')">📲 Compartilhar no WhatsApp</button></div>';
+var b='<div style="text-align:center"><b style="font-size:18px">'+esc(x.nome)+'</b><br><span class="lg">'+dBR(x.data)+(x.hora?" às "+esc(x.hora):"")+'</span><div style="width:190px;height:190px;margin:8px auto;background:#fff;padding:8px;border-radius:14px">'+qrImg(x.qr,174)+'</div><p class="lg">Envie este QR Code para a visita. Na chegada, ela aponta para o <b>facial</b> da portaria e o portão libera automaticamente.<br>Visitante: <b>'+esc(x.nome)+'</b><br>Válido até <b>'+valPreaTxt(x)+'</b> · código <b>'+esc(x.qr)+'</b></p><button type="button" class="b g" style="width:100%;padding:14px;font-size:16px" onclick="moradorQrCompartilhar(\''+x.id+'\')">📲 Compartilhar no WhatsApp</button></div>';
 mbox({t:"in",title:"▦ QR Code da visita",html:b,ok:"Fechar",cancel:false})}
 function moradorVisitasHtml(){var lista=moradorPrea(),h=hojeISO(),pend=lista.filter(function(x){return !x.usada&&!x.cancelada&&x.data>=h}),hist=lista.filter(function(x){return x.usada||x.cancelada||x.data<h}).slice(0,15);
 var item=function(x,acoes){var sit=x.usada?'<span class="tag ok">Entrada registrada</span>':x.cancelada?'<span class="tag na">Cancelada</span>':x.data<h?'<span class="tag na">Vencida</span>':x.data==h?'<span class="tag ok">Esperada hoje</span>':'<span class="tag">Agendada</span>';
