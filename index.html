@@ -3430,7 +3430,7 @@ var qrcode = function() {
 
 </script><script>
 /* Versão do sistema: incrementar a cada entrega (correção +0.0.1, função nova +0.1.0) e informar a versão nova no resumo. */
-var PJ_VERSAO="1.64.4";
+var PJ_VERSAO="1.64.5";
 /* ===== Tema dia/noite: claro (dia) / escuro (noite) / automático (segue o celular).
    Preferência em chave própria (pj_tema_v1): não apaga nem altera dados, login ou turno do porteiro. ===== */
 function temaPref(){try{var p=localStorage.getItem("pj_tema_v1");return(p=="light"||p=="dark")?p:"auto"}catch(e){return"auto"}}
@@ -6122,27 +6122,43 @@ var css=S+',html body #fgb.lv-cel.on{position:fixed!important;left:var(--lvl)!im
 +S+' .fotobox .fb{flex:1 1 0;min-width:0}'+S+' .fotobox small{font-size:13px!important;line-height:1.4}'
 +S+' .fotobox .fbtns{display:flex!important;flex-wrap:wrap!important;justify-content:flex-start!important;gap:8px!important}'
 +S+' .fotobox .fbtns .b{flex:0 0 auto!important;width:auto!important;min-height:46px!important;font-size:14px!important;padding:8px 14px!important}'
++S+' .fotobox .fbtns>:not(.b){flex:1 1 100%!important;min-width:0}'
++S+' .ph b{white-space:nowrap}'
 +S+' .pbt{display:flex!important;flex-direction:column!important;gap:8px!important;margin-top:12px!important}'
 +S+' .pbt .b{flex:none!important;width:100%!important;min-height:48px!important;font-size:16px!important}';
 var st=document.createElement("style");st.textContent=css;document.head.appendChild(st);
 var antes="";
 function ajustar(){
  var b=document.getElementById("fgb");if(!b)return;
- var usar=b.classList.contains("on")&&/Liberar visita/.test(b.dataset.t||"")&&ehCelular();
+ var usar=b.classList.contains("on")&&/Liberar visita/.test(b.dataset.t||"")&&(ehCelular()||((navigator.maxTouchPoints||0)>0&&matchMedia("(pointer:coarse)").matches&&!matchMedia("(any-pointer:fine)").matches));
  if(!usar){if(b.classList.contains("lv-cel")&&!/Liberar visita/.test(b.dataset.t||"")){b.classList.remove("lv-cel");antes=""}return}
- var vv=window.visualViewport,iw=window.innerWidth,sw=screen.width||iw,sh=screen.height||0;
+ /* mede na própria tela em vez de confiar na escala informada pelo aparelho */
+ var vv=window.visualViewport;
  var deitado=window.matchMedia("(orientation:landscape)").matches;
- var tela=deitado?Math.min(Math.max(sw,sh),820):Math.min(sw,sh||sw);
- var k=Math.max(1,iw/tela); /* >1 só em "site para computador" */
- var z=parseFloat(document.documentElement.style.zoom)||1;
- var lw=(vv?vv.width*vv.scale:iw)/k, lh=(vv?vv.height*vv.scale:window.innerHeight)/k;
- var w=Math.min(lw-16,560), h=lh-16;
- var v={"--lvz":(k/z).toFixed(4),"--lvw":Math.floor(w)+"px","--lvh":Math.floor(h)+"px",
-  "--lvl":Math.max(8,Math.floor((lw-w)/2))+"px","--lvt":Math.floor((vv?vv.offsetTop:0)/k+8)+"px"};
+ var a1=screen.width||0,a2=screen.height||a1;
+ var D=deitado?Math.min(Math.max(Math.max(a1,a2),640),820):Math.min(Math.max(Math.min(a1,a2),360),430);
+ var tudo=document.createElement("div"),regua=document.createElement("div");
+ tudo.style.cssText="position:fixed;left:0;top:0;right:0;bottom:0;visibility:hidden;pointer-events:none";
+ regua.style.cssText="position:fixed;left:0;top:0;width:100px;height:1px;visibility:hidden;pointer-events:none";
+ document.body.appendChild(tudo);document.body.appendChild(regua);
+ var W=tudo.getBoundingClientRect().width,H=tudo.getBoundingClientRect().height,u=regua.getBoundingClientRect().width/100;
+ tudo.remove();regua.remove();
+ if(!W||!u)return;
+ var prop=vv&&vv.width?vv.height/vv.width:H/W;
+ var lh=D*prop, topo=vv&&vv.width?D*vv.offsetTop/vv.width:0;
+ var w=Math.min(D-16,560), h=lh-16;
+ var v={"--lvz":(W/D/u).toFixed(4),"--lvw":Math.floor(w)+"px","--lvh":Math.floor(h)+"px",
+  "--lvl":Math.max(8,Math.floor((D-w)/2))+"px","--lvt":Math.floor(topo+8)+"px"};
  var chave=JSON.stringify(v),mudou=chave!=antes;
  if(mudou){antes=chave;for(var n in v)b.style.setProperty(n,v[n])}
- if(!b.classList.contains("lv-cel"))b.classList.add("lv-cel");
- if(mudou){var a=document.activeElement;if(a&&b.contains(a)&&/INPUT|SELECT|TEXTAREA/.test(a.tagName))setTimeout(function(){a.scrollIntoView({block:"center"})},60)}
+ if(!b.classList.contains("lv-cel")){b.classList.add("lv-cel");setTimeout(function(){var p=b.querySelector(".pby"),a=document.activeElement;if(p&&!(a&&/TEXTAREA|SELECT/.test(a.tagName)||a&&a.tagName=="INPUT"&&a.type!="checkbox"&&a.type!="file"))p.scrollTop=0},900)}
+ /* ajuste automático: confere a largura que o card realmente ficou e corrige */
+ clearTimeout(ajustar.c);ajustar.c=setTimeout(function(){
+  if(!b.classList.contains("on")||!b.offsetWidth)return;
+  var real=b.getBoundingClientRect().width,esperado=W*Math.floor(w)/D,f=esperado/real;
+  if(real&&Math.abs(f-1)>.03)b.style.setProperty("--lvz",(parseFloat(b.style.getPropertyValue("--lvz"))*f).toFixed(4));
+ },350);
+ if(mudou){var a=document.activeElement;if(a&&b.contains(a)&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)&&a.type!="checkbox")setTimeout(function(){a.scrollIntoView({block:"center"})},60)}
 }
 var t;function agenda(){clearTimeout(t);t=setTimeout(ajustar,60)}
 new MutationObserver(agenda).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class","data-t"]});
