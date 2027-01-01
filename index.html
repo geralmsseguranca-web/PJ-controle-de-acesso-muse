@@ -1067,6 +1067,16 @@ table.cols td:last-child{text-align:right}
 <div id="bl" role="dialog" aria-modal="true" aria-label="Buscar" aria-hidden="true"><header><b>Buscar</b><button id="bx" type="button" aria-label="Fechar" onclick="bfc()">✕</button></header>
 <input id="bq" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="60" placeholder="Nome, documento, placa ou unidade…" aria-label="Nome, documento, placa ou unidade" oninput="bin()" onkeydown="if(event.key=='Enter'){event.preventDefault();buscaEnter()}"><div id="br"></div><div id="bd"></div></div>
 
+<div id="banco" role="dialog" aria-modal="true" aria-label="Configurar banco de dados" style="display:none;position:fixed;inset:0;z-index:100000;align-items:center;justify-content:center;background:rgba(4,16,38,.72);padding:16px">
+<div class="lcard" style="max-width:560px;width:100%;background:#fff;color:#0f172a;border-radius:18px;padding:26px 24px;box-shadow:0 18px 50px rgba(0,0,0,.35)">
+<div class="lgo"><div><b>PJ Controle de Acesso</b><small>Primeiro acesso</small></div></div>
+<h2>Banco de dados</h2>
+<p class="lsub">Cole abaixo as informações do banco de dados (Firebase) para iniciar o sistema com um banco novo. É o bloco que o Firebase mostra ao criar o aplicativo Web, começando com <b>const firebaseConfig = {</b>.</p>
+<textarea id="banco-txt" rows="9" autocapitalize="none" autocorrect="off" spellcheck="false" style="width:100%;font-family:monospace;font-size:13px" placeholder="Cole aqui o bloco do Firebase (const firebaseConfig = { ... })"></textarea>
+<div class="lerro" id="banco-erro" role="alert"></div>
+<button type="button" class="b" onclick="bancoSalvar()">Salvar e iniciar o sistema</button>
+<p class="loff">As informações ficam salvas neste aparelho. Depois de salvar, o sistema pede a chave de licença e abre para criar a conta do administrador.</p>
+</div></div>
 <div id="lgn" role="dialog" aria-modal="true" aria-label="Entrar no PJ Controle de Acesso">
 <div class="lcard"><button class="thb" type="button" aria-label="Alternar tema dia/noite" title="Tema dia/noite" onclick="temaToggle()">🌙</button>
 <div class="lgo"><img class="lgolock" data-pjlogo="full" alt="PJ Tecnologia e Sistemas"><div><b>PJ Controle de Acesso</b><small>Tecnologia e Sistemas</small></div></div>
@@ -3391,7 +3401,7 @@ var qrcode = function() {
 
 </script><script>
 /* Versão do sistema: incrementar a cada entrega (correção +0.0.1, função nova +0.1.0) e informar a versão nova no resumo. */
-var PJ_VERSAO="1.56.0";
+var PJ_VERSAO="1.57.0";
 /* ===== Tema dia/noite: claro (dia) / escuro (noite) / automático (segue o celular).
    Preferência em chave própria (pj_tema_v1): não apaga nem altera dados, login ou turno do porteiro. ===== */
 function temaPref(){try{var p=localStorage.getItem("pj_tema_v1");return(p=="light"||p=="dark")?p:"auto"}catch(e){return"auto"}}
@@ -4932,7 +4942,7 @@ h+=assHtml(db.cfg.assCfg,"configuração geral salva");h+='<p class="lg">Toque n
 return h}
 
 /* ===== Nuvem (Firebase Auth + Firestore) ===== */
-var FBV="11.0.2",FBC={apiKey:"AIzaSyDbFmNcrWEScmXandrT5brJRju6lDMVbCU",authDomain:"pj-controle-de-acesso-muse.firebaseapp.com",projectId:"pj-controle-de-acesso-muse",storageBucket:"pj-controle-de-acesso-muse.firebasestorage.app",messagingSenderId:"337927781673",appId:"1:337927781673:web:bf78ce51ff7405ed890b38"},
+var FBV="11.0.2",FBC=(function(){try{var b=JSON.parse(localStorage.getItem("pj_banco_v1")||"null");if(b&&b.apiKey)return b}catch(e){}try{if(localStorage.getItem("pj_acesso_v1_usr")||localStorage.getItem("pj_licenca_v1"))return {apiKey:"AIzaSyDbFmNcrWEScmXandrT5brJRju6lDMVbCU",authDomain:"pj-controle-de-acesso-muse.firebaseapp.com",projectId:"pj-controle-de-acesso-muse",storageBucket:"pj-controle-de-acesso-muse.firebasestorage.app",messagingSenderId:"337927781673",appId:"1:337927781673:web:bf78ce51ff7405ed890b38"}}catch(e){}return null})(),
 CL={cols:["un","mo","vi","en","lg","oc","bloq","prea","chv","chh","res","rec","rcr","dsp","vag"],SYN:{},P:{},cfgP:undefined,meta:{},unsub:[],cfgS:null,tm:0,pend:0,st:"local",user:null,nolog:0,dirty:0,errd:0,last:0,err:"",flushing:0,again:0,retry:0,lastRef:0,conf:0},SP="sites/principal/";
 try{var _sy=JSON.parse(localStorage.getItem(KEY+"_syn")||"{}");CL.P=_sy.P||{};CL.cfgP=_sy.cfg}catch(e){}
 function cj(o){if(o===null||typeof o!="object")return JSON.stringify(o);if(Array.isArray(o))return"["+o.map(cj).join(",")+"]";return"{"+Object.keys(o).sort().filter(function(k){return o[k]!==undefined}).map(function(k){return JSON.stringify(k)+":"+cj(o[k])}).join(",")+"}"}
@@ -4983,7 +4993,17 @@ if(!ops.length){cstat();return}CL.flushing=1;
 var grupos={op:[],cfg:[],adm:[],del:[]};ops.forEach(function(o){grupos[o[4]].push(o)});
 var pr=[];["op","cfg","adm","del"].forEach(function(g){var lista=grupos[g];for(var i=0;i<lista.length;i+=400){(function(g2,parte){var b=F.writeBatch(CL.fs);parte.forEach(function(o){if(o[0]=="s"){if(o[1]=="un"&&o[5]&&!isAdmin())b.update(F.doc(CL.fs,SP+o[1]+"/"+o[2]),{nome:o[3].nome||"",g:o[3].g||"",n:o[3].n||"",tipo:o[3].tipo||"unidade",assEd:cclone(o[3].assEd||null)});else if(o[1]=="vag"&&o[5]&&!isAdmin())b.update(F.doc(CL.fs,SP+o[1]+"/"+o[2]),{placa:o[3].placa||"",marca:o[3].marca||"",modelo:o[3].modelo||"",cor:o[3].cor||"",mo:o[3].mo||"",assEd:cclone(o[3].assEd||null)});else b.set(F.doc(CL.fs,SP+o[1]+"/"+o[2]),cclone(o[3]))}else if(o[0]=="d")b.delete(F.doc(CL.fs,SP+o[1]+"/"+o[2]));else if(o[5]&&!isAdmin()){var _lc={};["etp","eor","etr","oct","emp","par","areas","dspt","cores","marcas","modelos","lstAss"].forEach(function(k){if(o[3][k]!==undefined)_lc[k]=cclone(o[3][k])});if(Object.keys(_lc).length)b.update(F.doc(CL.fs,SP+"cfg/main"),_lc)}else b.set(F.doc(CL.fs,SP+"cfg/main"),cclone(o[3]))});pr.push(b.commit().then(function(){parte.forEach(function(o){if(o[0]=="s"){if(CL.SYN[o[1]])CL.SYN[o[1]][o[2]]=o[6]}else if(o[0]=="d"){if(CL.SYN[o[1]])delete CL.SYN[o[1]][o[2]]}else{CL.cfgS=o[6];CL.cfgP=o[6]}});CL.last=Date.now();return null},function(e){return{g:g2,e:e}}))})(g,lista.slice(i,i+400))}});
 CL.dirty=1;cst("pend");Promise.all(pr).then(function(rs){CL.flushing=0;CL.dirty=0;CL.cols.forEach(function(c){if(CL.SYN[c])CL.P[c]=CL.SYN[c]});cpers();var falhas=rs.filter(Boolean);if(falhas.length){var grave=falhas.filter(function(f){return f.g=="op"||f.g=="cfg"||isAdmin()})[0];if(grave)cfail(grave.e);else{CL.err="Alguns registros que só o administrador altera ou exclui não foram enviados.";cst("off");if(!CL.errd){CL.errd=1;toast("⚠️ "+CL.err,"wa")}}}else{CL.err="";CL.errd=0}cstat();if(CL.again){CL.again=0;cloudPush()}})}
-function cloudInit(){if(CL.fs||CL.busy)return;CL.busy=1;var u="https://www.gstatic.com/firebasejs/"+FBV+"/";
+function bancoTela(){var d=document.getElementById("banco");if(d)d.style.display="flex";var l=document.getElementById("lgn");if(l)l.style.display="none"}
+function bancoSalvar(){var t=document.getElementById("banco-txt").value.trim(),e=document.getElementById("banco-erro");
+var cfg=null;
+try{var m=t.match(/\{[\s\S]*\}/);var o=Function("return ("+(m?m[0]:t)+")")();if(o&&o.apiKey&&o.projectId)cfg=o}catch(x){}
+if(!cfg){e.textContent="Não reconheci as informações do banco. Cole o bloco inteiro que o Firebase mostra (começa com const firebaseConfig = { ... }).";return}
+cfg.authDomain=cfg.authDomain||cfg.projectId+".firebaseapp.com";
+cfg.storageBucket=cfg.storageBucket||cfg.projectId+".firebasestorage.app";
+try{localStorage.setItem("pj_banco_v1",JSON.stringify(cfg))}catch(x){}
+location.reload()}
+function bancoTrocar(){try{localStorage.removeItem("pj_banco_v1")}catch(x){}location.reload()}
+function cloudInit(){if(!FBC||!FBC.apiKey){bancoTela();return}if(CL.fs||CL.busy)return;CL.busy=1;var u="https://www.gstatic.com/firebasejs/"+FBV+"/";
 Promise.all([import(u+"firebase-app.js"),import(u+"firebase-firestore.js"),import(u+"firebase-auth.js")]).then(function(m){
 AU.app=m[0].initializeApp(FBC);AU.mApp=m[0];var F=m[1];CL.F=F;AU.A=m[2];
 try{CL.fs=F.initializeFirestore(AU.app,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})})}catch(e){CL.fs=F.getFirestore(AU.app)}
@@ -5937,6 +5957,7 @@ function licAtivar(chave){
  .catch(function(e){if(er)er.textContent=e.message=="naoexiste"?"Chave não encontrada. Confira e tente de novo.":"Sem conexão para conferir. Tente de novo."});
 }
 function licBoot(){
+ try{if(!localStorage.getItem("pj_banco_v1")&&!localStorage.getItem("pj_acesso_v1_usr"))return}catch(e){}
  var l=licGet();
  licAplica(l);
  if(l&&l.chave){licBuscar(l.chave).then(function(n){licSet(n);licAplica(n)}).catch(function(){})}

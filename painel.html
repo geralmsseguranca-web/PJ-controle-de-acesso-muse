@@ -1,0 +1,72 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PJ Licenças — Painel</title>
+<style>body{font-family:system-ui,sans-serif;background:#0b2a5b;margin:0;padding:18px;color:#0f172a}
+.card{background:#fff;border-radius:16px;max-width:760px;margin:14px auto;padding:22px;box-shadow:0 14px 40px rgba(0,0,0,.3)}
+h1{color:#123f86;margin:0 0 4px;font-size:24px}small{color:#64748b}
+input,select{width:100%;box-sizing:border-box;padding:12px;border:2px solid #cbd5e1;border-radius:10px;font-size:16px;margin:6px 0}
+button{padding:12px 18px;border:0;border-radius:10px;background:#16a34a;color:#fff;font-weight:700;font-size:15px;cursor:pointer}
+button.sec{background:#e2e8f0;color:#0f172a}button.perigo{background:#dc2626}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+.lic{border:1px solid #e2e8f0;border-radius:12px;padding:14px;margin:10px 0}
+.tag{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:700}
+.ok{background:#dcfce7;color:#166534}.ven{background:#fef3c7;color:#92400e}.blo{background:#fee2e2;color:#991b1b}
+code{background:#f1f5f9;padding:2px 8px;border-radius:6px;font-size:15px}
+#erro{color:#dc2626;min-height:20px}</style></head><body>
+<div class="card" id="login"><h1>🔑 PJ Licenças</h1><small>Painel do administrador — PJ Tecnologia e Sistemas</small>
+<input id="email" type="email" placeholder="E-mail" value="pjcontroledeacesso@gmail.com">
+<input id="senha" type="password" placeholder="Senha">
+<button style="width:100%" onclick="entrar()">Entrar</button><div id="erro"></div></div>
+
+<div class="card" id="painel" style="display:none"><h1>Licenças</h1><small id="quem"></small>
+<h3>Nova licença</h3>
+<input id="ncliente" placeholder="Nome do cliente (condomínio/empresa)">
+<div class="row"><select id="nplano"><option>Mensal</option><option>Trimestral</option><option>Semestral</option><option>Anual</option></select>
+<input id="nmeses" type="number" value="1" min="1" title="Meses de validade"></div>
+<button onclick="criar()">Gerar chave de licença</button>
+<div id="nova"></div><hr><div id="lista">Carregando…</div>
+<button class="sec" onclick="sair()">Sair</button></div>
+
+<script>
+var API="AIzaSyCD7xwAxk9bOOw4f9TdzhDX7FchfA-hVQ8",PROJ="pj-licensas",TOK=sessionStorage.getItem("lic_tok")||"";
+var BASE="https://firestore.googleapis.com/v1/projects/"+PROJ+"/databases/(default)/documents";
+function $(i){return document.getElementById(i)}
+function entrar(){
+ fetch("https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key="+API,{method:"POST",headers:{"Content-Type":"application/json"},
+ body:JSON.stringify({email:$("email").value.trim(),password:$("senha").value,returnSecureToken:true})})
+ .then(r=>r.json()).then(j=>{if(j.idToken){TOK=j.idToken;sessionStorage.setItem("lic_tok",TOK);mostra()}else $("erro").textContent="E-mail ou senha incorretos."})
+ .catch(()=>$("erro").textContent="Sem conexão.");
+}
+function sair(){TOK="";sessionStorage.removeItem("lic_tok");location.reload()}
+function mostra(){$("login").style.display="none";$("painel").style.display="";listar()}
+function hdr(){return{"Authorization":"Bearer "+TOK,"Content-Type":"application/json"}}
+function chaveNova(){var c="ABCDEFGHJKMNPQRSTUVWXYZ23456789",p=()=>Array.from({length:4},()=>c[Math.floor(Math.random()*c.length)]).join("");return "PJ-"+p()+"-"+p()+"-"+p()}
+function campos(o){return{fields:{cliente:{stringValue:o.cliente},plano:{stringValue:o.plano},venc:{integerValue:String(o.venc)},ativo:{booleanValue:o.ativo!==false}}}}
+function criar(){
+ var cli=$("ncliente").value.trim();if(!cli){alert("Informe o nome do cliente.");return}
+ var meses=Math.max(1,+$("nmeses").value||1),venc=Date.now()+meses*30*864e5,ch=chaveNova();
+ fetch(BASE+"/licencas?documentId="+ch,{method:"POST",headers:hdr(),body:JSON.stringify(campos({cliente:cli,plano:$("nplano").value,venc:venc,ativo:true}))})
+ .then(r=>r.json()).then(j=>{if(j.error){alert("Erro: "+j.error.message);return}
+  $("nova").innerHTML='<div class="lic">✅ Licença de <b>'+cli+'</b> criada. Envie esta chave ao cliente:<br><br><code>'+ch+'</code> <button class="sec" onclick="navigator.clipboard.writeText(\''+ch+'\');this.textContent=\'Copiado ✓\'">Copiar</button><br><small>Vence em '+new Date(venc).toLocaleDateString("pt-BR")+'</small></div>';
+  $("ncliente").value="";listar();});
+}
+function listar(){
+ fetch(BASE+"/licencas?pageSize=200",{headers:hdr()}).then(r=>r.json()).then(j=>{
+  var ds=j.documents||[];
+  if(!ds.length){$("lista").innerHTML="<p>Nenhuma licença ainda. Gere a primeira acima — pode ser a sua, pra testar.</p>";return}
+  $("lista").innerHTML=ds.map(function(d){var f=d.fields||{},ch=d.name.split("/").pop();
+   var venc=Number((f.venc&&(f.venc.integerValue||f.venc.doubleValue))||0),ativo=!(f.ativo&&f.ativo.booleanValue===false);
+   var st=!ativo?'<span class="tag blo">Bloqueada</span>':venc<Date.now()?'<span class="tag ven">Vencida</span>':'<span class="tag ok">Ativa</span>';
+   return '<div class="lic"><b>'+((f.cliente&&f.cliente.stringValue)||"")+'</b> '+st+'<br><code>'+ch+'</code> <button class="sec" onclick="navigator.clipboard.writeText(\''+ch+'\');this.textContent=\'Copiado ✓\'">Copiar</button>'
+   +'<br><small>'+((f.plano&&f.plano.stringValue)||"")+' · vence em '+(venc?new Date(venc).toLocaleDateString("pt-BR"):"—")+'</small>'
+   +'<div class="row" style="margin-top:8px"><button onclick="renovar(\''+ch+'\','+venc+')">Renovar +1 mês</button>'
+   +(ativo?'<button class="perigo" onclick="bloquear(\''+ch+'\',false)">Bloquear</button>':'<button onclick="bloquear(\''+ch+'\',true)">Desbloquear</button>')
+   +'</div></div>'}).join("");
+ }).catch(()=>$("lista").textContent="Erro ao carregar. Faça login de novo.");
+}
+function patch(ch,fields,mask){
+ return fetch(BASE+"/licencas/"+ch+"?updateMask.fieldPaths="+mask,{method:"PATCH",headers:hdr(),body:JSON.stringify({fields:fields})}).then(()=>listar());
+}
+function renovar(ch,venc){var base=Math.max(Date.now(),venc||0);patch(ch,{venc:{integerValue:String(base+30*864e5)}},"venc")}
+function bloquear(ch,ativo){patch(ch,{ativo:{booleanValue:ativo}},"ativo")}
+if(TOK)mostra();
+</script></body></html>
