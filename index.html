@@ -3424,7 +3424,7 @@ var qrcode = function() {
 
 </script><script>
 /* Versão do sistema: incrementar a cada entrega (correção +0.0.1, função nova +0.1.0) e informar a versão nova no resumo. */
-var PJ_VERSAO="1.61.5";
+var PJ_VERSAO="1.61.6";
 /* ===== Tema dia/noite: claro (dia) / escuro (noite) / automático (segue o celular).
    Preferência em chave própria (pj_tema_v1): não apaga nem altera dados, login ou turno do porteiro. ===== */
 function temaPref(){try{var p=localStorage.getItem("pj_tema_v1");return(p=="light"||p=="dark")?p:"auto"}catch(e){return"auto"}}
@@ -3807,7 +3807,7 @@ fgo("Bloquear pessoa",'<label>Nome*</label><select id="bls" onchange="blSel()">'
 function addBloq(){var n=$("bln").value.trim(),d=$("bld").value.trim();if(!n)return toast("Selecione o nome na lista ou digite manualmente");if(bloqHit(n,d))return toast("Essa pessoa já está na lista de bloqueio","wa");db.bloq.unshift({id:uid(),nome:n,doc:d,motivo:$("blm").value.trim(),t:Date.now(),ass:assina()});log("Bloqueio","Pessoa bloqueada: "+n);toast("Pessoa adicionada à lista de bloqueio");fgc();render()}
 function delBloq(id){if(!soAdmin())return;var b=db.bloq.filter(function(x){return x.id==id})[0];if(!b)return;ask("Remover "+b.nome+" da lista de bloqueio? A pessoa volta a poder ter a entrada registrada.",function(){db.bloq=db.bloq.filter(function(x){return x.id!=id});log("Bloqueio","Removido do bloqueio: "+b.nome);toast("Removido da lista de bloqueio");render()},"Remover","Remover do bloqueio")}
 function hojeISO(off){var d=new Date();d.setDate(d.getDate()+(off||0));return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
-function preaPend(){return (db.prea||[]).filter(function(x){return segUnId(x.un)&&!x.usada&&!x.cancelada}).sort(function(a,b){return (a.data+(a.hora||"")).localeCompare(b.data+(b.hora||""))})}
+function preaPend(){return (db.prea||[]).filter(function(x){return segUnId(x.un)&&!x.cancelada}).sort(function(a,b){return (a.data+(a.hora||"")).localeCompare(b.data+(b.hora||""))})}
 function qrNovo(){var c="";for(var i=0;i<10;i++)c+=Math.floor(Math.random()*10);return c}
 function qrGarantir(x){if(!x.qr){x.qr=qrNovo()}return x.qr}
 function qrImg(cod,px){try{var q=qrcode(0,"M");q.addData(String(cod));q.make();return q.createSvgTag({cellSize:Math.max(2,Math.floor((px||220)/q.getModuleCount())),margin:8,scalable:true})}catch(e){return ""}}
