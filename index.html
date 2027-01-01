@@ -3424,7 +3424,7 @@ var qrcode = function() {
 
 </script><script>
 /* Versão do sistema: incrementar a cada entrega (correção +0.0.1, função nova +0.1.0) e informar a versão nova no resumo. */
-var PJ_VERSAO="1.62.0";
+var PJ_VERSAO="1.62.1";
 /* ===== Tema dia/noite: claro (dia) / escuro (noite) / automático (segue o celular).
    Preferência em chave própria (pj_tema_v1): não apaga nem altera dados, login ou turno do porteiro. ===== */
 function temaPref(){try{var p=localStorage.getItem("pj_tema_v1");return(p=="light"||p=="dark")?p:"auto"}catch(e){return"auto"}}
@@ -3533,7 +3533,7 @@ function modoCelularOn(){try{return localStorage.getItem("pj_modo_celular")!="0"
 function modoCelularToggle(){try{localStorage.setItem("pj_modo_celular",modoCelularOn()?"0":"1")}catch(e){}aplicarLayoutMorador();drwRender();toast(modoCelularOn()?"📱 Modo celular ligado: tela ajustada para operar pelo celular":"Modo celular desligado: tela normal","in")}
 function aplicarLayoutMorador(){try{
 var equipe=!!AU.prof&&(AU.prof.perfil=="porteiro"||AU.prof.perfil=="admin")&&modoCelularOn();
-var cel=(isMorador()||equipe)&&ehCelular();
+var cel=isMorador()||(equipe&&ehCelular());
 document.body.classList.toggle("morador-celular",cel);
 document.body.classList.toggle("porteiro-celular",cel&&!isMorador());
 var raiz=document.documentElement;
