@@ -3422,7 +3422,7 @@ var qrcode = function() {
 
 </script><script>
 /* Versão do sistema: incrementar a cada entrega (correção +0.0.1, função nova +0.1.0) e informar a versão nova no resumo. */
-var PJ_VERSAO="1.61.0";
+var PJ_VERSAO="1.61.1";
 /* ===== Tema dia/noite: claro (dia) / escuro (noite) / automático (segue o celular).
    Preferência em chave própria (pj_tema_v1): não apaga nem altera dados, login ou turno do porteiro. ===== */
 function temaPref(){try{var p=localStorage.getItem("pj_tema_v1");return(p=="light"||p=="dark")?p:"auto"}catch(e){return"auto"}}
@@ -4246,7 +4246,7 @@ var b='<div style="text-align:center"><b style="font-size:18px">'+esc(x.nome)+'<
 mbox({t:"in",title:"▦ QR Code da visita",html:b,ok:"Fechar",cancel:false})}
 function moradorVisitasHtml(){var lista=moradorPrea(),h=hojeISO(),pend=lista.filter(function(x){return !x.usada&&!x.cancelada&&x.data>=h}),hist=lista.filter(function(x){return x.usada||x.cancelada||x.data<h}).slice(0,15);
 var item=function(x,acoes){var sit=x.usada?'<span class="tag ok">Entrada registrada</span>':x.cancelada?'<span class="tag na">Cancelada</span>':x.data<h?'<span class="tag na">Vencida</span>':x.data==h?'<span class="tag ok">Esperada hoje</span>':'<span class="tag">Agendada</span>';
-return '<div class="mora-item tap" role="button" tabindex="0" onclick="moradorDetalhe(\'visitas\',\''+x.id+'\')"><b>'+esc(x.nome)+' '+sit+'</b><small>'+esc(x.tipo||"Visitante")+' · '+dBR(x.data)+(x.hora?" às "+esc(x.hora):"")+(x.obs?" · "+esc(x.obs):"")+(x.origem=="morador"?" · pré-cadastrada por você":" · autorizada pela portaria")+'</small>'+(acoes?'<div class="mora-visita-acoes"><button type="button" class="b s o" onclick="event.stopPropagation();moradorQr(\''+x.id+'\')">▦ QR Code</button> <button type="button" class="b s r" onclick="event.stopPropagation();moradorVisitaCancelar(\''+x.id+'\')">Cancelar liberação</button></div>':"")+'</div>'};
+return '<div class="mora-item tap" role="button" tabindex="0" onclick="moradorDetalhe(\'visitas\',\''+x.id+'\')"><b>'+esc(x.nome)+' '+sit+'</b><small>'+esc(x.tipo||"Visitante")+' · '+dBR(x.data)+(x.hora?" às "+esc(x.hora):"")+(x.obs?" · "+esc(x.obs):"")+(x.origem=="morador"?" · pré-cadastrada por você":" · autorizada pela portaria")+'</small>'+(acoes?'<div class="mora-visita-acoes"><button type="button" class="b s o" onclick="event.stopPropagation();moradorQr(\''+x.id+'\')">▦ QR Code</button><button type="button" class="b o sm" onclick="moradorLinkFotoId(\''+x.id+'\')">🔗 Link da foto</button> <button type="button" class="b s r" onclick="event.stopPropagation();moradorVisitaCancelar(\''+x.id+'\')">Cancelar liberação</button></div>':"")+'</div>'};
 return '<div class="c"><h3>🗓️ Liberação de visitas</h3><p class="lg">Pré-cadastre sua visita e ela cai direto em <b>Pré-autorizações</b> da portaria, já autorizada por você. Na chegada, o porteiro confere e dá a entrada.</p><button type="button" class="b" style="margin:4px 0 12px" onclick="moradorVisitaForm()">➕ Liberar nova visita</button>'
 +(pend.length?pend.map(function(x){return item(x,1)}).join(""):'<p class="lg">Nenhuma visita liberada no momento.</p>')+'</div>'
 +(hist.length?'<div class="c"><h3>Visitas anteriores</h3>'+hist.map(function(x){return item(x,0)}).join("")+'</div>':"")}
@@ -5186,7 +5186,7 @@ toast("📷 Foto trocada — sincronizando no facial","ok");facialSalvarAuto("pr
 function preaCard(id){var x=(db.prea||[]).filter(function(y){return y.id==id})[0];if(!x)return;var venc=x.data<hojeISO(),sit=x.usada?"✅ Utilizada":x.cancelada?"⛔ Cancelada":venc?"Vencida":"🟢 Esperado";
 var b='<div class="bxinfo"><div style="display:flex;gap:10px;align-items:center">'+avatar(x.nome,x.foto||fotoDe(x.nome,x.doc),44)+'<div><b style="font-size:17px">'+esc(x.nome)+'</b><br>'+catTag(x.tipo||"Visitante")+'</div></div>'
 +evRw("Documento",esc(mask(x.doc)||"—"))+evRw("Data",x.data.split("-").reverse().join("/")+(x.hora?" às "+esc(x.hora):""))+evRw("Destino",esc(un(x.un)))+evRw("Autorizado por",esc(mo(x.mo)))+evRw("Situação",sit)+(x.obs?evRw("Observação",esc(x.obs)):"")+(x.facialId?evRw("ID no facial",esc(x.facialId)):"")+evRw("✍️ Assinatura",esc(assTxt(x.ass)||"—"))+(x.usada?evRw("Entrada registrada",fmt(x.usada))+evRw("✍️ Assinatura da entrada",esc(assTxt(x.assUsada)||"—")):"")+(x.cancelada?evRw("Cancelada em",fmt(x.cancelada))+evRw("✍️ Assinatura do cancelamento",esc(assTxt(x.assCanc)||"—")):"")+'</div>';
-if(!x.usada&&!x.cancelada&&!venc)b+=detBtns('<button type="button" class="b g" onclick="darEntradaPrea(\''+x.id+'\')">Dar entrada</button><button type="button" class="b o" onclick="liberarFacialPrea(\''+x.id+'\')">🙂 Liberar no facial</button><button type="button" class="b o" onclick="preaFotoTrocar(\''+x.id+'\')">📷 Trocar foto</button><button type="button" class="b r" onclick="cancPrea(\''+x.id+'\')">Cancelar</button>');
+if(!x.usada&&!x.cancelada&&!venc)b+=detBtns('<button type="button" class="b g" onclick="darEntradaPrea(\''+x.id+'\')">Dar entrada</button><button type="button" class="b o" onclick="liberarFacialPrea(\''+x.id+'\')">🙂 Liberar no facial</button><button type="button" class="b o" onclick="preaFotoTrocar(\''+x.id+'\')">📷 Trocar foto</button><button type="button" class="b o" onclick="moradorLinkFotoId(\''+x.id+'\')">🔗 Link da foto</button><button type="button" class="b r" onclick="cancPrea(\''+x.id+'\')">Cancelar</button>');
 else if(x.usada||x.cancelada)b+=detBtns('<button type="button" class="b r" onclick="del(\'prea\',\''+x.id+'\')">Excluir</button>');
 mbox({t:"in",title:"🗓️ Detalhes da pré-autorização",html:b,ok:"Fechar",cancel:false})}
 function rcrCard(id){var x=(db.rcr||[]).filter(function(y){return y.id==id})[0];if(!x)return;var exp=x.exp&&x.exp<hojeISO();
@@ -6021,6 +6021,7 @@ function licBoot(){
 if(document.readyState=="loading")document.addEventListener("DOMContentLoaded",licBoot);else licBoot();
 </script>
 <script>
+function moradorLinkFotoId(id){var x=(db.prea||[]).filter(function(y){return y.id==id})[0];if(x)moradorLinkFoto(x)}
 function moradorLinkFoto(rec){
  var banco=(typeof FBC!=="undefined"&&FBC)?FBC:{};
  var link=location.origin+location.pathname+"?selfie="+encodeURIComponent(rec.id)+"&b="+encodeURIComponent(btoa(JSON.stringify({apiKey:banco.apiKey||"",projectId:banco.projectId||""})));
