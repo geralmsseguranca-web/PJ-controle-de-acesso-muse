@@ -10,7 +10,14 @@ var escuro=p=="dark"||(p=="auto"&&window.matchMedia&&matchMedia("(prefers-color-
 var r=document.documentElement;r.setAttribute("data-theme",escuro?"dark":"light");r.setAttribute("data-tema-pref",p);
 var m=document.getElementById("mtc");if(m)m.setAttribute("content",escuro?"#071b42":"#0b2a5b")}catch(e){}})();</script>
 <title>PJ Controle de Acesso</title>
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="manifest" href="manifest.webmanifest"><script>/* v1.66.0: PWA do administrador (?app=admin) — mesmo sistema/banco, abre admin mobile */
+(function(){try{if(new URLSearchParams(location.search).get("app")!=="admin")return;
+document.querySelector('link[rel="manifest"]').href="admin.webmanifest";document.title="PJ Admin";
+var a=document.querySelector('meta[name="apple-mobile-web-app-title"]');if(a)a.content="PJ Admin";
+localStorage.setItem("pj_modo_celular","1");sessionStorage.setItem("pj_app_admin","1");
+var u=JSON.parse(localStorage.getItem("pj_acesso_v1_usr")||"null");
+if(u&&((u.perfis||[]).indexOf("admin")>-1||u.perfil==="admin")){u.perfil="admin";localStorage.setItem("pj_acesso_v1_usr",JSON.stringify(u))}
+}catch(e){}})();</script>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -3444,7 +3451,7 @@ var qrcode = function() {
 
 </script><script>
 /* Versão do sistema: incrementar a cada entrega (correção +0.0.1, função nova +0.1.0) e informar a versão nova no resumo. */
-var PJ_VERSAO="1.65.0";
+var PJ_VERSAO="1.66.0";
 /* ===== Tema dia/noite: claro (dia) / escuro (noite) / automático (segue o celular).
    Preferência em chave própria (pj_tema_v1): não apaga nem altera dados, login ou turno do porteiro. ===== */
 function temaPref(){try{var p=localStorage.getItem("pj_tema_v1");return(p=="light"||p=="dark")?p:"auto"}catch(e){return"auto"}}

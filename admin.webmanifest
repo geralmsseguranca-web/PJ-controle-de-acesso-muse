@@ -1,0 +1,18 @@
+{
+  "name": "PJ Controle de Acesso — Administrador",
+  "short_name": "PJ Admin",
+  "description": "Administração do controle de acesso pelo celular.",
+  "lang": "pt-BR",
+  "id": "./admin.html",
+  "start_url": "./index.html?app=admin",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b2a5b",
+  "theme_color": "#0b2a5b",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
