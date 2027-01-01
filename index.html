@@ -1083,7 +1083,7 @@ body.morador-celular #dg,body.morador-celular #fgb,body.morador-celular #pgb{wid
 body.morador-celular #mn{max-width:100%!important}
 /* v1.64.1: morador no celular sempre formato mobile (uma coluna, tela cheia) */
 body.morador-celular #fgb .g2,body.morador-celular #pgb .g2,body.morador-celular #dg .g2,body.morador-celular #ab2 .g2{grid-template-columns:1fr!important}
-body.morador-celular #fgb,body.morador-celular #pgb,body.morador-celular #dg,body.morador-celular #ab2,body.morador-celular #bl{zoom:1;width:calc((var(--vvw,100vw) - 12px)/var(--morzoom,1));max-width:calc((var(--vvw,100vw) - 12px)/var(--morzoom,1));max-height:calc((var(--vvh,100dvh) - 16px)/var(--morzoom,1))}
+body.morador-celular #fgb,body.morador-celular #pgb,body.morador-celular #dg,body.morador-celular #ab2,body.morador-celular #bl{zoom:1;width:min(430px,calc(var(--vvw,100vw) - 12px));max-width:min(430px,calc(var(--vvw,100vw) - 12px));max-height:calc((var(--vvh,100dvh) - 16px)/var(--morzoom,1))}
 body.morador-celular #fgb .pby,body.morador-celular #pgb .pby{overflow-y:auto;padding-right:18px}
 body.morador-celular label{font-size:15px}
 body.morador-celular input,body.morador-celular select,body.morador-celular textarea{font-size:16px;min-height:48px}
@@ -3430,7 +3430,7 @@ var qrcode = function() {
 
 </script><script>
 /* Versão do sistema: incrementar a cada entrega (correção +0.0.1, função nova +0.1.0) e informar a versão nova no resumo. */
-var PJ_VERSAO="1.64.1";
+var PJ_VERSAO="1.64.2";
 /* ===== Tema dia/noite: claro (dia) / escuro (noite) / automático (segue o celular).
    Preferência em chave própria (pj_tema_v1): não apaga nem altera dados, login ou turno do porteiro. ===== */
 function temaPref(){try{var p=localStorage.getItem("pj_tema_v1");return(p=="light"||p=="dark")?p:"auto"}catch(e){return"auto"}}
@@ -3553,7 +3553,7 @@ var alvoTela=sw>0?(paisagem?Math.min(Math.max(sw,sh),820):Math.min(sw,sh)):0;
 var alvo=alvoTela>0?alvoTela:(vw>0?Math.min(vw,vw>vh?820:480):0);
 if(vw>0&&window.innerWidth>alvo*1.25){var z=Math.min(3,window.innerWidth/alvo);if(Math.abs((parseFloat(raiz.style.zoom)||1)-z)>.02){raiz.style.zoom=z.toFixed(3);_morZoomT=Date.now()}}
 else if(raiz.style.zoom&&window.innerWidth<alvo*0.8&&Date.now()-_morZoomT>1200)raiz.style.zoom="";
-raiz.style.setProperty("--morzoom",String(parseFloat(raiz.style.zoom)||1));
+var _z=(vw>0&&alvo>0&&vw>alvo*1.25)?Math.min(3,vw/alvo):(parseFloat(raiz.style.zoom)||1);raiz.style.setProperty("--morzoom",String(_z));
 }catch(e){}}
 try{window.addEventListener("orientationchange",function(){setTimeout(aplicarLayoutMorador,350)});
 window.addEventListener("resize",function(){if(Date.now()-_morZoomT>1200)aplicarLayoutMorador()});
