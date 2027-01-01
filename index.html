@@ -3430,7 +3430,7 @@ var qrcode = function() {
 
 </script><script>
 /* Versão do sistema: incrementar a cada entrega (correção +0.0.1, função nova +0.1.0) e informar a versão nova no resumo. */
-var PJ_VERSAO="1.64.2";
+var PJ_VERSAO="1.64.4";
 /* ===== Tema dia/noite: claro (dia) / escuro (noite) / automático (segue o celular).
    Preferência em chave própria (pj_tema_v1): não apaga nem altera dados, login ou turno do porteiro. ===== */
 function temaPref(){try{var p=localStorage.getItem("pj_tema_v1");return(p=="light"||p=="dark")?p:"auto"}catch(e){return"auto"}}
@@ -3537,9 +3537,9 @@ return (uaMobile||(coarse&&!fino&&toque))&&Math.min(vw,vh)<=600;
 }catch(e){return false}}
 function modoCelularOn(){try{return localStorage.getItem("pj_modo_celular")!="0"}catch(e){return true}}
 function modoCelularToggle(){try{localStorage.setItem("pj_modo_celular",modoCelularOn()?"0":"1")}catch(e){}aplicarLayoutMorador();drwRender();toast(modoCelularOn()?"📱 Modo celular ligado: tela ajustada para operar pelo celular":"Modo celular desligado: tela normal","in")}
-function aplicarLayoutMorador(){try{
+function aplicarLayoutMorador(force){try{
 var equipe=!!AU.prof&&(AU.prof.perfil=="porteiro"||AU.prof.perfil=="admin")&&modoCelularOn();
-var cel=isMorador()||(equipe&&ehCelular());
+var cel=!!force||isMorador()||(equipe&&ehCelular());
 document.body.classList.toggle("morador-celular",cel);
 document.body.classList.toggle("porteiro-celular",cel&&!isMorador());
 var raiz=document.documentElement;
@@ -4227,7 +4227,7 @@ return true})}).catch(function(){return false})}
 /* ===== v1.30.0: módulos do morador na aba lateral + pré-cadastro de visita ===== */
 var MV="unidade"; /* módulo aberto do morador: unidade|encomendas|visitas|reservas|recados */
 function moradorPrea(){var u=moradorUnId();return (db.prea||[]).filter(function(x){return x.un==u}).sort(function(a,b){return (a.data+(a.hora||"")).localeCompare(b.data+(b.hora||""))||(b.t||0)-(a.t||0)})}
-function moradorVisitaForm(){if(!moradorUnId())return toast("Seu acesso ainda não está vinculado a uma unidade — peça ao administrador para conferir","wa");
+function moradorVisitaForm(){aplicarLayoutMorador(1);if(!moradorUnId())return toast("Seu acesso ainda não está vinculado a uma unidade — peça ao administrador para conferir","wa");
 fgo("🗓️ Liberar visita",'<p class="lg">Pré-cadastre quem vai te visitar: cai direto em <b>Pré-autorizações</b> da portaria, já autorizado por você para a sua unidade.</p><div class="g g2"><div><label>Nome da visita*</label><input id="mvn" autocomplete="off" maxlength="120" placeholder="Nome completo"></div><div><label>Documento (RG/CPF, opcional)</label><input id="mvd" autocomplete="off" maxlength="30"></div><div><label>Tipo*</label><select id="mvt"><option>Visitante</option><option>Prestador</option><option>Terceirizado</option><option>Entregador</option></select></div><div><label>Data da visita*</label><input id="mvda" type="date" min="'+hojeISO()+'" value="'+hojeISO()+'"></div><div><label>Horário previsto (opcional)</label><input id="mvh" type="time"></div>'+valPreaFld("mvval")+'</div>'+fotoFld("mv")+'<label>Como o visitante entra?</label><select id="mvmodo"><option value="qr">▦ QR Code (mando pro visitante)</option><option value="foto">🙂 Foto no facial (ele só olha pro aparelho)</option><option value="ambos">▦🙂 QR Code e foto no facial</option><option value="link">🔗 Mandar link pro visitante tirar a foto</option></select><p class="lg">Com <b>foto</b>: tire uma foto de frente, rosto bem iluminado — se a qualidade for compatível, o facial aceita e o visitante entra só olhando pro aparelho. Com <b>QR Code</b>: você compartilha o código no WhatsApp dele.</p><label>Observação (opcional)</label><textarea id="mvo" maxlength="300" placeholder="Ex.: vem buscar documentos"></textarea>',"Enviar para a portaria",moradorVisitaSalvar);fotoInit("mv","","",true);limparBtn(moradorVisitaForm)}
 function moradorVisitaSalvar(){var n=$("mvn").value.trim(),doc=$("mvd").value.trim(),tipo=$("mvt").value,data=$("mvda").value,hora=$("mvh").value,obs=$("mvo").value.trim(),u=moradorUnId();
 if(!n)return toast("Informe o nome da visita","wa");
@@ -6104,5 +6104,50 @@ if(window.visualViewport)visualViewport.addEventListener("resize",function(){
  raiz.style.setProperty("--vvw",Math.round(visualViewport.width)+"px");
  raiz.style.setProperty("--vvh",Math.round(visualViewport.height)+"px");
 });
+</script>
+<script>
+/* v1.64.4: "Liberar visita" no celular em formato mobile (uma coluna, tela cheia),
+   inclusive com "site para computador" e com o teclado aberto. Só afeta esse card. */
+(function(){
+var S='html body #fgb.lv-cel';
+var css=S+',html body #fgb.lv-cel.on{position:fixed!important;left:var(--lvl)!important;top:var(--lvt)!important;right:auto!important;bottom:auto!important;transform:none!important;margin:0!important;zoom:var(--lvz)!important;width:var(--lvw)!important;min-width:0!important;max-width:none!important;height:var(--lvh)!important;max-height:none!important;overflow:hidden!important;display:flex!important;flex-direction:column!important;transition:opacity .2s,visibility .2s!important}'
++S+' .ph{flex:none;padding:12px 14px!important}'+S+' .ph b{font-size:18px!important}'
++S+' .pby{display:flex!important;flex-direction:column!important;flex:1 1 auto!important;min-height:0!important;zoom:1!important;overflow-x:hidden!important;overflow-y:auto!important;padding:12px 14px 20px!important}'
++S+' .pby>*{flex-shrink:0}'
++S+' .g{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:10px!important}'
++S+' label{font-size:15px!important;margin:10px 0 4px!important}'
++S+' input:not([type=checkbox]):not([type=file]),'+S+' select,'+S+' textarea{width:100%!important;box-sizing:border-box!important;min-height:48px!important;font-size:16px!important;padding:10px 12px!important}'
++S+' .lg{font-size:14px!important;line-height:1.5!important}'
++S+' .fotobox{order:-1;display:flex!important;flex-direction:row!important;align-items:center!important;gap:12px!important;padding:12px!important}'
++S+' .fotobox .fb{flex:1 1 0;min-width:0}'+S+' .fotobox small{font-size:13px!important;line-height:1.4}'
++S+' .fotobox .fbtns{display:flex!important;flex-wrap:wrap!important;justify-content:flex-start!important;gap:8px!important}'
++S+' .fotobox .fbtns .b{flex:0 0 auto!important;width:auto!important;min-height:46px!important;font-size:14px!important;padding:8px 14px!important}'
++S+' .pbt{display:flex!important;flex-direction:column!important;gap:8px!important;margin-top:12px!important}'
++S+' .pbt .b{flex:none!important;width:100%!important;min-height:48px!important;font-size:16px!important}';
+var st=document.createElement("style");st.textContent=css;document.head.appendChild(st);
+var antes="";
+function ajustar(){
+ var b=document.getElementById("fgb");if(!b)return;
+ var usar=b.classList.contains("on")&&/Liberar visita/.test(b.dataset.t||"")&&ehCelular();
+ if(!usar){if(b.classList.contains("lv-cel")&&!/Liberar visita/.test(b.dataset.t||"")){b.classList.remove("lv-cel");antes=""}return}
+ var vv=window.visualViewport,iw=window.innerWidth,sw=screen.width||iw,sh=screen.height||0;
+ var deitado=window.matchMedia("(orientation:landscape)").matches;
+ var tela=deitado?Math.min(Math.max(sw,sh),820):Math.min(sw,sh||sw);
+ var k=Math.max(1,iw/tela); /* >1 só em "site para computador" */
+ var z=parseFloat(document.documentElement.style.zoom)||1;
+ var lw=(vv?vv.width*vv.scale:iw)/k, lh=(vv?vv.height*vv.scale:window.innerHeight)/k;
+ var w=Math.min(lw-16,560), h=lh-16;
+ var v={"--lvz":(k/z).toFixed(4),"--lvw":Math.floor(w)+"px","--lvh":Math.floor(h)+"px",
+  "--lvl":Math.max(8,Math.floor((lw-w)/2))+"px","--lvt":Math.floor((vv?vv.offsetTop:0)/k+8)+"px"};
+ var chave=JSON.stringify(v),mudou=chave!=antes;
+ if(mudou){antes=chave;for(var n in v)b.style.setProperty(n,v[n])}
+ if(!b.classList.contains("lv-cel"))b.classList.add("lv-cel");
+ if(mudou){var a=document.activeElement;if(a&&b.contains(a)&&/INPUT|SELECT|TEXTAREA/.test(a.tagName))setTimeout(function(){a.scrollIntoView({block:"center"})},60)}
+}
+var t;function agenda(){clearTimeout(t);t=setTimeout(ajustar,60)}
+new MutationObserver(agenda).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class","data-t"]});
+addEventListener("resize",agenda);
+if(window.visualViewport){visualViewport.addEventListener("resize",agenda);visualViewport.addEventListener("scroll",agenda)}
+})();
 </script>
 </body></html>
