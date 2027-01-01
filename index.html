@@ -3391,7 +3391,7 @@ var qrcode = function() {
 
 </script><script>
 /* Versão do sistema: incrementar a cada entrega (correção +0.0.1, função nova +0.1.0) e informar a versão nova no resumo. */
-var PJ_VERSAO="1.55.1";
+var PJ_VERSAO="1.56.0";
 /* ===== Tema dia/noite: claro (dia) / escuro (noite) / automático (segue o celular).
    Preferência em chave própria (pj_tema_v1): não apaga nem altera dados, login ou turno do porteiro. ===== */
 function temaPref(){try{var p=localStorage.getItem("pj_tema_v1");return(p=="light"||p=="dark")?p:"auto"}catch(e){return"auto"}}
@@ -5876,5 +5876,72 @@ function fit(){if(innerWidth<900)return;var m=document.querySelector("main");if(
 function agenda(){clearTimeout(t);t=setTimeout(fit,120)}
 new MutationObserver(agenda).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});
 addEventListener("resize",agenda);agenda()})();
+</script>
+
+<script>
+/* ===== Licença SaaS PJ ===== */
+var LIC_API="AIzaSyCD7xwAxk9bOOw4f9TdzhDX7FchfA-hVQ8",LIC_PROJ="pj-licensas",LIC_TOL=5,LIC_AVISO=7;
+function licGet(){try{return JSON.parse(localStorage.getItem("pj_licenca_v1")||"null")}catch(e){return null}}
+function licSet(o){try{localStorage.setItem("pj_licenca_v1",JSON.stringify(o))}catch(e){}}
+function licTela(titulo,msg,comCampo){
+ var d=document.getElementById("lic-tela");if(d)d.remove();
+ d=document.createElement("div");d.id="lic-tela";
+ d.style.cssText="position:fixed;inset:0;z-index:99999;background:linear-gradient(160deg,#0b2a5b,#123f86);display:flex;align-items:center;justify-content:center;padding:18px;font-family:system-ui,sans-serif";
+ d.innerHTML='<div style="background:#fff;border-radius:18px;max-width:430px;width:100%;padding:28px 24px;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.35)">'
+ +'<div style="font-size:42px">🔑</div><h2 style="margin:8px 0 6px;color:#123f86">'+titulo+'</h2>'
+ +'<p style="color:#475569;line-height:1.5;margin:0 0 16px">'+msg+'</p>'
+ +(comCampo?'<input id="lic-chave" placeholder="PJ-XXXX-XXXX-XXXX" autocomplete="off" style="width:100%;box-sizing:border-box;padding:14px;border:2px solid #cbd5e1;border-radius:12px;font-size:17px;text-align:center;text-transform:uppercase;letter-spacing:1px">'
+ +'<button id="lic-btn" style="width:100%;margin-top:12px;padding:15px;border:0;border-radius:12px;background:#16a34a;color:#fff;font-size:17px;font-weight:700;cursor:pointer">Ativar licença</button>'
+ +'<div id="lic-erro" style="color:#dc2626;margin-top:10px;min-height:20px;font-size:14px"></div>':'')
+ +'<p style="color:#64748b;font-size:14px;margin:14px 0 0">PJ Tecnologia e Sistemas<br>WhatsApp (19) 99709-7145</p></div>';
+ document.body.appendChild(d);
+ if(comCampo){document.getElementById("lic-btn").onclick=function(){licAtivar(document.getElementById("lic-chave").value)}};
+}
+function licBuscar(chave){
+ var url="https://firestore.googleapis.com/v1/projects/"+LIC_PROJ+"/databases/(default)/documents/licencas/"+encodeURIComponent(chave)+"?key="+LIC_API;
+ return fetch(url).then(function(r){if(r.status==404)throw new Error("naoexiste");if(!r.ok)throw new Error("http"+r.status);return r.json()})
+ .then(function(j){var f=j.fields||{};
+  return{chave:chave,cliente:(f.cliente&&f.cliente.stringValue)||"",plano:(f.plano&&f.plano.stringValue)||"",
+   venc:f.venc?Number(f.venc.integerValue||f.venc.doubleValue||0):0,
+   ativo:!(f.ativo&&f.ativo.booleanValue===false),check:Date.now()}});
+}
+function licAvalia(l){
+ if(!l||!l.chave)return"sem";
+ if(l.ativo===false)return"bloqueada";
+ var agora=Date.now(),dia=864e5;
+ if(l.venc&&agora>l.venc+LIC_TOL*dia)return"vencida";
+ if(l.venc&&agora>l.venc)return"tolerancia";
+ if(l.venc&&l.venc-agora<LIC_AVISO*dia)return"vencendo";
+ return"ok";
+}
+function licAplica(l){
+ var st=licAvalia(l),d=document.getElementById("lic-tela");if(d)d.remove();
+ var b=document.getElementById("lic-banner");if(b)b.remove();
+ if(st=="sem"){licTela("Ativação do sistema","Informe a <b>chave de licença</b> fornecida pela PJ Tecnologia para liberar o uso.",1);return}
+ if(st=="bloqueada"){licTela("Licença bloqueada","A licença de <b>"+(l.cliente||"")+"</b> está bloqueada. Fale com a PJ Tecnologia para regularizar.",1);return}
+ if(st=="vencida"){licTela("Licença vencida","A licença de <b>"+(l.cliente||"")+"</b> venceu em <b>"+new Date(l.venc).toLocaleDateString("pt-BR")+"</b>. Renove para continuar usando o sistema.",1);return}
+ if(st=="tolerancia"||st=="vencendo"){
+  b=document.createElement("div");b.id="lic-banner";
+  b.style.cssText="position:fixed;left:0;right:0;bottom:0;z-index:99998;background:"+(st=="tolerancia"?"#dc2626":"#f59e0b")+";color:#fff;text-align:center;padding:10px 14px;font:600 15px system-ui,sans-serif";
+  b.textContent=st=="tolerancia"?("⚠️ Licença vencida — período de tolerância. Renove com a PJ Tecnologia: (19) 99709-7145")
+   :("⚠️ Sua licença vence em "+new Date(l.venc).toLocaleDateString("pt-BR")+". Renove com a PJ Tecnologia: (19) 99709-7145");
+  document.body.appendChild(b);
+ }
+}
+function licAtivar(chave){
+ chave=(chave||"").trim().toUpperCase();
+ var er=document.getElementById("lic-erro");
+ if(!chave){if(er)er.textContent="Informe a chave de licença.";return}
+ if(er)er.textContent="Conferindo…";
+ licBuscar(chave).then(function(l){licSet(l);licAplica(l)})
+ .catch(function(e){if(er)er.textContent=e.message=="naoexiste"?"Chave não encontrada. Confira e tente de novo.":"Sem conexão para conferir. Tente de novo."});
+}
+function licBoot(){
+ var l=licGet();
+ licAplica(l);
+ if(l&&l.chave){licBuscar(l.chave).then(function(n){licSet(n);licAplica(n)}).catch(function(){})}
+ setInterval(function(){var a=licGet();if(a&&a.chave)licBuscar(a.chave).then(function(n){licSet(n);licAplica(n)}).catch(function(){})},6*3600*1000);
+}
+if(document.readyState=="loading")document.addEventListener("DOMContentLoaded",licBoot);else licBoot();
 </script>
 </body></html>
