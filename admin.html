@@ -11,10 +11,7 @@ button,a{display:block;width:100%;box-sizing:border-box;margin-top:12px;padding:
 #inst{background:#16a34a;color:#fff}a{background:#0b2a5b;color:#fff}small{color:#64748b}</style></head>
 <body><div class="card"><img src="icon-192.png" alt="PJ"><h1>PJ Admin</h1>
 <p>Versão do administrador para o celular, em layout mobile. Mesmo sistema e mesmo banco — no laptop continua tudo normal.</p>
-<button id="inst" type="button">📱 Instalar PJ Admin</button>
 <a href="./index.html?app=admin">Abrir o administrador</a>
-<p><small>Se o botão não instalar, toque no menu ⋮ do Chrome e em “Instalar aplicativo”.</small></p></div>
-<script>var prompt=null;addEventListener("beforeinstallprompt",function(e){e.preventDefault();prompt=e});
-if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
-document.getElementById("inst").onclick=function(){if(prompt){prompt.prompt()}else{alert("No Chrome: toque no menu ⋮ e em Instalar aplicativo.")}};</script>
+<p><small>Para instalar: toque no menu ⋮ do Chrome e em “Instalar aplicativo”.</small></p></div>
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});</script>
 </body></html>
