@@ -3391,7 +3391,7 @@ var qrcode = function() {
 
 </script><script>
 /* Versão do sistema: incrementar a cada entrega (correção +0.0.1, função nova +0.1.0) e informar a versão nova no resumo. */
-var PJ_VERSAO="1.54.0";
+var PJ_VERSAO="1.54.1";
 /* ===== Tema dia/noite: claro (dia) / escuro (noite) / automático (segue o celular).
    Preferência em chave própria (pj_tema_v1): não apaga nem altera dados, login ou turno do porteiro. ===== */
 function temaPref(){try{var p=localStorage.getItem("pj_tema_v1");return(p=="light"||p=="dark")?p:"auto"}catch(e){return"auto"}}
@@ -4177,7 +4177,7 @@ if(!CL.fs||!CL.user)return toast("Sem conexão com a nuvem agora — conecte e t
 var rec={id:uid(),nome:n,doc:doc,tipo:tipo,data:data,hora:hora,un:u,mo:(AU.prof&&AU.prof.mo)||"",obs:obs,foto:"",fotoFacial:false,facialId:"",origem:"morador",qr:qrNovo(),t:Date.now(),ass:assina()};
 db.prea=db.prea||[];db.prea.unshift(rec);render();
 var feito=false;
-var ok=function(){if(feito)return;feito=true;fgc();toast("🗓️ Visita pré-cadastrada — a portaria já vê em Pré-autorizações ✅","ok");MV="visitas";render()};
+var ok=function(){if(feito)return;feito=true;fgc();toast("🗓️ Visita pré-cadastrada — a portaria já vê em Pré-autorizações ✅","ok");MV="visitas";render();moradorQr(rec.id)};
 var falhou=function(e){if(feito)return;feito=true;db.prea=db.prea.filter(function(x){return x.id!=rec.id});render();toast("Não foi possível enviar: "+(e&&e.code=="permission-denied"?"as regras do Firestore ainda não liberam o pré-cadastro do morador — peça ao administrador para republicar as regras da v1.30.0":"sem conexão com a nuvem, tente de novo"),"er")};
 try{CL.F.setDoc(CL.F.doc(CL.fs,SP+"prea/"+rec.id),rec).then(ok,falhou)}catch(e){falhou(e);return}
 setTimeout(function(){if(!feito){feito=true;fgc();toast("🗓️ Visita salva neste aparelho — sincroniza com a portaria quando a conexão voltar","wa");MV="visitas";render()}},4000)}
@@ -4187,9 +4187,18 @@ var antes={cancelada:x.cancelada,assCanc:x.assCanc};x.cancelada=Date.now();x.ass
 if(!CL.fs||!CL.user){toast("Cancelamento salvo neste aparelho — sincroniza quando conectar","wa");return}
 CL.F.updateDoc(CL.F.doc(CL.fs,SP+"prea/"+id),{cancelada:x.cancelada,assCanc:x.assCanc}).then(function(){toast("Liberação cancelada","ok")},function(e){x.cancelada=antes.cancelada;x.assCanc=antes.assCanc;render();toast("Não foi possível cancelar: "+(e&&e.code=="permission-denied"?"as regras do Firestore ainda não liberam — peça ao administrador para republicar as regras da v1.30.0":"sem conexão, tente de novo"),"er")});
 },"Cancelar liberação","Cancelar visita")}
+function qrPngBlob(cod,cb){try{var q=qrcode(0,"M");q.addData(String(cod));q.make();var n=q.getModuleCount(),esc2=14,marg=4,px=(n+marg*2)*esc2,cv=document.createElement("canvas");cv.width=px;cv.height=px;var cx=cv.getContext("2d");cx.fillStyle="#fff";cx.fillRect(0,0,px,px);cx.fillStyle="#000";for(var r=0;r<n;r++)for(var c=0;c<n;c++)if(q.isDark(r,c))cx.fillRect((c+marg)*esc2,(r+marg)*esc2,esc2,esc2);cv.toBlob(cb,"image/png")}catch(e){cb(null)}}
+function moradorQrCompartilhar(id){var x=(db.prea||[]).filter(function(y){return y.id==id})[0];if(!x)return;qrGarantir(x);
+var txt="Olá, "+x.nome+"! Sua visita está liberada para "+dBR(x.data)+(x.hora?" às "+x.hora:"")+". Na chegada, aponte este QR Code para o facial da portaria e o portão libera automaticamente. Código: "+x.qr;
+qrPngBlob(x.qr,function(blob){
+if(blob&&navigator.share&&navigator.canShare){var arq=new File([blob],"qr-visita.png",{type:"image/png"});if(navigator.canShare({files:[arq]})){navigator.share({files:[arq],title:"QR Code da visita",text:txt}).catch(function(){});return}}
+window.open("https://wa.me/?text="+encodeURIComponent(txt)," _blank".trim())})}
+function moradorQr(id){var x=(db.prea||[]).filter(function(y){return y.id==id})[0];if(!x)return;qrGarantir(x);
+var b='<div style="text-align:center"><b style="font-size:18px">'+esc(x.nome)+'</b><br><span class="lg">'+dBR(x.data)+(x.hora?" às "+esc(x.hora):"")+'</span><div style="width:240px;height:240px;margin:14px auto;background:#fff;padding:8px;border-radius:14px">'+qrImg(x.qr,224)+'</div><p class="lg">Envie este QR Code para a visita. Na chegada, ela aponta para o <b>facial</b> da portaria e o portão libera automaticamente.<br>Válido só nesta data · código <b>'+esc(x.qr)+'</b></p><button type="button" class="b g" style="width:100%;padding:14px;font-size:16px" onclick="moradorQrCompartilhar(\''+x.id+'\')">📲 Compartilhar no WhatsApp</button></div>';
+mbox({t:"in",title:"▦ QR Code da visita",html:b,ok:"Fechar",cancel:false})}
 function moradorVisitasHtml(){var lista=moradorPrea(),h=hojeISO(),pend=lista.filter(function(x){return !x.usada&&!x.cancelada&&x.data>=h}),hist=lista.filter(function(x){return x.usada||x.cancelada||x.data<h}).slice(0,15);
 var item=function(x,acoes){var sit=x.usada?'<span class="tag ok">Entrada registrada</span>':x.cancelada?'<span class="tag na">Cancelada</span>':x.data<h?'<span class="tag na">Vencida</span>':x.data==h?'<span class="tag ok">Esperada hoje</span>':'<span class="tag">Agendada</span>';
-return '<div class="mora-item tap" role="button" tabindex="0" onclick="moradorDetalhe(\'visitas\',\''+x.id+'\')"><b>'+esc(x.nome)+' '+sit+'</b><small>'+esc(x.tipo||"Visitante")+' · '+dBR(x.data)+(x.hora?" às "+esc(x.hora):"")+(x.obs?" · "+esc(x.obs):"")+(x.origem=="morador"?" · pré-cadastrada por você":" · autorizada pela portaria")+'</small>'+(acoes?'<div class="mora-visita-acoes"><button type="button" class="b s r" onclick="event.stopPropagation();moradorVisitaCancelar(\''+x.id+'\')">Cancelar liberação</button></div>':"")+'</div>'};
+return '<div class="mora-item tap" role="button" tabindex="0" onclick="moradorDetalhe(\'visitas\',\''+x.id+'\')"><b>'+esc(x.nome)+' '+sit+'</b><small>'+esc(x.tipo||"Visitante")+' · '+dBR(x.data)+(x.hora?" às "+esc(x.hora):"")+(x.obs?" · "+esc(x.obs):"")+(x.origem=="morador"?" · pré-cadastrada por você":" · autorizada pela portaria")+'</small>'+(acoes?'<div class="mora-visita-acoes"><button type="button" class="b s o" onclick="event.stopPropagation();moradorQr(\''+x.id+'\')">▦ QR Code</button> <button type="button" class="b s r" onclick="event.stopPropagation();moradorVisitaCancelar(\''+x.id+'\')">Cancelar liberação</button></div>':"")+'</div>'};
 return '<div class="c"><h3>🗓️ Liberação de visitas</h3><p class="lg">Pré-cadastre sua visita e ela cai direto em <b>Pré-autorizações</b> da portaria, já autorizada por você. Na chegada, o porteiro confere e dá a entrada.</p><button type="button" class="b" style="margin:4px 0 12px" onclick="moradorVisitaForm()">➕ Liberar nova visita</button>'
 +(pend.length?pend.map(function(x){return item(x,1)}).join(""):'<p class="lg">Nenhuma visita liberada no momento.</p>')+'</div>'
 +(hist.length?'<div class="c"><h3>Visitas anteriores</h3>'+hist.map(function(x){return item(x,0)}).join("")+'</div>':"")}
