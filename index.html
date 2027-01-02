@@ -3529,7 +3529,7 @@ var qrcode = function() {
 
 </script><script>
 /* Versão do sistema: incrementar a cada entrega (correção +0.0.1, função nova +0.1.0) e informar a versão nova no resumo. */
-var PJ_VERSAO="1.67.32";
+var PJ_VERSAO="1.67.33";
 /* ===== Tema dia/noite: claro (dia) / escuro (noite) / automático (segue o celular).
    Preferência em chave própria (pj_tema_v1): não apaga nem altera dados, login ou turno do porteiro. ===== */
 function temaPref(){try{var p=localStorage.getItem("pj_tema_v1");return(p=="light"||p=="dark")?p:"auto"}catch(e){return"auto"}}
@@ -4072,7 +4072,7 @@ function drwt(){drwOn()?drwc():drwo()}
 document.addEventListener("keydown",function(e){if(e.key=="Escape"&&drwOn())drwc()});
 function go(x,m){drwc();if(isMorador()){if(["unidade","encomendas","visitas","reservas","recados"].indexOf(x)>-1)MV=x;v="morador";render();window.scrollTo(0,0);return}if(x=="baixa")x="mon";if(!isAdmin()&&["usr","vag","dsp"].indexOf(x)>-1){toast("Área permitida só para o administrador","wa");x="painel"}if(x=="portaria"){pgo(m);return}if(pgOn())pgc();v=x;render()}
 function opU(sel,comArea){var us=segUns().filter(function(u){return comArea||!isArea(u)}).slice();if(sel&&!us.some(function(u){return u.id==sel})){var k=unRec(sel);if(k)us.push(k)}us.sort(function(a,b){return String(a.nome).localeCompare(String(b.nome),"pt-BR",{numeric:true})});return '<option value="">Selecione…</option>'+us.map(function(u){return '<option value="'+u.id+'"'+(u.id==sel?" selected":"")+'>'+esc(isArea(u)?"🏛️ "+areaNome(u):u.nome)+'</option>'}).join("")}
-function opM(u,keep){if(!u)return '<option value="" disabled selected>Escolha o destino primeiro</option>';var r=db.mo.filter(function(m){return m.un==u&&(autz(m)||m.id==keep)});if(!r.length)return '<option value="" disabled selected>Nenhum '+L().m.toLowerCase()+' autorizante '+L().up+' '+L().u.toLowerCase()+'</option>';r.sort(function(a,b){return String(a.nome||"").localeCompare(String(b.nome||""),"pt-BR")});return '<option value="">Selecione…</option>'+r.map(function(m){return '<option value="'+esc(m.id)+'">'+esc(m.nome)+'</option>'}).join("")}
+function opM(u,keep){if(!u)return '<option value="" disabled selected>Escolha o destino primeiro</option>';var r=db.mo.filter(function(m){return m.un==u&&(autz(m)||m.id==keep)});if(!r.length)return '<option value="" disabled selected>Nenhum '+L().m.toLowerCase()+' autorizante '+L().up+' '+L().u.toLowerCase()+'</option>';r.sort(function(a,b){return String(a.nome||"").localeCompare(String(b.nome||""),"pt-BR")});return '<option value="">Selecione…</option>'+r.map(function(m){return '<option value="'+esc(m.id)+'"'+(m.id==keep?' selected':'')+'>'+esc(m.nome)+'</option>'}).join("")}
 function opMr(id,u){var s=$(id);if(!s)return;var v=s.value;s.innerHTML=opM(u,v);s.value=v}
 
 /* v1.21.0/v1.22.0: quadradinho de foto ao vivo + dados do cadastro — última passagem pelo facial */
