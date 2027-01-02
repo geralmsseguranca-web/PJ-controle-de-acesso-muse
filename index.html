@@ -3529,7 +3529,7 @@ var qrcode = function() {
 
 </script><script>
 /* Versão do sistema: incrementar a cada entrega (correção +0.0.1, função nova +0.1.0) e informar a versão nova no resumo. */
-var PJ_VERSAO="1.67.22";
+var PJ_VERSAO="1.67.23";
 /* ===== Tema dia/noite: claro (dia) / escuro (noite) / automático (segue o celular).
    Preferência em chave própria (pj_tema_v1): não apaga nem altera dados, login ou turno do porteiro. ===== */
 function temaPref(){try{var p=localStorage.getItem("pj_tema_v1");return(p=="light"||p=="dark")?p:"auto"}catch(e){return"auto"}}
@@ -5101,7 +5101,7 @@ function chs(o){var s=cj(o),h=5381;for(var i=0;i<s.length;i++)h=((h<<5)+h+s.char
 function cclone(o){return JSON.parse(JSON.stringify(o))}
 function lsave(){if(_saindo)return;secStripDb(db);try{localStorage.setItem(KEY,JSON.stringify(db));dbGravou(true)}catch(e){
 /* memória local cheia (fotos): salva sem as fotos — elas ficam na nuvem e voltam ao sincronizar */
-try{var leve=JSON.parse(JSON.stringify(db));["mo","vi","en","prea","rcr"].forEach(function(c){(leve[c]||[]).forEach(function(x){if(x.foto&&String(x.foto).length>2000)x.foto="";if(x.fotoEnc&&String(x.fotoEnc).length>2000)x.fotoEnc=""})});
+try{var leve=JSON.parse(JSON.stringify(db));Object.keys(leve).forEach(function(c){if(Array.isArray(leve[c]))leve[c].forEach(function(x){if(x&&typeof x=="object")Object.keys(x).forEach(function(k){if(/foto/i.test(k)&&typeof x[k]=="string"&&x[k].length>2000)x[k]=""})})});if(leve.lg&&leve.lg.length>300)leve.lg=leve.lg.slice(-300);if(leve.cfg&&leve.cfg.facialEvChaves)leve.cfg.facialEvChaves=leve.cfg.facialEvChaves.slice(-200);
 localStorage.setItem(KEY,JSON.stringify(leve));dbGravou(true)}catch(e2){dbGravou(false)}}}
 function cpers(){if(_dbFalhou||_saindo)return;try{localStorage.setItem(KEY+"_syn",JSON.stringify({P:CL.P,cfg:CL.cfgP}))}catch(e){}}
 function cmig(){var ch=0;CL.cols.forEach(function(c){(db[c]=db[c]||[]).forEach(function(x){if(!x.id){x.id="m"+uid();ch=1}})});if(ch)lsave()}
