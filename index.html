@@ -3529,7 +3529,7 @@ var qrcode = function() {
 
 </script><script>
 /* Versão do sistema: incrementar a cada entrega (correção +0.0.1, função nova +0.1.0) e informar a versão nova no resumo. */
-var PJ_VERSAO="1.67.16";
+var PJ_VERSAO="1.67.17";
 /* ===== Tema dia/noite: claro (dia) / escuro (noite) / automático (segue o celular).
    Preferência em chave própria (pj_tema_v1): não apaga nem altera dados, login ou turno do porteiro. ===== */
 function temaPref(){try{var p=localStorage.getItem("pj_tema_v1");return(p=="light"||p=="dark")?p:"auto"}catch(e){return"auto"}}
@@ -5711,7 +5711,7 @@ facialSyncUm(p).then(function(){p.ref.facialSyncEm=Date.now();db.cfg.facialSyncE
 .catch(function(e){log("Facial","Auto-sync falhou: "+p.nome+" — "+e.message)})
 .then(function(){i++;setTimeout(passo,800)})};
 passo()}catch(e){FACAUTO=0}}
-setInterval(facialAutoSync,30000);setTimeout(facialAutoSync,5000);
+setInterval(facialAutoSync,5000);setTimeout(facialAutoSync,5000);
 function facialSyncCard(resId){var v=db.cfg.srv||{};
 return '<div class="c"><h3>🙂 Sincronizar com o facial</h3>'
 +'<p class="lg">Envia <b>cadastro + foto</b> de todas as pessoas marcadas "Enviar foto para o facial" ('+L().ms.toLowerCase()+', visitantes, prestadores, terceirizados, entregadores, recorrentes e pré-autorizações) para o <b>servidor local</b> da portaria e <b>remove do facial</b> quem estiver sem foto ou desmarcado (não será mais lido). A gravação/remoção dentro do equipamento (ex.: Intelbras) usa o ID no facial do perfil; se não confirmar, a tela mostra o motivo.</p>'
