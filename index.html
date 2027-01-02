@@ -3529,7 +3529,7 @@ var qrcode = function() {
 
 </script><script>
 /* Versão do sistema: incrementar a cada entrega (correção +0.0.1, função nova +0.1.0) e informar a versão nova no resumo. */
-var PJ_VERSAO="1.67.28";
+var PJ_VERSAO="1.67.29";
 /* ===== Tema dia/noite: claro (dia) / escuro (noite) / automático (segue o celular).
    Preferência em chave própria (pj_tema_v1): não apaga nem altera dados, login ou turno do porteiro. ===== */
 function temaPref(){try{var p=localStorage.getItem("pj_tema_v1");return(p=="light"||p=="dark")?p:"auto"}catch(e){return"auto"}}
@@ -3638,7 +3638,7 @@ function modoCelularOn(){try{return localStorage.getItem("pj_modo_celular")!="0"
 function modoCelularToggle(){try{localStorage.setItem("pj_modo_celular",modoCelularOn()?"0":"1")}catch(e){}aplicarLayoutMorador();drwRender();toast(modoCelularOn()?"📱 Modo celular ligado: tela ajustada para operar pelo celular":"Modo celular desligado: tela normal","in")}
 function aplicarLayoutMorador(force){try{
 var equipe=!!AU.prof&&(AU.prof.perfil=="porteiro"||AU.prof.perfil=="admin")&&modoCelularOn();
-var cel=!!force||(isMorador()&&window.innerWidth<=900)||(equipe&&window.innerWidth<=900&&(document.body.classList.contains("morador-celular")||ehCelular()||((navigator.maxTouchPoints||0)>0&&matchMedia("(pointer:coarse)").matches)));
+var cel=!!force||(isMorador()&&screen.width<=900)||(equipe&&screen.width<=900&&(document.body.classList.contains("morador-celular")||ehCelular()||((navigator.maxTouchPoints||0)>0&&matchMedia("(pointer:coarse)").matches)));
 document.body.classList.toggle("morador-celular",cel);
 document.body.classList.toggle("porteiro-celular",cel&&!isMorador());
 var raiz=document.documentElement;
