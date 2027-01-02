@@ -1083,7 +1083,7 @@ body.porteiro-celular #mn{max-width:640px}
 body.porteiro-celular table{display:block;overflow-x:auto}
 body.porteiro-celular #bfb{min-width:0}
 body.porteiro-celular nav{overflow-x:auto;white-space:nowrap}
-#drw{width:min(216px,72vw)!important}
+#drw{width:min(300px,86vw)!important}
 #drwb button{font-size:14.5px}
 #drwb .pfsw button{font-size:13.5px;padding:8px 4px;white-space:nowrap}
 body.morador-celular #mn{max-width:100%!important}
@@ -1183,11 +1183,11 @@ body.morador-celular .enhead .enexr .b{flex:1 1 40%;min-height:48px}
 body.morador-celular #fgb.lv-cel .cadg,body.morador-celular #fgb.lv-cel .g2,body.morador-celular #dg.lv-cel .cadg,body.morador-celular #dg.lv-cel .g2{grid-template-columns:1fr!important}
 body.morador-celular #fgb.lv-cel .fotobox,body.morador-celular #dg.lv-cel .fotobox{flex-wrap:wrap}
 html body.morador-celular #fgb.lv-cel .pby{display:block!important;overflow-y:auto}
-html body.morador-celular #fgb.lv-cel .pby,html body.morador-celular #dg.lv-cel .dy{width:100%!important;max-width:100%!important;box-sizing:border-box!important;padding:12px 14px 20px 28px!important;overflow-x:hidden!important}
+html body.morador-celular #fgb.lv-cel .pby,html body.morador-celular #dg.lv-cel .dy{width:100%!important;max-width:100%!important;box-sizing:border-box!important;padding:12px 14px 20px 42px!important;overflow-x:hidden!important}
 html body.morador-celular #fgb.lv-cel .pby>*,html body.morador-celular #dg.lv-cel .dy>*{max-width:100%!important;box-sizing:border-box!important}
 html body.morador-celular #fgb.lv-cel .fotobox,html body.morador-celular #dg.lv-cel .fotobox{width:100%!important;box-sizing:border-box!important}
 </style></head><body>
-<header id="hd"><button id="hm" type="button" aria-label="Abrir menu" aria-haspopup="true" aria-expanded="false" aria-controls="drw" onclick="drwt()">☰</button><img class="lg" data-pjlogo="hex" alt="Logo PJ Tecnologia e Sistemas"><div class="ht"><b>PJ Controle de Acesso</b><small>Tecnologia e Sistemas<span id="csync" class="syncpill local" onclick="cloudRefresh(1)" title="Toque para atualizar agora"><span class="sd"></span><span class="stx">Local</span><span class="sric" aria-hidden="true">↻</span></span></small></div><button id="bfb" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="bl" aria-label="Buscar por nome, documento, placa ou unidade" onclick="bft()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>Buscar</button></header>
+<header id="hd"><button id="hm" type="button" aria-label="Abrir menu" aria-haspopup="true" aria-expanded="false" aria-controls="drw" onclick="drwt()">☰</button><img class="lg" data-pjlogo="hex" alt="Logo PJ Tecnologia e Sistemas"><div class="ht"><b>PJ Controle de Acesso</b><small>Tecnologia e Sistemas</small></div><button id="bfb" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="bl" aria-label="Buscar por nome, documento, placa ou unidade" onclick="bft()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>Buscar</button></header>
 <nav id="nv" aria-label="Acesso rápido"></nav><div id="calert" role="alert"></div><div id="drw2" onclick="drwc()"></div><aside id="drw" aria-label="Menu" aria-hidden="true"><div class="drwh"><img class="drwmini" data-pjlogo="hex" alt="PJ Tecnologia e Sistemas — Inovação que conecta. Tecnologia que transforma."><button id="drwx" type="button" aria-label="Fechar menu" onclick="drwc()">✕</button></div><div id="drwb"></div></aside><main id="mn"></main><div id="t" role="status" aria-live="polite"></div><div id="dv2" onclick="dgb()"></div><div id="dg" role="dialog" aria-modal="true" aria-hidden="true"></div>
 <div id="bv" onclick="bfc()"></div>
 <div id="pgv" onclick="pgbk()"></div><div id="pgb" role="dialog" aria-modal="true" aria-label="Registrar entrada" aria-hidden="true"></div>
@@ -1207,7 +1207,7 @@ html body.morador-celular #fgb.lv-cel .fotobox,html body.morador-celular #dg.lv-
 </div></div>
 <div id="lgn" role="dialog" aria-modal="true" aria-label="Entrar no PJ Controle de Acesso">
 <div class="lcard"><button class="thb" type="button" aria-label="Alternar tema dia/noite" title="Tema dia/noite" onclick="temaToggle()">🌙</button>
-<div class="lgo"><img class="lgolock" data-pjlogo="full" alt="PJ Tecnologia e Sistemas"><div><b>PJ Controle de Acesso</b><small>Tecnologia e Sistemas</small></div></div>
+<div class="lgo"><img class="lgolock" data-pjlogo="full" alt="PJ Tecnologia e Sistemas"><div><b>PJ Controle de Acesso</b><small>Tecnologia e Sistemas<span id="csync" class="syncpill local" onclick="cloudRefresh(1)" title="Toque para atualizar agora"><span class="sd"></span><span class="stx">Local</span><span class="sric" aria-hidden="true">↻</span></span></small></div></div>
 <div id="lg-entrar">
 <h2>Entrar</h2><p class="lsub">Porteiro: digite só o seu <b>usuário</b> e a senha. Administrador pode entrar com o e-mail.</p>
 <label for="lg-email">Usuário</label><input id="lg-email" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Ex.: pedro (ou seu e-mail)">
@@ -3529,7 +3529,7 @@ var qrcode = function() {
 
 </script><script>
 /* Versão do sistema: incrementar a cada entrega (correção +0.0.1, função nova +0.1.0) e informar a versão nova no resumo. */
-var PJ_VERSAO="1.67.13";
+var PJ_VERSAO="1.67.32";
 /* ===== Tema dia/noite: claro (dia) / escuro (noite) / automático (segue o celular).
    Preferência em chave própria (pj_tema_v1): não apaga nem altera dados, login ou turno do porteiro. ===== */
 function temaPref(){try{var p=localStorage.getItem("pj_tema_v1");return(p=="light"||p=="dark")?p:"auto"}catch(e){return"auto"}}
@@ -3638,7 +3638,7 @@ function modoCelularOn(){try{return localStorage.getItem("pj_modo_celular")!="0"
 function modoCelularToggle(){try{localStorage.setItem("pj_modo_celular",modoCelularOn()?"0":"1")}catch(e){}aplicarLayoutMorador();drwRender();toast(modoCelularOn()?"📱 Modo celular ligado: tela ajustada para operar pelo celular":"Modo celular desligado: tela normal","in")}
 function aplicarLayoutMorador(force){try{
 var equipe=!!AU.prof&&(AU.prof.perfil=="porteiro"||AU.prof.perfil=="admin")&&modoCelularOn();
-var cel=!!force||isMorador()||(equipe&&(document.body.classList.contains("morador-celular")||ehCelular()||((navigator.maxTouchPoints||0)>0&&matchMedia("(pointer:coarse)").matches)));
+var cel=!!force||(isMorador()&&screen.width<=900)||(equipe&&screen.width<=900&&(document.body.classList.contains("morador-celular")||ehCelular()||((navigator.maxTouchPoints||0)>0&&matchMedia("(pointer:coarse)").matches)));
 document.body.classList.toggle("morador-celular",cel);
 document.body.classList.toggle("porteiro-celular",cel&&!isMorador());
 var raiz=document.documentElement;
@@ -4056,12 +4056,12 @@ function drwRender(l){var b=$("drwb");if(!b)return;if(isMorador()){var _nv=morad
 var _mods=[["unidade","🔔","Notificações",_nv.length],["visitas","🗓️","Liberação de visitas",_vis],["recados","📌","Recados",_rec],["encomendas","📦","Encomendas",_pend],["reservas","📅","Reservas",_res]];b.classList.add("drwmor");
 b.innerHTML="<h4>Morador</h4>"+_mods.map(function(m){var on=MV==m[0];return '<button type="button" class="'+(on?"on":"")+'"'+(on?' aria-current="page"':"")+' onclick="go(\''+m[0]+'\')"><i aria-hidden="true">'+m[1]+'</i><span>'+m[2]+'</span>'+(m[3]?'<span class="dbdg">'+m[3]+"</span>":"")+"</button>"}).join("")
 +'<h4>Sincronização</h4><button type="button" onclick="drwc();cloudRefresh(1)"><i aria-hidden="true">🔄</i><span>Atualizar agora</span></button><div><span class="syncpill '+CL.st+'" onclick="drwc();cloudRefresh(1)"><span class="sd"></span><span class="stx">'+esc(csyncTxt())+'</span><span class="sric" aria-hidden="true">↻</span></span></div>'
-+(AU.prof&&(AU.prof.perfil=="porteiro"||AU.prof.perfil=="admin")?'<h4>Celular</h4><button type="button" onclick="modoCelularToggle()"><i aria-hidden="true">📱</i><span>Modo celular: '+(modoCelularOn()?"ligado ✅":"desligado")+'</span></button>':"")+(AU.prof&&(AU.prof.perfil=="porteiro"||AU.prof.perfil=="admin")?'<h4>Celular</h4><button type="button" onclick="modoCelularToggle()"><i aria-hidden="true">📱</i><span>Modo celular: '+(modoCelularOn()?"ligado ✅":"desligado")+'</span></button>':"")+temaDrawer()+perfilSwitcher()+'<div style="padding:10px 14px 4px;text-align:center"><small style="opacity:.75">PJ Controle de Acesso · <b>'+verTxt()+'</b></small></div>'
++(window.innerWidth<=900&&AU.prof&&(AU.prof.perfil=="porteiro"||AU.prof.perfil=="admin")?'<h4>Celular</h4><button type="button" onclick="modoCelularToggle()"><i aria-hidden="true">📱</i><span>Modo celular: '+(modoCelularOn()?"ligado ✅":"desligado")+'</span></button>':"")+(window.innerWidth<=900&&AU.prof&&(AU.prof.perfil=="porteiro"||AU.prof.perfil=="admin")?'<h4>Celular</h4><button type="button" onclick="modoCelularToggle()"><i aria-hidden="true">📱</i><span>Modo celular: '+(modoCelularOn()?"ligado ✅":"desligado")+'</span></button>':"")+temaDrawer()+perfilSwitcher()+'<div style="padding:10px 14px 4px;text-align:center"><small style="opacity:.75">PJ Controle de Acesso · <b>'+verTxt()+'</b></small></div>'
 +(AU.prof?'<div class="drwp"><b>'+esc(usrNomeReal()||usrNome())+'</b><small>🏠 Morador · Unidade '+esc(un(AU.prof.un))+'</small><button type="button" class="b s r" onclick="lgSair()">Sair</button></div>':"");
 var _hm=$("hm");if(_hm)_hm.innerHTML="☰"+(_nv.length?'<span class="hbdg" aria-label="'+_nv.length+' notificação(ões) não vista(s)">'+_nv.length+"</span>":"");return}l=l||L();
 b.classList.remove("drwmor");var ocultas=isAdmin()?[]:["vag","dsp","usr"];
 b.innerHTML=DRWG.map(function(g){var ids=g[1].filter(function(id){return ocultas.indexOf(id)<0});if(!ids.length)return "";return "<h4>"+g[0]+"</h4>"+ids.map(function(id){var on=tabOn(id),bd=tabBadge(id);return '<button type="button" class="'+(on?"on":"")+'"'+(on?' aria-current="page"':"")+' onclick="go(\''+id+'\')"><i aria-hidden="true">'+(TICO[id]||"•")+"</i><span>"+tabNome(id,l)+"</span>"+((bd||id=="enc"||id=="hist")?'<span class="dbdg">'+((id=="rcr"||id=="dsp")?"⚠️ ":"")+bd+"</span>":"")+"</button>"}).join("")}).join("")
-+'<h4>Sincronização</h4><div><span id="csync2" class="syncpill '+CL.st+'" onclick="drwc();cloudRefresh(1)"><span class="sd"></span><span class="stx">'+esc(csyncTxt())+'</span><span class="sric" aria-hidden="true">↻</span></span></div>'+'<button type="button" onclick="drwc();cloudRefresh(1)"><i aria-hidden="true">🔄</i><span>Atualizar agora</span></button>'+(AU.prof&&(AU.prof.perfil=="porteiro"||AU.prof.perfil=="admin")?'<h4>Celular</h4><button type="button" onclick="modoCelularToggle()"><i aria-hidden="true">📱</i><span>Modo celular: '+(modoCelularOn()?"ligado ✅":"desligado")+'</span></button>':"")+temaDrawer()+perfilSwitcher()+'<div style="padding:10px 14px 4px;text-align:center"><small style="opacity:.75">PJ Controle de Acesso · <b>'+verTxt()+'</b></small></div>'
++'<h4>Sincronização</h4><div><span id="csync2" class="syncpill '+CL.st+'" onclick="drwc();cloudRefresh(1)"><span class="sd"></span><span class="stx">'+esc(csyncTxt())+'</span><span class="sric" aria-hidden="true">↻</span></span></div>'+'<button type="button" onclick="drwc();cloudRefresh(1)"><i aria-hidden="true">🔄</i><span>Atualizar agora</span></button>'+(window.innerWidth<=900&&AU.prof&&(AU.prof.perfil=="porteiro"||AU.prof.perfil=="admin")?'<h4>Celular</h4><button type="button" onclick="modoCelularToggle()"><i aria-hidden="true">📱</i><span>Modo celular: '+(modoCelularOn()?"ligado ✅":"desligado")+'</span></button>':"")+temaDrawer()+perfilSwitcher()+'<div style="padding:10px 14px 4px;text-align:center"><small style="opacity:.75">PJ Controle de Acesso · <b>'+verTxt()+'</b></small></div>'
 +(AU.prof?'<div class="drwp"><b>'+esc(usrNomeReal()?porTxt(usrNomeReal(),AU.prof.perfil,usrTurno()):(AU.prof.nome||AU.prof.login||AU.prof.email))+'</b><small>'+(AU.prof.login?"Usuário: "+esc(AU.prof.login)+" · ":"")+(isAdmin()?"🛡️ ":"🚪 ")+esc(usrRotulo())+(AU.offline?" · sessão salva (offline)":"")+'</small><button type="button" class="b s r" onclick="lgSair()">Sair</button></div>':"");
 var tot=0;DRWG.forEach(function(g){g[1].forEach(function(id){if(ocultas.indexOf(id)>-1)return;if(id=="rec"||id=="rcr"||id=="dsp"||id=="pre"||id=="res"||id=="chv")tot+=tabBadge(id)})});
 var hm=$("hm");if(hm)hm.innerHTML="☰"+(tot?'<span class="hbdg" aria-label="'+tot+' aviso(s) no menu">'+tot+"</span>":"")}
@@ -4130,6 +4130,7 @@ if(pend.length==1){ret(pend[0].id,moId);return}
 mbox({t:"in",title:"📦 Encomendas de "+un(unId),html:'<p class="rh" style="margin:0 0 8px">'+pend.length+' encomendas pendentes — toque na que vai entregar:</p>'+pend.map(function(e){return '<button type="button" class="b" style="display:block;width:100%;text-align:left;margin:0 0 8px;padding:14px" onclick="ret(\''+e.id+'\',\''+(moId||"")+'\')">'+(encFoto(e)?'<img class="enc-row-foto" src="'+encFoto(e)+'" alt="Foto da encomenda">':"📦 ")+esc(esum(e))+(enDestNome(e)?" · para "+esc(enDestNome(e)):"")+'<br><small>Chegou '+fmt(e.t)+' · toque para dar baixa ›</small></button>'}).join(""),ok:"Fechar",cancel:false})}
 function facialLiveHtml(){var u=facialUltima();
 if(!u)return '<div class="c faclive" id="faclive"><div class="flfoto">🙂</div><div class="flinfo"><small class="lg">ÚLTIMA PASSAGEM</small><b>Aguardando passagem…</b><div class="flhora">Quando alguém entrar ou sair — pelo facial ou manual — aparece aqui na hora.</div></div><div class="fldados"><div class="fldado"><small>Foto</small><span>🙂 de quem passar</span></div><div class="fldado"><small>Sentido</small><span>⬆ Entrando · ⬇ Saindo</span></div><div class="fldado"><small>Cadastro</small><span>'+L().u+', telefone e veículo</span></div></div></div>';
+if(u.sentido=="negado")return '<div class="c faclive neg" id="faclive"><div class="flfoto">⛔</div><div class="flinfo"><b>ACESSO NEGADO</b></div></div>';
 var foto=(u.foto&&fotoOk(u.foto))?u.foto:fotoDe(u.nome,u.doc);
 var fotoHtml=fotoOk(foto)?'<img src="'+foto+'" alt="Foto de '+esc(u.nome)+'">':esc(iniNome(u.nome));
 var sent="";
@@ -4807,7 +4808,7 @@ function uaOk(){var v=$("uani").value.trim().replace(/\s+/g," ");if(!v)return to
 function late(x){return !x.sai&&x.tipo!="Morador"&&Date.now()-x.ent>(db.cfg.perm||240)*6e4}
 function addOc(){var d=$("od").value.trim();if(!d)return toast("Descreva a ocorrência");var g=$("og").value;var tp=$("ooc")?$("ooc").value:"";db.oc.unshift({id:uid(),t:Date.now(),tp:tp,g:g,un:$("ou").value,d:d,ass:assina()});log("Ocorrência",(tp?tp+" · ":"")+g+": "+d.slice(0,60));toast("Ocorrência registrada");render()}
 setInterval(function(){if(v=="painel"&&!document.activeElement.matches("input,select,textarea")){var y=window.scrollY;render();window.scrollTo(0,y)}},60000);
-setInterval(function(){if(v=="mon"&&!fgOn()&&!pgOn()&&!$("dg").classList.contains("on"))monTick()},5000);
+setInterval(function(){if(v=="mon"&&!fgOn()&&!pgOn()&&!$("dg").classList.contains("on"))monTick()},500);
 function cpf(c){if(/^(\d)\1+$/.test(c))return false;for(var t=9;t<11;t++){var s=0;for(var i=0;i<t;i++)s+=c[i]*(t+1-i);s=(s*10)%11%10;if(s!=c[t])return false}return true}
 function bkpDl(){if(!soAdmin())return;dl("backup_pj_acesso_"+new Date().toISOString().slice(0,10)+".json",new Blob([secBackupJson()],{type:"application/json"}))}
 function rest(){if(!soAdmin())return;inp("Cole o backup (JSON):",function(t){var o;try{o=JSON.parse(t);if(!o||!o.cfg||!Array.isArray(o.un))throw 0}catch(e){toast("Backup inválido");return false}var nd=normDb(o),nl=L(nd.cfg);setTimeout(function(){ask("Restaurar este backup? Ele substitui TODOS os dados atuais ("+nd.mo.length+" "+nl.ms.toLowerCase()+", "+nd.un.length+" "+nl.us.toLowerCase()+", "+nd.vi.length+" registros de acesso, "+nd.res.length+" reservas, "+nd.rec.length+" recados, "+nd.rcr.length+" recorrentes, "+nd.dsp.length+" dispositivos, "+nd.vag.length+" vagas). Faça um backup do estado atual antes, se precisar.",function(){db=nd;save();toast("Backup restaurado");render()},"Restaurar","Restaurar backup")},60);return true},true,"Restaurar backup")}
@@ -5100,7 +5101,7 @@ function chs(o){var s=cj(o),h=5381;for(var i=0;i<s.length;i++)h=((h<<5)+h+s.char
 function cclone(o){return JSON.parse(JSON.stringify(o))}
 function lsave(){if(_saindo)return;secStripDb(db);try{localStorage.setItem(KEY,JSON.stringify(db));dbGravou(true)}catch(e){
 /* memória local cheia (fotos): salva sem as fotos — elas ficam na nuvem e voltam ao sincronizar */
-try{var leve=JSON.parse(JSON.stringify(db));["mo","vi","en","prea","rcr"].forEach(function(c){(leve[c]||[]).forEach(function(x){if(x.foto&&String(x.foto).length>2000)x.foto="";if(x.fotoEnc&&String(x.fotoEnc).length>2000)x.fotoEnc=""})});
+try{var leve=JSON.parse(JSON.stringify(db));Object.keys(leve).forEach(function(c){if(Array.isArray(leve[c]))leve[c].forEach(function(x){if(x&&typeof x=="object")Object.keys(x).forEach(function(k){if(/foto/i.test(k)&&typeof x[k]=="string"&&x[k].length>2000)x[k]=""})})});if(leve.lg&&leve.lg.length>300)leve.lg=leve.lg.slice(-300);if(leve.cfg&&leve.cfg.facialEvChaves)leve.cfg.facialEvChaves=leve.cfg.facialEvChaves.slice(-200);
 localStorage.setItem(KEY,JSON.stringify(leve));dbGravou(true)}catch(e2){dbGravou(false)}}}
 function cpers(){if(_dbFalhou||_saindo)return;try{localStorage.setItem(KEY+"_syn",JSON.stringify({P:CL.P,cfg:CL.cfgP}))}catch(e){}}
 function cmig(){var ch=0;CL.cols.forEach(function(c){(db[c]=db[c]||[]).forEach(function(x){if(!x.id){x.id="m"+uid();ch=1}})});if(ch)lsave()}
@@ -5341,7 +5342,7 @@ function fotoFacialVal(p){var c=$(p+"facial");return c?c.checked:true}
 function fotoFld(p){return '<div class="fotobox"><span id="'+p+'fprev">'+avatar("",FOTOS[p],64)+'</span><div class="fb"><b>Foto (opcional)</b><small>Tirar com a câmera ou escolher da galeria. A foto é reduzida antes de salvar, para não pesar no aparelho nem na nuvem. Sem foto, aparecem as iniciais.</small>'
 +'<div class="fbtns"><button type="button" class="b s g" onclick="document.getElementById(\''+p+'fcam\').click()">📷 Tirar foto</button>'
 +'<button type="button" class="b s o" onclick="document.getElementById(\''+p+'fgal\').click()">🖼️ Galeria</button>'
-+(temFacial()?'<button type="button" class="b s" onclick="fotoFacialTirar(\''+p+'\')">📷 Tirar foto pelo facial</button>':"")
++'<button type="button" class="b s" onclick="fotoFacialTirar(\''+p+'\')">📷 Tirar foto pelo facial</button>'
 +(temFacial()?'<label class="ck"><input type="checkbox" id="'+p+'facial" checked onchange="if(this.checked)facialIdAutoCampo(\''+({m:"mfid",x:"xfid",p:"pfid",pa:"pafid",rc:"rcfid"}[p]||"xfid")+'\')"> Enviar foto para o facial ao salvar (gera ID livre se estiver vazio)</label>':"")
 +'<button type="button" class="b s r" id="'+p+'fdel" onclick="fotoDel(\''+p+'\')" style="'+(FOTOS[p]?"":"display:none")+'">Remover foto</button></div></div>'
 +'<div id="'+p+'ffacial" aria-live="polite"></div>'
@@ -5502,8 +5503,10 @@ var generico=/^usu[aá]rio(\s+\S+)?$/i.test(String(nome).trim());
 var casaId=function(x){return !!pk&&facialIdNorm(x.facialId)==pk};
 var m=segMos().filter(function(x){return casaId(x)||pid&&("mo-"+x.id==pid||x.id==pid)||doc.length>=5&&dig(x.cpf)==doc||!generico&&nome&&dupSame(nome,ev.documento,x.nome,x.cpf)})[0];
 if(m)return{tipo:"Morador",col:"mo",rec:m,nome:m.nome,doc:m.cpf||"",un:m.un,mo:m.id,foto:m.foto||"",facialId:m.facialId||pid,ref:"mo:"+m.id,valAte:0,vencida:""};
-var r=(db.rcr||[]).concat(db.prea||[]).filter(function(x){return segUnId(x.un)&&(casaId(x)||pid&&x.id==pid||doc.length>=5&&dig(x.doc)==doc||!generico&&nome&&dupSame(nome,ev.documento,x.nome,x.doc))})[0];
-if(r){var _col=(db.rcr||[]).indexOf(r)>-1?"rcr":"prea";var _venc=_col=="rcr"?(rcrRecordValido(r,new Date(agora))?"":"recorrente fora da validade/dia/horário"):(r.data<hojeISO()?"validade vencida em "+dBR(r.data):"");
+var bloq=function(x){if((db.rcr||[]).indexOf(x)>-1)return rcrRecordValido(x,new Date(agora))?"":"recorrente fora da validade/dia/horário";if(x.cancelada)return "liberação cancelada";if(x.valAte===0&&x.usada&&x.usada<agora)return "visita única já utilizada";var va=valAteDe("prea",x);return va&&va<agora?"validade vencida em "+fmt(va):""};
+var rs=(db.rcr||[]).concat(db.prea||[]).filter(function(x){return segUnId(x.un)&&(casaId(x)||pid&&x.id==pid||doc.length>=5&&dig(x.doc)==doc||!generico&&nome&&dupSame(nome,ev.documento,x.nome,x.doc))});
+var r=rs.filter(function(x){return !bloq(x)})[0]||rs[0];
+if(r){var _col=(db.rcr||[]).indexOf(r)>-1?"rcr":"prea";var _venc=bloq(r);
 if(_venc){var _vv=(db.vi||[]).filter(function(x){return segUnId(x.un)&&!facialGenerico(x.nome)&&(casaId(x)||doc.length>=5&&dig(x.doc)==doc||!generico&&nome&&dupSame(nome,ev.documento,x.nome,x.doc))&&(!x.sai||(x.valAte&&x.valAte>=agora))}).sort(function(a,b){return(b.ent||0)-(a.ent||0)})[0];
 if(_vv)return{tipo:_vv.tipo||"Visitante",col:"vi",rec:_vv,nome:_vv.nome,doc:_vv.doc||"",un:_vv.un,mo:_vv.mo||"",emp:_vv.emp||"",placa:_vv.placa||"",marca:_vv.marca||"",modelo:_vv.modelo||"",foto:_vv.foto||"",facialId:_vv.facialId||pid,ref:_vv.pessoaRef||"",valAte:_vv.valAte||0,vencida:""}}
 return{tipo:r.tipo||"Visitante",col:_col,rec:r,nome:r.nome,doc:r.doc||"",un:r.un,mo:r.mo||"",foto:r.foto||"",facialId:r.facialId||pid,ref:"cad:"+r.id,valAte:_col=="prea"&&r.valAte===0?0:valAteDe(_col,r),vencida:_venc}}
@@ -5524,7 +5527,7 @@ var aberto=db.vi.filter(function(x){if(x.sai||!segUnId(x.un))return false;
  if(pk&&x.origem=="facial"&&gm&&facialIdNorm(gm[1])==pk)return true;
  return dupSame(pes.nome,pes.doc,x.nome,x.doc)})[0];
 db.cfg.facialEvChaves.push(chave);if(db.cfg.facialEvChaves.length>600)db.cfg.facialEvChaves=db.cfg.facialEvChaves.slice(-600);
-var evInfo={n:pes.nome,t:pes.tipo,u:un(pes.un),un:pes.un,doc:pes.doc||"",ref:pes.ref||"",mo:pes.mo||"",dispositivo:ap.nome,modo:ap.modo,valAte:pes.valAte||0};
+var evInfo={n:pes.nome,t:pes.tipo,u:un(pes.un),un:pes.un,doc:pes.doc||"",ref:pes.ref||"",mo:pes.mo||"",dispositivo:ap.nome,modo:ap.modo,valAte:pes.valAte||0,foto:pes.foto||""};
 var negado=ev.tipo=="negado"||(ev.erro_codigo!=null&&String(ev.erro_codigo)!==""&&String(ev.erro_codigo)!=="0")||/negad|denied|fail/i.test(String(ev.status_bruto||""));
 if(negado){logFacial("Facial","Acesso negado pelo facial: "+pes.nome+" ("+pes.tipo+(pes.un?" · "+un(pes.un):"")+") em "+ap.nome+(ev.motivo?" — "+ev.motivo:(ev.erro_codigo?" — código de erro "+ev.erro_codigo:"")),evInfo,t,ap.nome);return 1}
 if(!facCatOk(ap,pes.tipo)){evInfo.sentido="negado";logFacial("Facial","Acesso negado pelo facial: "+pes.nome+" ("+pes.tipo+") em "+ap.nome+" — categoria não liberada neste dispositivo",evInfo,t,ap.nome);return 1}
@@ -5547,28 +5550,30 @@ if(_preaBaixa){_preaBaixa.usada=t;_preaBaixa.assUsada=ass;log("Pré-autorizaçã
 logFacial("Entrada",pes.nome+" → "+un(pes.un)+" ("+pes.tipo+") · ⬆ Entrando pelo facial 🙂 (estava fora · "+ap.nome+")",evInfo,t,ap.nome);return 1}
 function facialAtualizarTela(){var y=window.scrollY;if(vv()=="mon")monTick();else if(vv()=="hist"&&$("hl"))hist();else if(vv()=="painel"&&!document.activeElement.matches("input,select,textarea"))render();if(Math.abs(window.scrollY-y)>2)window.scrollTo(0,y)}
 function facialEvStatus(m){window._facevst=m;var o=$("facevst");if(o)o.textContent=m;var o2=$("dspres");if(o2&&/facial/i.test(m))o2.textContent=m}
+/* marcador de eventos só neste aparelho (na nuvem, um aparelho escondia eventos do outro) */
+var FACEV_DESDE="",FACEV_VISTAS={};
+function facialEvRecuo(s){var t=Date.parse(s);if(!t)return"";var d=new Date(t-5000),z=function(n){return(n<10?"0":"")+n};return d.getFullYear()+"-"+z(d.getMonth()+1)+"-"+z(d.getDate())+"T"+z(d.getHours())+":"+z(d.getMinutes())+":"+z(d.getSeconds())}
 function facialEvBuscar(manual){var v=facialSrv();if(!v){if(manual)facialEvStatus("🔴 Servidor local não cadastrado — salve em Configuração → Servidor local de reconhecimento.");return}
 if(FACEV_BUSCANDO)return;FACEV_BUSCANDO=1;FACEV_ULTIMA=Date.now();
 if(manual)facialEvStatus("Buscando eventos do facial no servidor local …");
-var desde=db.cfg.facialEvDesde||"";
+var desde=FACEV_DESDE;
 var ctl=("AbortController" in window)?new AbortController():null,tm=setTimeout(function(){if(ctl)ctl.abort()},manual?90000:25000);
 fetch("http://"+v.host+":"+v.porta+"/buscar-eventos",{method:"POST",headers:{"Content-Type":"application/json","X-Token":secGetToken()},
-body:JSON.stringify({desde:desde,manual:!!manual,dispositivos:facialEvDispositivos()}),signal:ctl?ctl.signal:undefined})
+body:JSON.stringify({desde:facialEvRecuo(desde),manual:!!manual,dispositivos:facialEvDispositivos()}),signal:ctl?ctl.signal:undefined})
 .then(function(resp){return resp.json().catch(function(){return{}}).then(function(j){clearTimeout(tm);FACEV_BUSCANDO=0;
 if(!resp.ok||j.ok===false)throw new Error(j.erro||("servidor respondeu "+resp.status));
-var novos=0,maior=desde;(j.eventos||[]).forEach(function(ev){if(ev.recebido_em&&ev.recebido_em>maior)maior=ev.recebido_em;novos+=facialEvAplicar(ev)});if(facialCorrigirDb(db)&&!novos){save();facialAtualizarTela()}
-if(maior&&maior!=desde)db.cfg.facialEvDesde=maior;
-if(novos){save();toast("🙂 "+novos+" evento(s) do facial registrado(s) — veja no Monitoramento","ok");
+var novos=0,maior=desde;(j.eventos||[]).forEach(function(ev){if(ev.recebido_em&&ev.recebido_em>maior)maior=ev.recebido_em;if(!FACEV_VISTAS[ev.chave]&&Date.parse(ev.recebido_em||ev.hora)>Date.now()-43200000){try{novos+=facialEvAplicar(ev)}catch(x){console.error("Evento do facial ignorado",ev,x)}if(ev.chave)FACEV_VISTAS[ev.chave]=1}});if(facialCorrigirDb(db)&&!novos){save();facialAtualizarTela()}
+if(maior)FACEV_DESDE=maior;
+if(novos){save();if(novos<=3)toast("🙂 "+novos+" evento(s) do facial registrado(s) — veja no Monitoramento","ok");
  facialAtualizarTela()}
-else if(maior!=desde)save();
 if(manual&&j.consulta_ok===undefined){facialEvStatus("🟡 O servidor local respondeu, mas é a versão antiga — atualize o servidor.py (v1.7.0) no computador da portaria para diagnosticar a consulta ao facial.")}
 else if(j.consulta_ok===false){var mot=(j.mensagem||"consulta ao equipamento falhou");var tt=(j.tentativas||[]);facialEvStatus("🔴 "+mot.replace(/^🔴\s*/,"")+" Busca às "+fmt(Date.now())+(novos?" · "+novos+" evento(s) guardado(s) aplicado(s)":"")+(tt.length?" · "+tt.length+" rota(s) tentada(s), detalhe na janela preta do servidor.":""))}
 else facialEvStatus("🟢 Eventos do facial: consulta ao equipamento respondeu às "+fmt(Date.now())+(novos?" · "+novos+" novo(s) registrado(s)":" · nenhum evento novo no período")+".")})})
 .catch(function(e){clearTimeout(tm);FACEV_BUSCANDO=0;
 facialEvStatus("🔴 Não consegui buscar eventos do facial: "+(e&&e.message?e.message:"servidor local não respondeu")+" — confira o programa aberto no computador da portaria, a mesma rede, o token e se o servidor.py está atualizado (v1.7.0).")})}
 function vv(){return typeof v!="undefined"?v:""}
-setInterval(function(){if(facialSrv()&&secGetToken())facialEvBuscar(0)},1000); /* v1.19.0: passagem quase instantanea (antes 20s) */
-setTimeout(function(){if(facialSrv()&&secGetToken())facialEvBuscar(0)},1000);
+setInterval(function(){if(facialSrv()&&secGetToken())facialEvBuscar(0)},500); /* v1.19.0: passagem quase instantanea (antes 20s) */
+setTimeout(function(){if(facialSrv()&&secGetToken())facialEvBuscar(0)},500);
 /* Relogio do facial: botao em Dispositivos + automatico a cada 10 min
    (o servidor tenta de novo em 1 min quando falha). */
 var FACREL=0;
@@ -5652,7 +5657,7 @@ return}
 if(!temFacial()){if(rec.foto&&rec.fotoFacial!==false)toast("🔴 Foto de "+rec.nome+" salva, mas nenhum facial ativo cadastrado — não sincronizou. Cadastre em Dispositivos.","er");return}
 if(valVencidaRec(col,rec))novo=0; /* validade vencida: cai na remoção abaixo */
 var tipo=col=="mo"?L().m:col=="rcr"?(rec.tipo||"Visitante")+" recorrente":col=="prea"?(rec.tipo||"Visitante")+" pré-autorizado":(rec.tipo||"Visitante");
-if(rec.foto&&rec.fotoFacial!==false&&!valVencidaRec(col,rec)){if(rec.fotoRemovida){rec.fotoRemovida=0;save()}
+if((rec.foto||(col=="prea"&&rec.qr))&&rec.fotoFacial!==false&&!valVencidaRec(col,rec)){if(rec.fotoRemovida){rec.fotoRemovida=0;save()}
 facialIdGarantir(col,rec);var p=facialItem(col,rec,tipo);
 toast("🙂 Enviando "+rec.nome+" pro facial…","wa");
 facialSyncUm(p).then(function(j){rec.facialSyncEm=Date.now();db.cfg.facialSyncEm=rec.facialSyncEm;save();
@@ -5680,8 +5685,8 @@ facialSyncUm(p).then(function(j){x.facialSyncEm=Date.now();db.cfg.facialSyncEm=x
 var m1=(j&&j.mensagem)||("🟢 "+x.nome+" sincronizado com o facial.");if(r)r.textContent=m1;toast(m1,"ok")})
 .catch(function(e){var m2="🔴 "+x.nome+": "+e.message;if(r)r.textContent=m2;toast(m2,"er")})}
 function facialSyncGeral(resId){var r=$(resId);if(FACSYNC)return toast("Sincronização com o facial já em andamento","wa");
-var todos=facialPessoas(),enviar=todos.filter(function(p){return p.marcado&&p.foto&&!p.vencida});
-var remover=todos.filter(function(p){return !p.marcado||!p.foto||p.vencida});
+var todos=facialPessoas(),enviar=todos.filter(function(p){return p.marcado&&(p.foto||(p.col=="prea"&&p.qr))&&!p.vencida});
+var remover=todos.filter(function(p){return !p.marcado||!(p.foto||(p.col=="prea"&&p.qr))||p.vencida});
 enviar.forEach(function(p){if(!p.facialId||facialIdDup(p.facialId,p.col,p.id,{nome:p.nome,doc:p.doc,ref:p.col=="mo"?"mo:"+p.id:"cad:"+p.id})){p.facialId=facialIdGarantir(p.col,p.ref)}});var lista=enviar.map(function(p){p.acao="enviar";return p}).concat(remover.map(function(p){p.acao="remover";return p}));
 var semFoto=remover.length;
 if(!facialSrv()){if(r)r.innerHTML="🔴 Servidor local não cadastrado — salve o endereço em Configuração → Servidor local de reconhecimento primeiro.";return}
@@ -5699,14 +5704,15 @@ passo()}
 /* v1.53.0: sincronização automática com o facial — a cada 30 segundos confere quem
    está marcado com foto e sem sincronização recente (ou com foto nova) e
    reenvia sozinho, sem botão. Silencioso: só registra no log. */
-var FACAUTO=0;
+var FACAUTO=0,FACTENT={}; /* última tentativa por pessoa: evita repetir o erro sem parar */
+function facialAutoPode(p){var t=FACTENT[p.col+"-"+p.id];return !t||t.f!==p.foto||Date.now()-t.t>600000}
 function facialAutoSync(){try{
 if(FACAUTO||FACSYNC||!facialSrv()||!secGetToken()||!temFacial())return;
-var agora=Date.now(),lista=facialPessoas().filter(function(p){return p.marcado&&p.foto&&!p.vencida&&(!p.ref.facialSyncEm||agora-p.ref.facialSyncEm>86400000)});
+var agora=Date.now(),lista=facialPessoas().filter(function(p){return p.marcado&&p.foto&&!p.vencida&&(!p.ref.facialSyncEm||agora-p.ref.facialSyncEm>86400000)&&facialAutoPode(p)});
 if(!lista.length)return;
 FACAUTO=1;var i=0;
 var passo=function(){if(i>=lista.length){FACAUTO=0;return}
-var p=lista[i];if(!p.facialId)p.facialId=facialIdGarantir(p.col,p.ref);
+var p=lista[i];FACTENT[p.col+"-"+p.id]={t:Date.now(),f:p.foto};if(!p.facialId)p.facialId=facialIdGarantir(p.col,p.ref);
 facialSyncUm(p).then(function(){p.ref.facialSyncEm=Date.now();db.cfg.facialSyncEm=p.ref.facialSyncEm;save();log("Facial","Auto-sincronizado: "+p.nome)})
 .catch(function(e){log("Facial","Auto-sync falhou: "+p.nome+" — "+e.message)})
 .then(function(){i++;setTimeout(passo,800)})};
@@ -6248,7 +6254,7 @@ function ajustarUm(id){
  var lh=D*prop, topo=vv&&vv.width?D*vv.offsetTop/vv.width:0;
  var w=Math.min(D-16,560), h=lh-16;
  var v={"--lvz":(W/D/u).toFixed(4),"--lvw":Math.floor(w)+"px","--lvh":Math.floor(h)+"px",
-  "--lvl":Math.max(8,Math.floor((D-w)/2))+"px","--lvt":Math.floor(topo+8)+"px"};
+  "--lvl":Math.max(8,Math.floor((D-w)/2)+Math.round((vv&&vv.offsetLeft)||0))+"px","--lvt":Math.floor(topo+8)+"px"};
  var chave=JSON.stringify(v),mudou=chave!=antes;
  if(mudou){antes=chave;for(var n in v)b.style.setProperty(n,v[n])}
  if(!b.classList.contains("lv-cel")){b.classList.add("lv-cel");setTimeout(function(){var p=b.querySelector(".pby"),a=document.activeElement;if(p&&!(a&&/TEXTAREA|SELECT/.test(a.tagName)||a&&a.tagName=="INPUT"&&a.type!="checkbox"&&a.type!="file"))p.scrollTop=0},900)}
