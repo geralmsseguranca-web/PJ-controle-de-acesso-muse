@@ -3529,7 +3529,7 @@ var qrcode = function() {
 
 </script><script>
 /* Versão do sistema: incrementar a cada entrega (correção +0.0.1, função nova +0.1.0) e informar a versão nova no resumo. */
-var PJ_VERSAO="1.67.19";
+var PJ_VERSAO="1.67.23";
 /* ===== Tema dia/noite: claro (dia) / escuro (noite) / automático (segue o celular).
    Preferência em chave própria (pj_tema_v1): não apaga nem altera dados, login ou turno do porteiro. ===== */
 function temaPref(){try{var p=localStorage.getItem("pj_tema_v1");return(p=="light"||p=="dark")?p:"auto"}catch(e){return"auto"}}
@@ -4808,7 +4808,7 @@ function uaOk(){var v=$("uani").value.trim().replace(/\s+/g," ");if(!v)return to
 function late(x){return !x.sai&&x.tipo!="Morador"&&Date.now()-x.ent>(db.cfg.perm||240)*6e4}
 function addOc(){var d=$("od").value.trim();if(!d)return toast("Descreva a ocorrência");var g=$("og").value;var tp=$("ooc")?$("ooc").value:"";db.oc.unshift({id:uid(),t:Date.now(),tp:tp,g:g,un:$("ou").value,d:d,ass:assina()});log("Ocorrência",(tp?tp+" · ":"")+g+": "+d.slice(0,60));toast("Ocorrência registrada");render()}
 setInterval(function(){if(v=="painel"&&!document.activeElement.matches("input,select,textarea")){var y=window.scrollY;render();window.scrollTo(0,y)}},60000);
-setInterval(function(){if(v=="mon"&&!fgOn()&&!pgOn()&&!$("dg").classList.contains("on"))monTick()},5000);
+setInterval(function(){if(v=="mon"&&!fgOn()&&!pgOn()&&!$("dg").classList.contains("on"))monTick()},500);
 function cpf(c){if(/^(\d)\1+$/.test(c))return false;for(var t=9;t<11;t++){var s=0;for(var i=0;i<t;i++)s+=c[i]*(t+1-i);s=(s*10)%11%10;if(s!=c[t])return false}return true}
 function bkpDl(){if(!soAdmin())return;dl("backup_pj_acesso_"+new Date().toISOString().slice(0,10)+".json",new Blob([secBackupJson()],{type:"application/json"}))}
 function rest(){if(!soAdmin())return;inp("Cole o backup (JSON):",function(t){var o;try{o=JSON.parse(t);if(!o||!o.cfg||!Array.isArray(o.un))throw 0}catch(e){toast("Backup inválido");return false}var nd=normDb(o),nl=L(nd.cfg);setTimeout(function(){ask("Restaurar este backup? Ele substitui TODOS os dados atuais ("+nd.mo.length+" "+nl.ms.toLowerCase()+", "+nd.un.length+" "+nl.us.toLowerCase()+", "+nd.vi.length+" registros de acesso, "+nd.res.length+" reservas, "+nd.rec.length+" recados, "+nd.rcr.length+" recorrentes, "+nd.dsp.length+" dispositivos, "+nd.vag.length+" vagas). Faça um backup do estado atual antes, se precisar.",function(){db=nd;save();toast("Backup restaurado");render()},"Restaurar","Restaurar backup")},60);return true},true,"Restaurar backup")}
@@ -5101,7 +5101,7 @@ function chs(o){var s=cj(o),h=5381;for(var i=0;i<s.length;i++)h=((h<<5)+h+s.char
 function cclone(o){return JSON.parse(JSON.stringify(o))}
 function lsave(){if(_saindo)return;secStripDb(db);try{localStorage.setItem(KEY,JSON.stringify(db));dbGravou(true)}catch(e){
 /* memória local cheia (fotos): salva sem as fotos — elas ficam na nuvem e voltam ao sincronizar */
-try{var leve=JSON.parse(JSON.stringify(db));["mo","vi","en","prea","rcr"].forEach(function(c){(leve[c]||[]).forEach(function(x){if(x.foto&&String(x.foto).length>2000)x.foto="";if(x.fotoEnc&&String(x.fotoEnc).length>2000)x.fotoEnc=""})});
+try{var leve=JSON.parse(JSON.stringify(db));Object.keys(leve).forEach(function(c){if(Array.isArray(leve[c]))leve[c].forEach(function(x){if(x&&typeof x=="object")Object.keys(x).forEach(function(k){if(/foto/i.test(k)&&typeof x[k]=="string"&&x[k].length>2000)x[k]=""})})});if(leve.lg&&leve.lg.length>300)leve.lg=leve.lg.slice(-300);if(leve.cfg&&leve.cfg.facialEvChaves)leve.cfg.facialEvChaves=leve.cfg.facialEvChaves.slice(-200);
 localStorage.setItem(KEY,JSON.stringify(leve));dbGravou(true)}catch(e2){dbGravou(false)}}}
 function cpers(){if(_dbFalhou||_saindo)return;try{localStorage.setItem(KEY+"_syn",JSON.stringify({P:CL.P,cfg:CL.cfgP}))}catch(e){}}
 function cmig(){var ch=0;CL.cols.forEach(function(c){(db[c]=db[c]||[]).forEach(function(x){if(!x.id){x.id="m"+uid();ch=1}})});if(ch)lsave()}
@@ -5525,7 +5525,7 @@ var aberto=db.vi.filter(function(x){if(x.sai||!segUnId(x.un))return false;
  if(pk&&x.origem=="facial"&&gm&&facialIdNorm(gm[1])==pk)return true;
  return dupSame(pes.nome,pes.doc,x.nome,x.doc)})[0];
 db.cfg.facialEvChaves.push(chave);if(db.cfg.facialEvChaves.length>600)db.cfg.facialEvChaves=db.cfg.facialEvChaves.slice(-600);
-var evInfo={n:pes.nome,t:pes.tipo,u:un(pes.un),un:pes.un,doc:pes.doc||"",ref:pes.ref||"",mo:pes.mo||"",dispositivo:ap.nome,modo:ap.modo,valAte:pes.valAte||0};
+var evInfo={n:pes.nome,t:pes.tipo,u:un(pes.un),un:pes.un,doc:pes.doc||"",ref:pes.ref||"",mo:pes.mo||"",dispositivo:ap.nome,modo:ap.modo,valAte:pes.valAte||0,foto:pes.foto||""};
 var negado=ev.tipo=="negado"||(ev.erro_codigo!=null&&String(ev.erro_codigo)!==""&&String(ev.erro_codigo)!=="0")||/negad|denied|fail/i.test(String(ev.status_bruto||""));
 if(negado){logFacial("Facial","Acesso negado pelo facial: "+pes.nome+" ("+pes.tipo+(pes.un?" · "+un(pes.un):"")+") em "+ap.nome+(ev.motivo?" — "+ev.motivo:(ev.erro_codigo?" — código de erro "+ev.erro_codigo:"")),evInfo,t,ap.nome);return 1}
 if(!facCatOk(ap,pes.tipo)){evInfo.sentido="negado";logFacial("Facial","Acesso negado pelo facial: "+pes.nome+" ("+pes.tipo+") em "+ap.nome+" — categoria não liberada neste dispositivo",evInfo,t,ap.nome);return 1}
@@ -5557,9 +5557,9 @@ fetch("http://"+v.host+":"+v.porta+"/buscar-eventos",{method:"POST",headers:{"Co
 body:JSON.stringify({desde:desde,manual:!!manual,dispositivos:facialEvDispositivos()}),signal:ctl?ctl.signal:undefined})
 .then(function(resp){return resp.json().catch(function(){return{}}).then(function(j){clearTimeout(tm);FACEV_BUSCANDO=0;
 if(!resp.ok||j.ok===false)throw new Error(j.erro||("servidor respondeu "+resp.status));
-var novos=0,maior=desde;(j.eventos||[]).forEach(function(ev){if(ev.recebido_em&&ev.recebido_em>maior)maior=ev.recebido_em;novos+=facialEvAplicar(ev)});if(facialCorrigirDb(db)&&!novos){save();facialAtualizarTela()}
+var novos=0,maior=desde;(j.eventos||[]).forEach(function(ev){if(ev.recebido_em&&ev.recebido_em>maior)maior=ev.recebido_em;novos+=(Date.parse(ev.recebido_em||ev.hora)>Date.now()-180000?facialEvAplicar(ev):0)});if(facialCorrigirDb(db)&&!novos){save();facialAtualizarTela()}
 if(maior&&maior!=desde)db.cfg.facialEvDesde=maior;
-if(novos){save();toast("🙂 "+novos+" evento(s) do facial registrado(s) — veja no Monitoramento","ok");
+if(novos){save();if(novos<=3)toast("🙂 "+novos+" evento(s) do facial registrado(s) — veja no Monitoramento","ok");
  facialAtualizarTela()}
 else if(maior!=desde)save();
 if(manual&&j.consulta_ok===undefined){facialEvStatus("🟡 O servidor local respondeu, mas é a versão antiga — atualize o servidor.py (v1.7.0) no computador da portaria para diagnosticar a consulta ao facial.")}
@@ -5568,8 +5568,8 @@ else facialEvStatus("🟢 Eventos do facial: consulta ao equipamento respondeu �
 .catch(function(e){clearTimeout(tm);FACEV_BUSCANDO=0;
 facialEvStatus("🔴 Não consegui buscar eventos do facial: "+(e&&e.message?e.message:"servidor local não respondeu")+" — confira o programa aberto no computador da portaria, a mesma rede, o token e se o servidor.py está atualizado (v1.7.0).")})}
 function vv(){return typeof v!="undefined"?v:""}
-setInterval(function(){if(facialSrv()&&secGetToken())facialEvBuscar(0)},1000); /* v1.19.0: passagem quase instantanea (antes 20s) */
-setTimeout(function(){if(facialSrv()&&secGetToken())facialEvBuscar(0)},1000);
+setInterval(function(){if(facialSrv()&&secGetToken())facialEvBuscar(0)},500); /* v1.19.0: passagem quase instantanea (antes 20s) */
+setTimeout(function(){if(facialSrv()&&secGetToken())facialEvBuscar(0)},500);
 /* Relogio do facial: botao em Dispositivos + automatico a cada 10 min
    (o servidor tenta de novo em 1 min quando falha). */
 var FACREL=0;
