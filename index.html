@@ -3529,7 +3529,7 @@ var qrcode = function() {
 
 </script><script>
 /* Versão do sistema: incrementar a cada entrega (correção +0.0.1, função nova +0.1.0) e informar a versão nova no resumo. */
-var PJ_VERSAO="1.67.17";
+var PJ_VERSAO="1.67.18";
 /* ===== Tema dia/noite: claro (dia) / escuro (noite) / automático (segue o celular).
    Preferência em chave própria (pj_tema_v1): não apaga nem altera dados, login ou turno do porteiro. ===== */
 function temaPref(){try{var p=localStorage.getItem("pj_tema_v1");return(p=="light"||p=="dark")?p:"auto"}catch(e){return"auto"}}
@@ -4130,6 +4130,7 @@ if(pend.length==1){ret(pend[0].id,moId);return}
 mbox({t:"in",title:"📦 Encomendas de "+un(unId),html:'<p class="rh" style="margin:0 0 8px">'+pend.length+' encomendas pendentes — toque na que vai entregar:</p>'+pend.map(function(e){return '<button type="button" class="b" style="display:block;width:100%;text-align:left;margin:0 0 8px;padding:14px" onclick="ret(\''+e.id+'\',\''+(moId||"")+'\')">'+(encFoto(e)?'<img class="enc-row-foto" src="'+encFoto(e)+'" alt="Foto da encomenda">':"📦 ")+esc(esum(e))+(enDestNome(e)?" · para "+esc(enDestNome(e)):"")+'<br><small>Chegou '+fmt(e.t)+' · toque para dar baixa ›</small></button>'}).join(""),ok:"Fechar",cancel:false})}
 function facialLiveHtml(){var u=facialUltima();
 if(!u)return '<div class="c faclive" id="faclive"><div class="flfoto">🙂</div><div class="flinfo"><small class="lg">ÚLTIMA PASSAGEM</small><b>Aguardando passagem…</b><div class="flhora">Quando alguém entrar ou sair — pelo facial ou manual — aparece aqui na hora.</div></div><div class="fldados"><div class="fldado"><small>Foto</small><span>🙂 de quem passar</span></div><div class="fldado"><small>Sentido</small><span>⬆ Entrando · ⬇ Saindo</span></div><div class="fldado"><small>Cadastro</small><span>'+L().u+', telefone e veículo</span></div></div></div>';
+if(u.sentido=="negado")return '<div class="c faclive neg" id="faclive"><div class="flfoto">⛔</div><div class="flinfo"><small class="lg">ÚLTIMA PASSAGEM</small><b>ACESSO NEGADO</b><div class="flhora">🕐 '+fmt(u.t)+'</div><div class="flseta neg"><span class="flneg">⛔</span><b>NEGADO</b></div></div></div>';
 var foto=(u.foto&&fotoOk(u.foto))?u.foto:fotoDe(u.nome,u.doc);
 var fotoHtml=fotoOk(foto)?'<img src="'+foto+'" alt="Foto de '+esc(u.nome)+'">':esc(iniNome(u.nome));
 var sent="";
