@@ -2,7 +2,7 @@
    Rede primeiro (o sistema é ao vivo); cache só como reserva offline da tela.
    Push: quando um servidor de push (VAPID) enviar, mostra a notificação mesmo
    com o aplicativo fechado. A chave privada nunca fica no cliente. */
-var CACHE = "pj-controle-v1.67.8";
+var CACHE = "pj-controle-v1.67.9";
 var ESSENCIAIS = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(ESSENCIAIS); }).then(function () { return self.skipWaiting(); }).catch(function () { return self.skipWaiting(); }));

@@ -1164,6 +1164,14 @@ body.morador-celular #fgb.lv-cel .pby{padding:14px;box-sizing:border-box;overflo
 body.morador-celular #dg.lv-cel .dy{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;padding:12px 14px 20px}
 body.morador-celular #dg.lv-cel .df{position:static;display:flex;flex-direction:column;gap:8px;padding:10px 14px}
 body.morador-celular #dg.lv-cel .df .b{width:100%;min-height:48px}
+body.morador-celular #dg.lv-cel .ph,body.morador-celular #fgb.lv-cel .ph{width:100%;box-sizing:border-box}
+body.morador-celular #dg.lv-cel .dy,body.morador-celular #fgb.lv-cel .pby{width:100%;box-sizing:border-box}
+body.morador-celular #dg.lv-cel label,body.morador-celular #fgb.lv-cel label{font-size:15px}
+body.morador-celular #dg.lv-cel input:not([type=checkbox]),body.morador-celular #dg.lv-cel select,body.morador-celular #dg.lv-cel textarea,body.morador-celular #fgb.lv-cel input:not([type=checkbox]),body.morador-celular #fgb.lv-cel select,body.morador-celular #fgb.lv-cel textarea{min-height:52px;font-size:16px;padding:10px 12px;width:100%;box-sizing:border-box}
+body.morador-celular #dg.lv-cel .b,body.morador-celular #fgb.lv-cel .b{min-height:48px;font-size:16px}
+body.morador-celular #dg.lv-cel .ph b,body.morador-celular #fgb.lv-cel .ph b{font-size:18px}
+body.morador-celular #dg.lv-cel,body.morador-celular #fgb.lv-cel{left:8px!important;right:8px!important;width:auto!important;max-width:none!important;box-sizing:border-box}
+html body.morador-celular #dg.lv-cel,html body.morador-celular #fgb.lv-cel{zoom:1!important;transform:translateX(-50%)!important;margin:0!important;left:50%!important;right:auto!important;width:min(430px,calc((var(--vvw,100vw) - 16px)/var(--morzoom,1)))!important;max-width:min(430px,calc((var(--vvw,100vw) - 16px)/var(--morzoom,1)))!important}
 </style></head><body>
 <header id="hd"><button id="hm" type="button" aria-label="Abrir menu" aria-haspopup="true" aria-expanded="false" aria-controls="drw" onclick="drwt()">☰</button><img class="lg" data-pjlogo="hex" alt="Logo PJ Tecnologia e Sistemas"><div class="ht"><b>PJ Controle de Acesso</b><small>Tecnologia e Sistemas<span id="csync" class="syncpill local" onclick="cloudRefresh(1)" title="Toque para atualizar agora"><span class="sd"></span><span class="stx">Local</span><span class="sric" aria-hidden="true">↻</span></span></small></div><button id="bfb" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="bl" aria-label="Buscar por nome, documento, placa ou unidade" onclick="bft()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>Buscar</button></header>
 <nav id="nv" aria-label="Acesso rápido"></nav><div id="calert" role="alert"></div><div id="drw2" onclick="drwc()"></div><aside id="drw" aria-label="Menu" aria-hidden="true"><div class="drwh"><img class="drwmini" data-pjlogo="hex" alt="PJ Tecnologia e Sistemas — Inovação que conecta. Tecnologia que transforma."><button id="drwx" type="button" aria-label="Fechar menu" onclick="drwc()">✕</button></div><div id="drwb"></div></aside><main id="mn"></main><div id="t" role="status" aria-live="polite"></div><div id="dv2" onclick="dgb()"></div><div id="dg" role="dialog" aria-modal="true" aria-hidden="true"></div>
@@ -3507,7 +3515,7 @@ var qrcode = function() {
 
 </script><script>
 /* Versão do sistema: incrementar a cada entrega (correção +0.0.1, função nova +0.1.0) e informar a versão nova no resumo. */
-var PJ_VERSAO="1.67.8";
+var PJ_VERSAO="1.67.9";
 /* ===== Tema dia/noite: claro (dia) / escuro (noite) / automático (segue o celular).
    Preferência em chave própria (pj_tema_v1): não apaga nem altera dados, login ou turno do porteiro. ===== */
 function temaPref(){try{var p=localStorage.getItem("pj_tema_v1");return(p=="light"||p=="dark")?p:"auto"}catch(e){return"auto"}}
