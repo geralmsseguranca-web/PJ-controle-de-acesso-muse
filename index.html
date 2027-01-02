@@ -3529,7 +3529,7 @@ var qrcode = function() {
 
 </script><script>
 /* Versão do sistema: incrementar a cada entrega (correção +0.0.1, função nova +0.1.0) e informar a versão nova no resumo. */
-var PJ_VERSAO="1.67.13";
+var PJ_VERSAO="1.67.14";
 /* ===== Tema dia/noite: claro (dia) / escuro (noite) / automático (segue o celular).
    Preferência em chave própria (pj_tema_v1): não apaga nem altera dados, login ou turno do porteiro. ===== */
 function temaPref(){try{var p=localStorage.getItem("pj_tema_v1");return(p=="light"||p=="dark")?p:"auto"}catch(e){return"auto"}}
@@ -5652,7 +5652,7 @@ return}
 if(!temFacial()){if(rec.foto&&rec.fotoFacial!==false)toast("🔴 Foto de "+rec.nome+" salva, mas nenhum facial ativo cadastrado — não sincronizou. Cadastre em Dispositivos.","er");return}
 if(valVencidaRec(col,rec))novo=0; /* validade vencida: cai na remoção abaixo */
 var tipo=col=="mo"?L().m:col=="rcr"?(rec.tipo||"Visitante")+" recorrente":col=="prea"?(rec.tipo||"Visitante")+" pré-autorizado":(rec.tipo||"Visitante");
-if(rec.foto&&rec.fotoFacial!==false&&!valVencidaRec(col,rec)){if(rec.fotoRemovida){rec.fotoRemovida=0;save()}
+if((rec.foto||(col=="prea"&&rec.qr))&&rec.fotoFacial!==false&&!valVencidaRec(col,rec)){if(rec.fotoRemovida){rec.fotoRemovida=0;save()}
 facialIdGarantir(col,rec);var p=facialItem(col,rec,tipo);
 toast("🙂 Enviando "+rec.nome+" pro facial…","wa");
 facialSyncUm(p).then(function(j){rec.facialSyncEm=Date.now();db.cfg.facialSyncEm=rec.facialSyncEm;save();
@@ -5680,8 +5680,8 @@ facialSyncUm(p).then(function(j){x.facialSyncEm=Date.now();db.cfg.facialSyncEm=x
 var m1=(j&&j.mensagem)||("🟢 "+x.nome+" sincronizado com o facial.");if(r)r.textContent=m1;toast(m1,"ok")})
 .catch(function(e){var m2="🔴 "+x.nome+": "+e.message;if(r)r.textContent=m2;toast(m2,"er")})}
 function facialSyncGeral(resId){var r=$(resId);if(FACSYNC)return toast("Sincronização com o facial já em andamento","wa");
-var todos=facialPessoas(),enviar=todos.filter(function(p){return p.marcado&&p.foto&&!p.vencida});
-var remover=todos.filter(function(p){return !p.marcado||!p.foto||p.vencida});
+var todos=facialPessoas(),enviar=todos.filter(function(p){return p.marcado&&(p.foto||(p.col=="prea"&&p.qr))&&!p.vencida});
+var remover=todos.filter(function(p){return !p.marcado||!(p.foto||(p.col=="prea"&&p.qr))||p.vencida});
 enviar.forEach(function(p){if(!p.facialId||facialIdDup(p.facialId,p.col,p.id,{nome:p.nome,doc:p.doc,ref:p.col=="mo"?"mo:"+p.id:"cad:"+p.id})){p.facialId=facialIdGarantir(p.col,p.ref)}});var lista=enviar.map(function(p){p.acao="enviar";return p}).concat(remover.map(function(p){p.acao="remover";return p}));
 var semFoto=remover.length;
 if(!facialSrv()){if(r)r.innerHTML="🔴 Servidor local não cadastrado — salve o endereço em Configuração → Servidor local de reconhecimento primeiro.";return}
