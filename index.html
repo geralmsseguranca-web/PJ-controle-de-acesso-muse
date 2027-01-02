@@ -3529,7 +3529,7 @@ var qrcode = function() {
 
 </script><script>
 /* Versão do sistema: incrementar a cada entrega (correção +0.0.1, função nova +0.1.0) e informar a versão nova no resumo. */
-var PJ_VERSAO="1.67.20";
+var PJ_VERSAO="1.67.21";
 /* ===== Tema dia/noite: claro (dia) / escuro (noite) / automático (segue o celular).
    Preferência em chave própria (pj_tema_v1): não apaga nem altera dados, login ou turno do porteiro. ===== */
 function temaPref(){try{var p=localStorage.getItem("pj_tema_v1");return(p=="light"||p=="dark")?p:"auto"}catch(e){return"auto"}}
@@ -5557,9 +5557,9 @@ fetch("http://"+v.host+":"+v.porta+"/buscar-eventos",{method:"POST",headers:{"Co
 body:JSON.stringify({desde:desde,manual:!!manual,dispositivos:facialEvDispositivos()}),signal:ctl?ctl.signal:undefined})
 .then(function(resp){return resp.json().catch(function(){return{}}).then(function(j){clearTimeout(tm);FACEV_BUSCANDO=0;
 if(!resp.ok||j.ok===false)throw new Error(j.erro||("servidor respondeu "+resp.status));
-var novos=0,maior=desde;(j.eventos||[]).forEach(function(ev){if(ev.recebido_em&&ev.recebido_em>maior)maior=ev.recebido_em;novos+=facialEvAplicar(ev)});if(facialCorrigirDb(db)&&!novos){save();facialAtualizarTela()}
+var novos=0,maior=desde;(j.eventos||[]).forEach(function(ev){if(ev.recebido_em&&ev.recebido_em>maior)maior=ev.recebido_em;novos+=(Date.parse(ev.recebido_em||ev.hora)>Date.now()-180000?facialEvAplicar(ev):0)});if(facialCorrigirDb(db)&&!novos){save();facialAtualizarTela()}
 if(maior&&maior!=desde)db.cfg.facialEvDesde=maior;
-if(novos){save();toast("🙂 "+novos+" evento(s) do facial registrado(s) — veja no Monitoramento","ok");
+if(novos){save();if(novos<=3)toast("🙂 "+novos+" evento(s) do facial registrado(s) — veja no Monitoramento","ok");
  facialAtualizarTela()}
 else if(maior!=desde)save();
 if(manual&&j.consulta_ok===undefined){facialEvStatus("🟡 O servidor local respondeu, mas é a versão antiga — atualize o servidor.py (v1.7.0) no computador da portaria para diagnosticar a consulta ao facial.")}
