@@ -3504,7 +3504,7 @@ var qrcode = function() {
 
 </script><script>
 /* Versão do sistema: incrementar a cada entrega (correção +0.0.1, função nova +0.1.0) e informar a versão nova no resumo. */
-var PJ_VERSAO="1.67.3";
+var PJ_VERSAO="1.67.4";
 /* ===== Tema dia/noite: claro (dia) / escuro (noite) / automático (segue o celular).
    Preferência em chave própria (pj_tema_v1): não apaga nem altera dados, login ou turno do porteiro. ===== */
 function temaPref(){try{var p=localStorage.getItem("pj_tema_v1");return(p=="light"||p=="dark")?p:"auto"}catch(e){return"auto"}}
@@ -6204,8 +6204,8 @@ var st=document.createElement("style");st.textContent=css;document.head.appendCh
 var antes="";
 function ajustar(){
  var b=document.getElementById("fgb");if(!b)return;
- var usar=b.classList.contains("on")&&/(Liberar visita|Novo morador|Editar morador)/.test(b.dataset.t||"")&&(ehCelular()||((navigator.maxTouchPoints||0)>0&&matchMedia("(pointer:coarse)").matches&&!matchMedia("(any-pointer:fine)").matches));
- if(!usar){if(b.classList.contains("lv-cel")&&!/(Liberar visita|Novo morador|Editar morador)/.test(b.dataset.t||"")){b.classList.remove("lv-cel");antes=""}return}
+ var usar=b.classList.contains("on")&&/(Liberar visita|Novo morador|Editar morador)/i.test(b.dataset.t||"")&&(ehCelular()||((navigator.maxTouchPoints||0)>0&&matchMedia("(pointer:coarse)").matches&&!matchMedia("(any-pointer:fine)").matches));
+ if(!usar){if(b.classList.contains("lv-cel")&&!/(Liberar visita|Novo morador|Editar morador)/i.test(b.dataset.t||"")){b.classList.remove("lv-cel");antes=""}return}
  /* mede na própria tela em vez de confiar na escala informada pelo aparelho */
  var vv=window.visualViewport;
  var deitado=window.matchMedia("(orientation:landscape)").matches;
