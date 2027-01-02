@@ -3529,7 +3529,7 @@ var qrcode = function() {
 
 </script><script>
 /* Versão do sistema: incrementar a cada entrega (correção +0.0.1, função nova +0.1.0) e informar a versão nova no resumo. */
-var PJ_VERSAO="1.67.21";
+var PJ_VERSAO="1.67.22";
 /* ===== Tema dia/noite: claro (dia) / escuro (noite) / automático (segue o celular).
    Preferência em chave própria (pj_tema_v1): não apaga nem altera dados, login ou turno do porteiro. ===== */
 function temaPref(){try{var p=localStorage.getItem("pj_tema_v1");return(p=="light"||p=="dark")?p:"auto"}catch(e){return"auto"}}
@@ -5525,7 +5525,7 @@ var aberto=db.vi.filter(function(x){if(x.sai||!segUnId(x.un))return false;
  if(pk&&x.origem=="facial"&&gm&&facialIdNorm(gm[1])==pk)return true;
  return dupSame(pes.nome,pes.doc,x.nome,x.doc)})[0];
 db.cfg.facialEvChaves.push(chave);if(db.cfg.facialEvChaves.length>600)db.cfg.facialEvChaves=db.cfg.facialEvChaves.slice(-600);
-var evInfo={n:pes.nome,t:pes.tipo,u:un(pes.un),un:pes.un,doc:pes.doc||"",ref:pes.ref||"",mo:pes.mo||"",dispositivo:ap.nome,modo:ap.modo,valAte:pes.valAte||0};
+var evInfo={n:pes.nome,t:pes.tipo,u:un(pes.un),un:pes.un,doc:pes.doc||"",ref:pes.ref||"",mo:pes.mo||"",dispositivo:ap.nome,modo:ap.modo,valAte:pes.valAte||0,foto:pes.foto||""};
 var negado=ev.tipo=="negado"||(ev.erro_codigo!=null&&String(ev.erro_codigo)!==""&&String(ev.erro_codigo)!=="0")||/negad|denied|fail/i.test(String(ev.status_bruto||""));
 if(negado){logFacial("Facial","Acesso negado pelo facial: "+pes.nome+" ("+pes.tipo+(pes.un?" · "+un(pes.un):"")+") em "+ap.nome+(ev.motivo?" — "+ev.motivo:(ev.erro_codigo?" — código de erro "+ev.erro_codigo:"")),evInfo,t,ap.nome);return 1}
 if(!facCatOk(ap,pes.tipo)){evInfo.sentido="negado";logFacial("Facial","Acesso negado pelo facial: "+pes.nome+" ("+pes.tipo+") em "+ap.nome+" — categoria não liberada neste dispositivo",evInfo,t,ap.nome);return 1}
