@@ -3529,7 +3529,7 @@ var qrcode = function() {
 
 </script><script>
 /* Versão do sistema: incrementar a cada entrega (correção +0.0.1, função nova +0.1.0) e informar a versão nova no resumo. */
-var PJ_VERSAO="1.67.15";
+var PJ_VERSAO="1.67.16";
 /* ===== Tema dia/noite: claro (dia) / escuro (noite) / automático (segue o celular).
    Preferência em chave própria (pj_tema_v1): não apaga nem altera dados, login ou turno do porteiro. ===== */
 function temaPref(){try{var p=localStorage.getItem("pj_tema_v1");return(p=="light"||p=="dark")?p:"auto"}catch(e){return"auto"}}
@@ -6248,7 +6248,7 @@ function ajustarUm(id){
  var lh=D*prop, topo=vv&&vv.width?D*vv.offsetTop/vv.width:0;
  var w=Math.min(D-16,560), h=lh-16;
  var v={"--lvz":(W/D/u).toFixed(4),"--lvw":Math.floor(w)+"px","--lvh":Math.floor(h)+"px",
-  "--lvl":Math.max(8,Math.floor((D-w)/2))+"px","--lvt":Math.floor(topo+8)+"px"};
+  "--lvl":Math.max(8,Math.floor((D-w)/2)+Math.round((vv&&vv.offsetLeft)||0))+"px","--lvt":Math.floor(topo+8)+"px"};
  var chave=JSON.stringify(v),mudou=chave!=antes;
  if(mudou){antes=chave;for(var n in v)b.style.setProperty(n,v[n])}
  if(!b.classList.contains("lv-cel")){b.classList.add("lv-cel");setTimeout(function(){var p=b.querySelector(".pby"),a=document.activeElement;if(p&&!(a&&/TEXTAREA|SELECT/.test(a.tagName)||a&&a.tagName=="INPUT"&&a.type!="checkbox"&&a.type!="file"))p.scrollTop=0},900)}
