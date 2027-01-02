@@ -3529,7 +3529,7 @@ var qrcode = function() {
 
 </script><script>
 /* Versão do sistema: incrementar a cada entrega (correção +0.0.1, função nova +0.1.0) e informar a versão nova no resumo. */
-var PJ_VERSAO="1.67.29";
+var PJ_VERSAO="1.67.31";
 /* ===== Tema dia/noite: claro (dia) / escuro (noite) / automático (segue o celular).
    Preferência em chave própria (pj_tema_v1): não apaga nem altera dados, login ou turno do porteiro. ===== */
 function temaPref(){try{var p=localStorage.getItem("pj_tema_v1");return(p=="light"||p=="dark")?p:"auto"}catch(e){return"auto"}}
@@ -5342,7 +5342,7 @@ function fotoFacialVal(p){var c=$(p+"facial");return c?c.checked:true}
 function fotoFld(p){return '<div class="fotobox"><span id="'+p+'fprev">'+avatar("",FOTOS[p],64)+'</span><div class="fb"><b>Foto (opcional)</b><small>Tirar com a câmera ou escolher da galeria. A foto é reduzida antes de salvar, para não pesar no aparelho nem na nuvem. Sem foto, aparecem as iniciais.</small>'
 +'<div class="fbtns"><button type="button" class="b s g" onclick="document.getElementById(\''+p+'fcam\').click()">📷 Tirar foto</button>'
 +'<button type="button" class="b s o" onclick="document.getElementById(\''+p+'fgal\').click()">🖼️ Galeria</button>'
-+(temFacial()?'<button type="button" class="b s" onclick="fotoFacialTirar(\''+p+'\')">📷 Tirar foto pelo facial</button>':"")
++'<button type="button" class="b s" onclick="fotoFacialTirar(\''+p+'\')">📷 Tirar foto pelo facial</button>'
 +(temFacial()?'<label class="ck"><input type="checkbox" id="'+p+'facial" checked onchange="if(this.checked)facialIdAutoCampo(\''+({m:"mfid",x:"xfid",p:"pfid",pa:"pafid",rc:"rcfid"}[p]||"xfid")+'\')"> Enviar foto para o facial ao salvar (gera ID livre se estiver vazio)</label>':"")
 +'<button type="button" class="b s r" id="'+p+'fdel" onclick="fotoDel(\''+p+'\')" style="'+(FOTOS[p]?"":"display:none")+'">Remover foto</button></div></div>'
 +'<div id="'+p+'ffacial" aria-live="polite"></div>'
