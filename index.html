@@ -1207,7 +1207,7 @@ html body.morador-celular #fgb.lv-cel .fotobox,html body.morador-celular #dg.lv-
 </div></div>
 <div id="lgn" role="dialog" aria-modal="true" aria-label="Entrar no PJ Controle de Acesso">
 <div class="lcard"><button class="thb" type="button" aria-label="Alternar tema dia/noite" title="Tema dia/noite" onclick="temaToggle()">🌙</button>
-<div class="lgo"><img class="lgolock" data-pjlogo="full" alt="PJ Tecnologia e Sistemas"><div><b>PJ Controle de Acesso</b><small>Tecnologia e Sistemas</small></div></div>
+<div class="lgo"><img class="lgolock" data-pjlogo="full" alt="PJ Tecnologia e Sistemas"><div><b>PJ Controle de Acesso</b><small>Tecnologia e Sistemas<span id="csync" class="syncpill local" onclick="cloudRefresh(1)" title="Toque para atualizar agora"><span class="sd"></span><span class="stx">Local</span><span class="sric" aria-hidden="true">↻</span></span></small></div></div>
 <div id="lg-entrar">
 <h2>Entrar</h2><p class="lsub">Porteiro: digite só o seu <b>usuário</b> e a senha. Administrador pode entrar com o e-mail.</p>
 <label for="lg-email">Usuário</label><input id="lg-email" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Ex.: pedro (ou seu e-mail)">
@@ -3529,7 +3529,7 @@ var qrcode = function() {
 
 </script><script>
 /* Versão do sistema: incrementar a cada entrega (correção +0.0.1, função nova +0.1.0) e informar a versão nova no resumo. */
-var PJ_VERSAO="1.67.23";
+var PJ_VERSAO="1.67.24";
 /* ===== Tema dia/noite: claro (dia) / escuro (noite) / automático (segue o celular).
    Preferência em chave própria (pj_tema_v1): não apaga nem altera dados, login ou turno do porteiro. ===== */
 function temaPref(){try{var p=localStorage.getItem("pj_tema_v1");return(p=="light"||p=="dark")?p:"auto"}catch(e){return"auto"}}
@@ -5548,20 +5548,22 @@ if(_preaBaixa){_preaBaixa.usada=t;_preaBaixa.assUsada=ass;log("Pré-autorizaçã
 logFacial("Entrada",pes.nome+" → "+un(pes.un)+" ("+pes.tipo+") · ⬆ Entrando pelo facial 🙂 (estava fora · "+ap.nome+")",evInfo,t,ap.nome);return 1}
 function facialAtualizarTela(){var y=window.scrollY;if(vv()=="mon")monTick();else if(vv()=="hist"&&$("hl"))hist();else if(vv()=="painel"&&!document.activeElement.matches("input,select,textarea"))render();if(Math.abs(window.scrollY-y)>2)window.scrollTo(0,y)}
 function facialEvStatus(m){window._facevst=m;var o=$("facevst");if(o)o.textContent=m;var o2=$("dspres");if(o2&&/facial/i.test(m))o2.textContent=m}
+/* marcador de eventos só neste aparelho (na nuvem, um aparelho escondia eventos do outro) */
+var FACEV_DESDE="",FACEV_VISTAS={};
+function facialEvRecuo(s){var t=Date.parse(s);if(!t)return"";var d=new Date(t-5000),z=function(n){return(n<10?"0":"")+n};return d.getFullYear()+"-"+z(d.getMonth()+1)+"-"+z(d.getDate())+"T"+z(d.getHours())+":"+z(d.getMinutes())+":"+z(d.getSeconds())}
 function facialEvBuscar(manual){var v=facialSrv();if(!v){if(manual)facialEvStatus("🔴 Servidor local não cadastrado — salve em Configuração → Servidor local de reconhecimento.");return}
 if(FACEV_BUSCANDO)return;FACEV_BUSCANDO=1;FACEV_ULTIMA=Date.now();
 if(manual)facialEvStatus("Buscando eventos do facial no servidor local …");
-var desde=db.cfg.facialEvDesde||"";
+var desde=FACEV_DESDE;
 var ctl=("AbortController" in window)?new AbortController():null,tm=setTimeout(function(){if(ctl)ctl.abort()},manual?90000:25000);
 fetch("http://"+v.host+":"+v.porta+"/buscar-eventos",{method:"POST",headers:{"Content-Type":"application/json","X-Token":secGetToken()},
-body:JSON.stringify({desde:desde,manual:!!manual,dispositivos:facialEvDispositivos()}),signal:ctl?ctl.signal:undefined})
+body:JSON.stringify({desde:facialEvRecuo(desde),manual:!!manual,dispositivos:facialEvDispositivos()}),signal:ctl?ctl.signal:undefined})
 .then(function(resp){return resp.json().catch(function(){return{}}).then(function(j){clearTimeout(tm);FACEV_BUSCANDO=0;
 if(!resp.ok||j.ok===false)throw new Error(j.erro||("servidor respondeu "+resp.status));
-var novos=0,maior=desde;(j.eventos||[]).forEach(function(ev){if(ev.recebido_em&&ev.recebido_em>maior)maior=ev.recebido_em;novos+=(Date.parse(ev.recebido_em||ev.hora)>Date.now()-180000?facialEvAplicar(ev):0)});if(facialCorrigirDb(db)&&!novos){save();facialAtualizarTela()}
-if(maior&&maior!=desde)db.cfg.facialEvDesde=maior;
+var novos=0,maior=desde;(j.eventos||[]).forEach(function(ev){if(ev.recebido_em&&ev.recebido_em>maior)maior=ev.recebido_em;if(!FACEV_VISTAS[ev.chave]&&Date.parse(ev.recebido_em||ev.hora)>Date.now()-180000){novos+=facialEvAplicar(ev);if(ev.chave)FACEV_VISTAS[ev.chave]=1}});if(facialCorrigirDb(db)&&!novos){save();facialAtualizarTela()}
+if(maior)FACEV_DESDE=maior;
 if(novos){save();if(novos<=3)toast("🙂 "+novos+" evento(s) do facial registrado(s) — veja no Monitoramento","ok");
  facialAtualizarTela()}
-else if(maior!=desde)save();
 if(manual&&j.consulta_ok===undefined){facialEvStatus("🟡 O servidor local respondeu, mas é a versão antiga — atualize o servidor.py (v1.7.0) no computador da portaria para diagnosticar a consulta ao facial.")}
 else if(j.consulta_ok===false){var mot=(j.mensagem||"consulta ao equipamento falhou");var tt=(j.tentativas||[]);facialEvStatus("🔴 "+mot.replace(/^🔴\s*/,"")+" Busca às "+fmt(Date.now())+(novos?" · "+novos+" evento(s) guardado(s) aplicado(s)":"")+(tt.length?" · "+tt.length+" rota(s) tentada(s), detalhe na janela preta do servidor.":""))}
 else facialEvStatus("🟢 Eventos do facial: consulta ao equipamento respondeu às "+fmt(Date.now())+(novos?" · "+novos+" novo(s) registrado(s)":" · nenhum evento novo no período")+".")})})
@@ -5700,19 +5702,20 @@ passo()}
 /* v1.53.0: sincronização automática com o facial — a cada 30 segundos confere quem
    está marcado com foto e sem sincronização recente (ou com foto nova) e
    reenvia sozinho, sem botão. Silencioso: só registra no log. */
-var FACAUTO=0;
+var FACAUTO=0,FACTENT={}; /* última tentativa por pessoa: evita repetir o erro sem parar */
+function facialAutoPode(p){var t=FACTENT[p.col+"-"+p.id];return !t||t.f!==p.foto||Date.now()-t.t>600000}
 function facialAutoSync(){try{
 if(FACAUTO||FACSYNC||!facialSrv()||!secGetToken()||!temFacial())return;
-var agora=Date.now(),lista=facialPessoas().filter(function(p){return p.marcado&&p.foto&&!p.vencida&&(!p.ref.facialSyncEm||agora-p.ref.facialSyncEm>86400000)});
+var agora=Date.now(),lista=facialPessoas().filter(function(p){return p.marcado&&p.foto&&!p.vencida&&(!p.ref.facialSyncEm||agora-p.ref.facialSyncEm>86400000)&&facialAutoPode(p)});
 if(!lista.length)return;
 FACAUTO=1;var i=0;
 var passo=function(){if(i>=lista.length){FACAUTO=0;return}
-var p=lista[i];if(!p.facialId)p.facialId=facialIdGarantir(p.col,p.ref);
+var p=lista[i];FACTENT[p.col+"-"+p.id]={t:Date.now(),f:p.foto};if(!p.facialId)p.facialId=facialIdGarantir(p.col,p.ref);
 facialSyncUm(p).then(function(){p.ref.facialSyncEm=Date.now();db.cfg.facialSyncEm=p.ref.facialSyncEm;save();log("Facial","Auto-sincronizado: "+p.nome)})
 .catch(function(e){log("Facial","Auto-sync falhou: "+p.nome+" — "+e.message)})
 .then(function(){i++;setTimeout(passo,800)})};
 passo()}catch(e){FACAUTO=0}}
-setInterval(facialAutoSync,5000);setTimeout(facialAutoSync,5000);
+setInterval(facialAutoSync,30000);setTimeout(facialAutoSync,5000);
 function facialSyncCard(resId){var v=db.cfg.srv||{};
 return '<div class="c"><h3>🙂 Sincronizar com o facial</h3>'
 +'<p class="lg">Envia <b>cadastro + foto</b> de todas as pessoas marcadas "Enviar foto para o facial" ('+L().ms.toLowerCase()+', visitantes, prestadores, terceirizados, entregadores, recorrentes e pré-autorizações) para o <b>servidor local</b> da portaria e <b>remove do facial</b> quem estiver sem foto ou desmarcado (não será mais lido). A gravação/remoção dentro do equipamento (ex.: Intelbras) usa o ID no facial do perfil; se não confirmar, a tela mostra o motivo.</p>'
