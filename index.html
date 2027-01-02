@@ -3504,7 +3504,7 @@ var qrcode = function() {
 
 </script><script>
 /* Versão do sistema: incrementar a cada entrega (correção +0.0.1, função nova +0.1.0) e informar a versão nova no resumo. */
-var PJ_VERSAO="1.67.6";
+var PJ_VERSAO="1.67.7";
 /* ===== Tema dia/noite: claro (dia) / escuro (noite) / automático (segue o celular).
    Preferência em chave própria (pj_tema_v1): não apaga nem altera dados, login ou turno do porteiro. ===== */
 function temaPref(){try{var p=localStorage.getItem("pj_tema_v1");return(p=="light"||p=="dark")?p:"auto"}catch(e){return"auto"}}
@@ -6183,7 +6183,7 @@ if(window.visualViewport)visualViewport.addEventListener("resize",function(){
 /* v1.64.4: "Liberar visita" no celular em formato mobile (uma coluna, tela cheia),
    inclusive com "site para computador" e com o teclado aberto. Só afeta esse card. */
 (function(){
-var S='html body #fgb.lv-cel';
+var S='html body #fgb.lv-cel,html body #dg.lv-cel';
 var css=S+',html body #fgb.lv-cel.on{position:fixed!important;left:var(--lvl)!important;top:var(--lvt)!important;right:auto!important;bottom:auto!important;transform:none!important;margin:0!important;zoom:var(--lvz)!important;width:var(--lvw)!important;min-width:0!important;max-width:none!important;height:var(--lvh)!important;max-height:none!important;overflow:hidden!important;display:flex!important;flex-direction:column!important;transition:opacity .2s,visibility .2s!important}'
 +S+' .ph{flex:none;padding:12px 14px!important}'+S+' .ph b{font-size:18px!important}'
 +S+' .pby{display:flex!important;flex-direction:column!important;flex:1 1 auto!important;min-height:0!important;zoom:1!important;overflow-x:hidden!important;overflow-y:auto!important;padding:12px 14px 20px!important}'
@@ -6202,8 +6202,9 @@ var css=S+',html body #fgb.lv-cel.on{position:fixed!important;left:var(--lvl)!im
 +S+' .pbt .b{flex:none!important;width:100%!important;min-height:48px!important;font-size:16px!important}'
 var st=document.createElement("style");st.textContent=css;document.head.appendChild(st);
 var antes="";
-function ajustar(){
- var b=document.getElementById("fgb");if(!b)return;
+function ajustar(){["fgb","dg"].forEach(function(id){ajustarUm(id)})}
+function ajustarUm(id){
+ var b=document.getElementById(id);if(!b)return;
  var usar=b.classList.contains("on")&&true&&(document.body.classList.contains("morador-celular")||ehCelular()||((navigator.maxTouchPoints||0)>0&&matchMedia("(pointer:coarse)").matches));
  if(!usar){if(b.classList.contains("lv-cel")&&!true){b.classList.remove("lv-cel");antes=""}return}
  /* mede na própria tela em vez de confiar na escala informada pelo aparelho */
